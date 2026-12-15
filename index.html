@@ -186,12 +186,12 @@ svg text{font-family:var(--f-body);fill:var(--ink)}
 <p class="mini">Based on the slides' own worked examples and recap questions, and the style of Assignment 2. It is a prediction, not the paper.</p></section>
 
 <section class="sec"><h2>Slide coverage check</h2>
-<p>Every lecture deck in Arti ma'am's final decks was compared with this site (deck titles and slide headings). Result after the audit: all concept topics are covered; code listings are not reproduced.</p>
+<p>Every lecture deck in Arti ma'am's final decks was compared with this site: slide titles, slide text, abbreviations and the diagram/image slides (extracted from the PPTX files and viewed). Gaps found were added: the full "the dog safely" Transformer walk-through, TF-IDF, IVF/HNSW/BM25 slide examples, the GAN MSE example, CBOW/skip-gram and 10 more diagrams, API and code names, and about 100 abbreviations and terms.</p>
 <div class="tablewrap"><table><tr><th>Unit</th><th>Decks checked</th><th>Where covered</th><th>Not reproduced</th></tr>
-<tr><td>1</td><td>Lec 1-6 (GenAI, tokens/embeddings, Transformer, architectures, basic and advanced prompting)</td><td>Unit 1 tab, formulas, numericals, derivations</td><td>Full multi-head numeric table; reference slides</td></tr>
-<tr><td>2</td><td>Lec 1-8 (structured output, chunking, sentiment, tactics/classification, LangChain, parsers, loaders, chaining)</td><td>Unit 2 tab incl. "Also in the slides"</td><td>Python snippets (streaming, batch, itemgetter, loaders)</td></tr>
-<tr><td>3</td><td>11 decks (vector DBs, pooling, RAG, BM25, agents, memory, advanced agents, optimisation, DSPy, AdalFlow, TextGrad)</td><td>Unit 3 tab incl. "Also in the slides"</td><td>Library code for DSPy, AdalFlow, TextGrad, FAISS</td></tr>
-<tr><td>4</td><td>6 decks (diffusion, video, Midjourney, advanced SD, GANs, AI apps)</td><td>Unit 4 tab incl. "Also in the slides", derivations</td><td>Install steps, Gradio code, the "GANs by hand" matrices</td></tr></table></div>
+<tr><td>1</td><td>Lec 1-6 (GenAI, tokens/embeddings, Transformer, architectures, basic and advanced prompting)</td><td>Unit 1 tab, formulas, numericals, derivations</td><td>Photos, logos, hand-drawn scribbles on slides</td></tr>
+<tr><td>2</td><td>Lec 1-8 (structured output, chunking, sentiment, tactics/classification, LangChain, parsers, loaders, chaining)</td><td>Unit 2 tab incl. "Also in the slides"</td><td>Full Python listings (names and behaviour are covered)</td></tr>
+<tr><td>3</td><td>11 decks (vector DBs, pooling, RAG, BM25, agents, memory, advanced agents, optimisation, DSPy, AdalFlow, TextGrad)</td><td>Unit 3 tab incl. "Also in the slides"</td><td>Full code listings (API names and behaviour are covered)</td></tr>
+<tr><td>4</td><td>6 decks (diffusion, video, Midjourney, advanced SD, GANs, AI apps)</td><td>Unit 4 tab incl. "Also in the slides", derivations</td><td>Install steps, Gradio code, the Tom Yeh "GANs by hand" matrix pictures (the MSE batch question is solved)</td></tr></table></div>
 <p class="mini">The GAN loss equations on the slides are images, so the derivation tab rebuilds them from the text and the cited source. Slide-image-only content (hand-drawn diagrams, some tables) was not machine-readable; if a slide image matters to you, tell me which and I'll add it.</p></section>
 <section class="sec"><h2>Sources</h2><p class="mini">Arti Arya's final unit decks (Units 1-4), the combined decks of Arti Arya and Chetana Srinivas, the Unit 1+2 and Unit 3+4 numerical workings, and photos of Assignment 2 (19 Nov 2026). Worked answers marked "derived" are computed here, not copied from a marking scheme.</p></section>
 </section><section class="tabpage" id="tab-unit-1" hidden><div class="hero"><div class="eyebrow">Unit 1 · Lectures 1-6</div><h1>Generative AI, LLMs and prompting basics</h1>
@@ -199,6 +199,7 @@ svg text{font-family:var(--f-body);fill:var(--ink)}
 <div class="toc"><a href="#unit-1" data-jump="u1-a">GenAI + LLMs</a><a href="#unit-1" data-jump="u1-b">Tokens + sampling</a><a href="#unit-1" data-jump="u1-c">Embeddings</a><a href="#unit-1" data-jump="u1-d">Transformer</a><a href="#unit-1" data-jump="u1-e">Architectures</a><a href="#unit-1" data-jump="u1-f">Prompting</a><a href="#unit-1" data-jump="u1-g">CoT / ToT / GoT</a></div></div>
 
 <section class="sec" id="u1-a"><h2>1 · GenAI and LLMs</h2>
+<figure class="diagram" data-dg="nlpline"></figure>
 <figure class="diagram" data-dg="nested"></figure>
 <div class="grid">
 <div class="card"><h3><b class="k">Generative AI</b></h3><ul><li>Creates new, original content: text, images, music, code.</li><li>Model families: <b>GANs</b>, <b>VAEs</b>, <b>Transformer</b>-based (GPT).</li><li>Analogy: an artist who learns styles and paints something new.</li></ul></div>
@@ -208,6 +209,8 @@ svg text{font-family:var(--f-body);fill:var(--ink)}
 </div></section>
 
 <section class="sec" id="u1-b"><h2>2 · Tokens and text generation</h2>
+<figure class="diagram" data-dg="tokpipe"></figure>
+<figure class="diagram" data-dg="bpeflow"></figure>
 <figure class="diagram" data-dg="textpipe"></figure>
 <div class="grid">
 <div class="card"><h3><b class="k">Tokenization</b> and <b class="k">BPE</b></h3><ol><li>Start with characters.</li><li>Count adjacent pairs.</li><li>Merge the most frequent pair into a new token.</li><li>Repeat; the merged units form the subword vocabulary.</li></ol><p><code>lowering → l o w e r i n g → low | er | ing</code></p><p>Pros: handles rare/unseen words, small vocabulary, keeps prefixes and suffixes. Used in GPT.</p></div>
@@ -216,9 +219,11 @@ svg text{font-family:var(--f-body);fill:var(--ink)}
 <div class="card"><h3>Settings outside the prompt</h3><ul><li><b>Context window</b>: max tokens processed at once.</li><li><b>Max new tokens</b>: cap on generated length.</li><li>Temperature, Top-K, Top-P control randomness.</li></ul><p class="mini">A 2,048-token window with a longer story: only the latest 2,048 tokens are used.</p></div>
 </div>
 <figure class="diagram" data-dg="tempbars"></figure>
-<div class="callout trap"><b class="t">Exam trap</b>Top-P keeps tokens until the cumulative sum <b>reaches</b> P, so the token that crosses the threshold is included. Probabilities are renormalised after Top-K or Top-P filtering.</div></section>
+<div class="callout trap"><b class="t">Exam trap</b>Two wordings appear in the slides. Definition: keep words whose cumulative probability is <b>≤ P</b> (P = 0.30: cake 0.20 + donut 0.10). Implementation note: sort and add tokens until the sum <b>reaches ≥ P</b>, with ties broken by a fixed order. Say which one you use. Probabilities are renormalised after Top-K or Top-P filtering.</div></section>
 
 <section class="sec" id="u1-c"><h2>3 · Word embeddings</h2>
+<figure class="diagram" data-dg="cbow"></figure>
+<figure class="diagram" data-dg="embspace"></figure>
 <div class="grid">
 <div class="card"><h3>Why embeddings?</h3><ul><li>Networks cannot read raw text.</li><li><b class="k">One-hot</b>: huge, sparse, every pair orthogonal, no similarity.</li><li><b>Encoding</b> = rule-based, no meaning. <b>Embedding</b> = learned, captures meaning.</li><li>Dense vectors: about 50-1000 dims (GPT-2 small 768; GPT-3 large 12,288).</li></ul></div>
 <div class="card"><h3>Sparse vs dense</h3><div class="tablewrap"><table><tr><th></th><th>Sparse</th><th>Dense</th></tr><tr><td>Length</td><td>20,000-50,000</td><td>50-1000</td></tr><tr><td>Values</td><td>mostly 0</td><td>mostly non-zero</td></tr><tr><td>Example</td><td>counts, TF-IDF</td><td>Word2Vec, GloVe</td></tr></table></div><p class="mini"><b>TF-IDF</b> = frequency × rarity; ignores meaning, order, context.</p></div>
@@ -230,6 +235,7 @@ PPMI = max(PMI, 0)</div><ul><li>Built from a corpus-wide co-occurrence matrix; w
 </div></section>
 
 <section class="sec" id="u1-d"><h2>4 · The Transformer</h2>
+<figure class="diagram" data-dg="qkv"></figure>
 <figure class="diagram" data-dg="attention"></figure>
 <figure class="diagram" data-dg="transformer"></figure>
 <div class="grid">
@@ -244,6 +250,7 @@ PE(pos, 2i+1) = cos( pos / 10000^(2i/d) )</div><p>It is <b>added</b> to the embe
 <div class="callout trap"><b class="t">Exam traps</b>Positional encoding is added, not concatenated. The mask is applied after scaling and before softmax. Cross-attention takes K and V from the <b>encoder</b>. Final decoder layer is Linear + Softmax.</div></section>
 
 <section class="sec" id="u1-e"><h2>5 · LLM architectures</h2>
+<figure class="diagram" data-dg="bertin"></figure>
 <figure class="diagram" data-dg="archs"></figure>
 <div class="grid">
 <div class="card"><h3><b class="k">BERT</b> (encoder-only)</h3><ul><li>Bidirectional: sees left and right context (no causal mask).</li><li>[CLS] token summarises a sequence.</li><li>Fine-tune for downstream tasks: classification, NER, QA.</li></ul></div>
@@ -279,6 +286,30 @@ PE(pos, 2i+1) = cos( pos / 10000^(2i/d) )</div><p>It is <b>added</b> to the embe
 <div class="card"><h3>Why BERT: the problem with words</h3><p>Words are <b>ambiguous, polysemous and synonymous</b>. "like" can be a verb, noun or adjective; its meaning depends on the surrounding words. BERT uses context on both sides to resolve this.</p></div>
 <div class="card"><h3>Embedding limits to remember</h3><ul><li>One-hot: no similarity, huge, sparse (distributional representation fixes this).</li><li>Word2Vec/GloVe: static; contextual models (BERT, GPT) give different vectors per sentence.</li><li>King − man + woman ≈ queen: the classic embedding analogy.</li></ul></div>
 </div></section>
+
+<section class="sec"><h2>Unit 1 slides, more detail</h2>
+<div class="grid">
+<div class="card"><h3>Evolution of NLP</h3><ul><li><b>TF-IDF</b> (1990s): statistical text representation, no meaning or order.</li><li><b>RNN</b> (2000s): sequential modelling; short reference window (forgets "it" = animal in long text).</li><li><b>LSTM / GRU</b> (2010s): better memory handling, slightly longer window.</li><li><b>Transformers</b> (2017+): self-attention over all words at once; parallel, long-range; foundation of GPT, BERT, T5.</li></ul></div>
+<div class="card"><h3>Attention intuition</h3><ul><li>"The animal didn't cross because <b>it</b> was too tired": attention gives "it" a high weight on "animal".</li><li><b>Self-attention</b>: between words of the same sentence. <b>Cross-attention</b>: between different sentences (e.g. "I want to eat" and its Hindi translation).</li><li>Search-engine analogy: keys = page titles, values = pages, query = your search; top-matching keys return their values.</li><li>\(d_q=d_k=d_v\lt d_{model}\) (smaller dimensions help performance); \(W_q,W_k,W_v\) are \(d_{model}\times d\).</li></ul></div>
+<div class="card"><h3>Transformer types and uses</h3><ul><li><b>Encoder only</b> (BERT): text classification, <b>NER</b>, token classification (<b>POS</b> tagging), <b>MLM</b>.</li><li><b>Decoder only</b> (GPT, GROVER): text generation, language modelling, code generation, dialogue systems.</li><li><b>Encoder + decoder</b>: translation, summarisation.</li><li>Dimensions: \(Q,K,V\) are \(n\times d\); attention matrix \(A\) is \(n\times n\); \(W_O\) is \((h\,d_v)\times d_{model}\).</li></ul></div>
+<div class="card"><h3>GenAI timeline (slide, 2023 to 2026)</h3><ul><li><b>Proprietary:</b> ChatGPT, GPT-4, BARD, PaLM 2, Claude 2 (2023) · Gemini, Grok, Claude 3, Command R · GPT-5, PaLM 3 · DeepMind Next, Meta GenAI.</li><li><b>Open:</b> LLaMA 1 (7B/13B/65B), Falcon 40B, MPT 30B, LLaMA 2 · Yi 34B, Mixtral 8×7B, Phi-2 2.7B, Qwen 2 · LLaMA 3, Mistral, DBRX, Jais 20B.</li><li>Evolutionary tree: encoder-only, encoder-decoder and decoder-only branches (three branches).</li></ul></div>
+<div class="card"><h3>Standard vs <b class="k">CoT</b> prompting</h3><p>Standard: "A: The answer is 27" (wrong). CoT: shows the steps, e.g. "Roger started with 5 balls. 2 cans of 3 = 6. 5 + 6 = 11" and the cafeteria problem "23 − 20 + 6 = 9" (correct). Variants on the slides: <b>zero-shot</b>, <b>few-shot</b>, <b>zero-shot-CoT</b> ("Let's think step by step") and <b>few-shot-CoT</b>.</p></div>
+<div class="card"><h3>ToT worked example</h3><p>Solve \(x^2-9x+20=0\) step by step: recognise a quadratic (\(a=1,b=-9,c=20\)); apply \(x=\dfrac{-b\pm\sqrt{b^2-4ac}}{2a}\); simplify to \(x=4,5\). ToT keeps several candidate steps and prunes; GoT lets branches merge.</p></div>
+<div class="card wide"><h3>Advanced prompting techniques (slide overview)</h3><div class="tablewrap"><table><tr><th>Technique</th><th>Idea</th></tr>
+<tr><td><b>CoT</b></td><td>Guide the model through intermediate steps</td></tr>
+<tr><td><b>ToT</b></td><td>Explore several reasoning paths, deliberate, choose, backtrack</td></tr>
+<tr><td><b>GoT</b></td><td>Thoughts as a DAG, with fork and converge; two stages (rationale then answer) in the multimodal version, with cross-attention and gated fusion</td></tr>
+<tr><td><b>APE</b> (Automatic Prompt Engineer)</td><td>Treat the instruction as a program; an LLM proposes candidate instructions, the best is chosen by search</td></tr>
+<tr><td><b>Self-consistency</b></td><td>Sample several reasoning paths with few-shot CoT and take the most consistent answer</td></tr>
+<tr><td><b>CoVe</b> (Chain-of-Verification)</td><td>Draft an answer, plan verification questions, answer them independently, then produce a corrected final answer</td></tr>
+<tr><td><b>ReAct</b></td><td>Interleave reasoning traces with task-specific actions</td></tr></table></div>
+<p class="mini">Layered view on the slide: reasoning strategy layer (CoT/ToT/GoT prompt design and control logic) → inference layer (prompt + demonstrations, sampling with temperature / Top-p, multiple forward passes for ToT/GoT) → LLM core model (Transformer, self-attention, feed-forward, learned weights; only next-token prediction happens here).</p></div>
+<div class="card"><h3>Alignment example</h3><p>"Is the Earth flat?" GPT-3 before alignment (2020) answered "Yes" (thumbs down); after alignment (2022) it said the Earth is not flat, an oblate spheroid (thumbs up). Alignment = make outputs helpful, honest and harmless.</p></div>
+<div class="card"><h3>Prompt issues to watch</h3><ul><li><b>Good:</b> clarity, context, iteration.</li><li><b>Problems:</b> ambiguity, missing context, length limits.</li><li><b>Strategies:</b> rephrase, add examples, simplify the task.</li><li>Prompt example: "Translate to an SQL query: Sum up the amount column from the users table" → <code>SELECT SUM(amount) FROM users;</code></li></ul></div>
+<div class="card"><h3>Best practices (OpenAI guidelines on the slide)</h3><ul><li>Use the latest model; instructions first, separated by <code>###</code> or <code>"""</code>.</li><li>Be specific (context, outcome, length, format, style); give an output-format example.</li><li>Zero-shot, then few-shot, then fine-tune.</li><li>Avoid fluffy descriptions; give positive guidance.</li><li>Code generation: use <b>leading words</b> ("Write a Python function that...", "SQL query to fetch...").</li></ul></div>
+<div class="card"><h3>BPE worked example (slide)</h3><p>Corpus: lowering, lower, lowest, newer, wider, shorter. Count adjacent character pairs across the corpus (slide counts: lo = 3, ow = 3, we = 4, ...). Merge the most frequent pair everywhere, e.g. every "w e" becomes "we"; repeat until the vocabulary size is reached. Tokens: Many words map to one token, but some don't (indivisible); emoji can split into many tokens; digit sequences are grouped.</p></div>
+<div class="card"><h3>Distributional and static embeddings</h3><ul><li>One-hot vs distributional representation: meaning from the company a word keeps.</li><li>Word-vector toy example: The [0.3, 0.1, 0.5], peon [0.2, 0.4, 0.3], is, ringing, bell: one dense row per word.</li><li>GloVe pre-trained sizes on the slide: 50d, 100d, 200d, 300d; <b>LSA</b> (Latent Semantic Analysis) factorises a document-term matrix of word frequencies.</li></ul></div>
+</div></section>
 <section class="sec"><p><button class="btn" data-done="unit-1" type="button">Mark unit as revised</button></p></section>
 </section><section class="tabpage" id="tab-unit-2" hidden><div class="hero"><div class="eyebrow">Unit 2</div><h1>Structured output, chunking, LangChain and chaining</h1>
 <p>Getting reliable, machine-readable output from LLMs and handling documents longer than the context window.</p></div>
@@ -292,6 +323,9 @@ PE(pos, 2i+1) = cos( pos / 10000^(2i/d) )</div><p>It is <b>added</b> to the embe
 <section class="sec"><h2>2 · <b class="k">Chunking</b></h2>
 <figure class="diagram" data-dg="slide"></figure>
 <figure class="diagram" data-dg="chunktypes"></figure>
+<figure class="diagram" data-dg="recchunk"></figure>
+<figure class="diagram" data-dg="semshift"></figure>
+<figure class="diagram" data-dg="chunktrade"></figure>
 <div class="grid">
 <div class="card"><h3>Why chunk</h3><ul><li>Document exceeds context window or embedding limit.</li><li>Small chunks keep retrieval precise.</li><li><b>Granularity trade-off</b>: too large dilutes relevance; too small loses context.</li></ul></div>
 <div class="card"><h3>Sliding window maths</h3><div class="formula">overlap = W − S
@@ -376,6 +410,7 @@ IDF = ln( (N − n + 0.5)/(n + 0.5) + 1 )</div><ul><li>Sparse keyword ranking. R
 
 <section class="sec"><h2>3 · Agents</h2>
 <figure class="diagram" data-dg="react"></figure>
+<figure class="diagram" data-dg="hotpot"></figure>
 <figure class="diagram" data-dg="plan"></figure>
 <div class="grid">
 <div class="card"><h3><b class="k">ReAct</b> format</h3><div class="formula">Thought: ...
@@ -421,6 +456,32 @@ Final Answer: ...</div></div>
 <div class="card"><h3>Advanced agents and ToT</h3><p>ToT in agents explores several reasoning paths and keeps the best. Plan-and-Execute and BabyAGI are experimental in LangChain.</p></div>
 <div class="card"><h3>DSPy optimiser</h3><p><b>BootstrapFewShot</b> uses a <b>trainset</b> and a <b>metric</b> (e.g. exact match) to search prompt variations and few-shot demos and keep the best. Typical loop: signature, module, metric, optimiser, compile.</p></div>
 <div class="card"><h3>Challenges and trends</h3><ul><li>High-dimensional data weakens distance contrast ("curse of dimensionality").</li><li>Trade-offs: recall vs latency vs memory; keeping indexes fresh; filtering cost.</li><li>Trend: hybrid search, quantisation (PQ), GPU indexes, managed services.</li></ul></div>
+</div></section>
+
+<section class="sec"><h2>Unit 3 slides, APIs and code names</h2>
+<div class="grid">
+<div class="card"><h3>Agent loop</h3><div class="formula">next_action = agent.get_action(...)
+while next_action != AgentFinish:
+    observation = run(next_action)
+    next_action = agent.get_action(..., observation)
+return next_action</div><p>Action → Observation → Decision (finished, or loop). Agent = acts, perceives, decides to reach an objective.</p></div>
+<div class="card wide"><h3>LangChain agent types</h3><div class="tablewrap"><table><tr><th>Type</th><th>Best for</th></tr>
+<tr><td>OpenAI Functions</td><td>Function-calling models (gpt-3.5-turbo-0613, gpt-4-0613); deprecated</td></tr>
+<tr><td>OpenAI Tools</td><td>Newer models; one or more functions, faster</td></tr>
+<tr><td>XML Agent</td><td>XML-strong models (e.g. Claude); single-string tools</td></tr>
+<tr><td>JSON Chat</td><td>Chat models skilled at JSON</td></tr>
+<tr><td>Structured Chat</td><td>Multi-input tools</td></tr>
+<tr><td>ReAct</td><td>ReAct logic with search or document-store tools</td></tr>
+<tr><td>Self-Ask with Search</td><td>Quick factual answers</td></tr></table></div>
+<p class="mini"><b>Functions vs ReAct:</b> both do runtime decisions, single-tool execution, multi-intent and custom prompts. Functions is easier to implement and supports <b>parallel function calling</b>; ReAct does not. Use Functions for definitive actions (search, extraction; more stable); use ReAct for sequential tools with introspection (e.g. save an interview then email it).</p></div>
+<div class="card"><h3>Tools and toolkits</h3><ul><li>Recommended tools: Google search, file system, Requests (HTTP CRUD), Twilio (SMS/WhatsApp).</li><li><b>CSV agent</b>: <code>create_csv_agent</code> with <code>AgentType.ZERO_SHOT_REACT_DESCRIPTION</code>; Pandas DataFrame agent + <code>python_repl_ast</code>; counts rows, lists columns, builds a correlation matrix.</li><li><b>SQL agent</b>: <code>SQLDatabase</code> + <code>SQLDatabaseToolkit</code> + <code>create_sql_agent</code> (<code>AgentType.OPENAI_FUNCTIONS</code>); default agent refuses INSERT/UPDATE; a custom <code>SQL_PREFIX</code> allows CRUD.</li><li>Divide labour: one tool per job; evaluate each tool's quality.</li></ul></div>
+<div class="card"><h3>Memory: three levels</h3><div class="tablewrap"><table><tr><th>Level</th><th>Sent to model</th><th>Pro / con</th></tr><tr><td>Basic</td><td>latest messages</td><td>exact wording / grows, old context lost</td></tr><tr><td>Nuanced</td><td>summary of recent messages</td><td>saves tokens / loses details</td></tr><tr><td>Advanced</td><td>only info about entities mentioned now</td><td>efficient / complex</td></tr></table></div><p class="mini">Entity example: user says "Project Alpha" so only stored facts about Alpha are sent. Also: in-memory (until process ends) vs database (MongoDB, Redis, Postgres; permanent) for production chatbots.</p></div>
+<div class="card"><h3>ConversationBufferMemory API</h3><ul><li><code>save_context({"input": "hi"}, {"output": "whats up"})</code> saves one exchange.</li><li><code>load_memory_variables({})</code> returns <code>{'history': 'Human: hi\nAI: whats up'}</code>.</li><li><b>MessagesPlaceholder(variable_name="history")</b> inserts past messages (needs a list, not a string); <code>agent_scratchpad</code> placeholder for agents.</li></ul></div>
+<div class="card"><h3>MongoDBChatMessageHistory</h3><ul><li><code>connection_string</code>: server address and login. <code>session_id</code>: unique per conversation. <code>database_name</code>, <code>collection_name</code>: storage location.</li><li><code>add_user_message()</code>, <code>add_ai_message()</code>, <code>.messages</code> (HumanMessage / AIMessage list).</li><li>Reuse the same <code>session_id</code> to continue after a restart.</li></ul></div>
+<div class="card wide"><h3>Callbacks in detail</h3><ul><li><b>BaseCallbackHandler</b> methods: <code>on_llm_start</code>, <code>on_chat_model_start</code>, <code>on_llm_new_token</code> (streaming only), <code>on_llm_end</code> (gets <code>LLMResult</code>), <code>on_llm_error</code>, <code>on_chain_start/end/error</code>, <code>on_tool_start/end/error</code>, <code>on_text</code>, <code>on_agent_action</code>, <code>on_agent_finish</code> (<code>AgentFinish</code>).</li><li><b>Constructor (global) callbacks</b>: <code>AgentExecutor(..., callbacks=[StdOutCallbackHandler()], tags=['a-tag'])</code>; active for every call on that instance only, not passed to child chains.</li><li><b>Request-specific callbacks</b>: <code>chain.invoke({...}, {"callbacks": [handler]})</code>; applies to that request and any chains it triggers.</li><li><b>Tags</b> label runs for tracing and filtering. <b><code>verbose=True</code></b> = adding <code>ConsoleCallbackHandler</code> to the object and all descendants (logs everything).</li><li>Token counting: <code>get_openai_callback()</code>.</li></ul></div>
+<div class="card"><h3>DSPy API</h3><ul><li><b>Signature</b>: class with docstring (task) + <code>dspy.InputField()</code> / <code>dspy.OutputField(desc=...)</code>.</li><li><code>dspy.Predict(Signature)</code> makes a callable module; <code>dspy.ChainOfThought</code> swaps the strategy.</li><li><code>dspy.inspect_history(n=1)</code> shows the prompt actually sent.</li><li>Compile: optimiser (<code>BootstrapFewShot(metric=exact_match)</code>) tries the signature on labelled <b>trainset</b>; correct answers become few-shot demos.</li></ul></div>
+<div class="card"><h3>AdalFlow API</h3><ul><li><b>Template</b> with <code>{{blank}}</code> (double braces). <b>Generator</b>(model_client=<code>OllamaClient()</code>, model_kwargs, template). <b>Component</b> (<code>af.Component</code>) chains Generators in <code>call()</code>.</li><li>Call: <code>generator(prompt_kwargs={...})</code>, answer in <code>result.data</code>; <code>print_prompt</code> ≈ <code>dspy.inspect_history</code>.</li><li>Common mistakes: single braces; wrong call style (<code>prompt_kwargs</code>); <code>call()</code> must be at class level. You write the prompt; the optimiser comes later.</li></ul></div>
+<div class="card"><h3>TextGrad API (backprop with words)</h3><div class="tablewrap"><table><tr><th>PyTorch</th><th>TextGrad</th></tr><tr><td>Tensor</td><td><code>tg.Variable</code> (value, role_description, requires_grad)</td></tr><tr><td>Loss function</td><td><code>tg.TextLoss("...")</code> (loss written in words)</td></tr><tr><td><code>loss.backward()</code></td><td>LLM writes feedback (<code>answer.gradients</code>)</td></tr><tr><td>Optimizer step</td><td><code>tg.TGD(parameters=[...])</code>: <code>zero_grad</code>, <code>backward</code>, <code>step</code></td></tr></table></div><p class="mini"><code>tg.BlackboxLLM(engine)</code> wraps the model; <code>tg.set_backward_engine(engine)</code> picks the feedback LLM. Loop: Answer → Critique (loss) → Feedback (backward) → Rewrite (step) → repeat. A small feedback model can drift; a stronger one gives better prompts.</p></div>
 </div></section>
 <section class="sec"><p><button class="btn" data-done="unit-3" type="button">Mark unit as revised</button></p></section>
 </section><section class="tabpage" id="tab-unit-4" hidden><div class="hero"><div class="eyebrow">Unit 4</div><h1>Image, video and GAN generation</h1>
@@ -548,12 +609,64 @@ L_G = −ln D(G(z))</div></div>
 
 <section class="sec" style="--c:var(--u1)"><h2>Unit 1</h2>
 <details class="ans"><summary>Softmax with temperature: logits [3, 2, 1, 0.5]</summary><div class="body"><div class="ansbox">T = 1: exp = 20.09, 7.389, 2.718, 1.649, sum 31.85 → <b>[0.6308, 0.2321, 0.0854, 0.0518]</b><br>T = 0.5 (logits ×2 = 6,4,2,1): → <b>[0.8618, 0.1166, 0.0158, 0.0058]</b><br>Lower T sharpens: the top token goes from 63% to 86%.</div></div></details>
-<details class="ans"><summary>Top-K / Top-P on the T = 1 distribution (P = 0.85)</summary><div class="body"><div class="ansbox">Top-K = 2 keeps A, B: renormalise 0.6308/0.8629 = <b>0.731</b>, 0.2321/0.8629 = <b>0.269</b>.<br>Top-P 0.85: cumulative 0.6308, 0.8629 ≥ 0.85 → keep A, B (same set). With P = 0.95 keep A, B, C.</div></div></details>
-<details class="ans"><summary>Self-attention: Q = [[1,0],[1,1]], K = [[1,0],[0,2]], V = [[2,0],[0,4]]</summary><div class="body"><div class="ansbox">QKᵀ = [[1,0],[1,2]]; d<sub>k</sub> = 2 so divide by 1.414: [[0.707,0],[0.707,1.414]]<br>Softmax rows: <b>A = [[0.6698,0.3302],[0.3302,0.6698]]</b><br>Z = A·V = <b>[[1.3395,1.3210],[0.6605,2.6790]]</b></div></div></details>
+<details class="ans"><summary>Top-K / Top-P on the T = 1 distribution (P = 0.85)</summary><div class="body"><div class="ansbox">Top-K = 2 keeps A, B: renormalise 0.6308/0.8629 = <b>0.731</b>, 0.2321/0.8629 = <b>0.269</b>.<br>Top-P 0.85 ("add until cumulative ≥ P"): 0.6308, then 0.8629 ≥ 0.85 → keep A, B (same set). With P = 0.95 keep A, B, C. Under the slide's "cumulative ≤ P" wording only A would be kept; state your convention.</div></div></details>
+<details class="ans"><summary>Practice self-attention (my own small example, not on the slides): Q = [[1,0],[1,1]], K = [[1,0],[0,2]], V = [[2,0],[0,4]]</summary><div class="body"><div class="ansbox">QKᵀ = [[1,0],[1,2]]; d<sub>k</sub> = 2 so divide by 1.414: [[0.707,0],[0.707,1.414]]<br>Softmax rows: <b>A = [[0.6698,0.3302],[0.3302,0.6698]]</b><br>Z = A·V = <b>[[1.3395,1.3210],[0.6605,2.6790]]</b></div></div></details>
 <details class="ans"><summary>Positional encoding, pos = 2, d = 4</summary><div class="body"><div class="ansbox">i = 0: sin(2) = <b>0.9093</b>, cos(2) = <b>−0.4161</b><br>i = 1: divisor 10000^(2/4) = 100 → sin(0.02) = <b>0.0200</b>, cos(0.02) = <b>0.9998</b><br>PE = [0.9093, −0.4161, 0.0200, 0.9998]</div></div></details>
-<details class="ans"><summary>Layer norm of [2, 4, 6] (ε ignored, γ=1, β=0)</summary><div class="body"><div class="ansbox">μ = 4; σ² = (4+0+4)/3 = 2.667; σ = 1.633<br>Output = [−1.225, 0, 1.225]</div></div></details>
+<details class="ans"><summary>Practice layer norm of [2, 4, 6] (my example; population std. The slide example uses the sample std, see "the dog safely")</summary><div class="body"><div class="ansbox">μ = 4; σ² = (4+0+4)/3 = 2.667; σ = 1.633<br>Output = [−1.225, 0, 1.225]</div></div></details>
 <details class="ans"><summary>BPE merges</summary><div class="body"><div class="ansbox">Corpus "low low low lower lowest": pairs (l,o) and (o,w) tie highest → merge l o → "lo", then "lo w" → "low". Repeat for the next most frequent pair (e,r or e,s). Always state the pair counts at each step.</div></div></details>
 
+<details class="ans"><summary><b>Slide example · "the dog safely"</b>: full encoder walk-through (vocabulary of 5, d<sub>model</sub> = 4, 2 heads, d<sub>k</sub> = 2)</summary><div class="body">
+<div class="step"><span class="n">1</span><div><b>Vocabulary and embeddings</b> (random at start, learned in training):
+<div class="tablewrap"><table><tr><th>Token</th><th>ID</th><th>Embedding</th></tr><tr><td>crossed</td><td>0</td><td>[0.62, 0.79, 0.26, 0.43]</td></tr><tr><td>dog</td><td>1</td><td>[0.42, 0.34, 0.34, 0.49]</td></tr><tr><td>road</td><td>2</td><td>[0.04, 0.54, 0.51, 0.86]</td></tr><tr><td>safely</td><td>3</td><td>[0.56, 0.98, 0.86, 0.42]</td></tr><tr><td>the</td><td>4</td><td>[0.86, 0.34, 0.49, 0.57]</td></tr></table></div>
+Input "the dog safely" gives
+$$H=\begin{bmatrix}0.86&0.34&0.49&0.57\\0.42&0.34&0.34&0.49\\0.56&0.98&0.86&0.42\end{bmatrix}_{3\times4}$$</div></div>
+<div class="step"><span class="n">2</span><div><b>Positional encoding</b> (\(d_{model}=4\), positions 0, 1, 2):
+$$PE=\begin{bmatrix}0&1&0&1\\0.8415&0.5403&0.01&0.9999\\0.9093&-0.4161&0.02&0.9998\end{bmatrix}$$
+Even indices use sin, odd use cos: for dims 0,1 the divisor is \(10000^{0}=1\); for dims 2,3 it is \(10000^{2/4}=100\).
+$$H+PE=\begin{bmatrix}0.86&1.34&0.49&1.57\\1.2615&0.8803&0.35&1.4899\\1.4693&0.5639&0.88&1.4198\end{bmatrix}$$</div></div>
+<div class="step"><span class="n">3</span><div><b>Head 0:</b> \(Q_0=HW_q^0,\ K_0=HW_k^0,\ V_0=HW_v^0\) (random weights)
+$$Q_0=\begin{bmatrix}1.2922&1.6889\\1.2541&2.5407\\0.6617&2.7296\end{bmatrix},\ K_0=\begin{bmatrix}0.0182&0.4839\\0.5597&0.8135\\0.4560&1.2663\end{bmatrix},\ V_0=\begin{bmatrix}2.6708&-1.1731\\2.6051&-0.5519\\3.5441&-1.0239\end{bmatrix}$$</div></div>
+<div class="step"><span class="n">4</span><div><b>Scores, scale by \(\sqrt{d_k}=\sqrt2\), softmax:</b>
+$$Q_0K_0^{\top}=\begin{bmatrix}0.8408&2.0970&2.7278\\1.2523&2.7686&3.7890\\1.3330&2.5908&3.7582\end{bmatrix}\ \xrightarrow{/\sqrt2}\ \begin{bmatrix}0.5946&1.4828&1.9289\\0.8855&1.9577&2.6792\\0.9425&1.8320&2.6574\end{bmatrix}$$
+$$\mathrm{softmax}=\begin{bmatrix}0.1383&0.3363&0.5253\\0.1007&0.2941&0.6052\\0.1112&0.2707&0.6180\end{bmatrix}$$
+Check row 1: \(e^{0.5946}=1.812,\ e^{1.4828}=4.405,\ e^{1.9289}=6.883\), sum 13.10, so \(0.1383,\,0.3363,\,0.5253\).</div></div>
+<div class="step"><span class="n">5</span><div><b>Head output</b> \(=\mathrm{softmax}\cdot V_0\):
+$$\text{head}_0=\begin{bmatrix}3.1075&-0.8858\\3.1800&-0.9001\\3.1928&-0.9127\end{bmatrix},\quad \text{head}_1=\begin{bmatrix}0.3869&-4.1866\\0.3944&-4.2459\\0.4358&-4.4043\end{bmatrix}$$</div></div>
+<div class="step"><span class="n">6</span><div><b>Concatenate and multiply by \(W_O\)</b> (random; shapes \(3\times4\) times \(4\times4\)):
+$$\mathrm{Concat}=\begin{bmatrix}3.1075&-0.8858&0.3869&-4.1866\\3.1800&-0.9001&0.3944&-4.2459\\3.1928&-0.9127&0.4358&-4.4043\end{bmatrix}\ \to\ \begin{bmatrix}3.1521&3.9323&0.5346&-3.9235\\3.1898&3.9741&0.4894&-3.9718\\3.4267&4.1227&0.6870&-4.1507\end{bmatrix}$$
+The module output is \(n\times d_{model}\) again.</div></div>
+<div class="step"><span class="n">7</span><div><b>Feed-forward + residual.</b> \(FFN(x)=\max(0,xW_1+b_1)W_2+b_2\) per position; residual adds the input back. Result before normalisation:
+$$\begin{bmatrix}-2.3621&14.1629&-7.4911&-21.0523\\-2.2789&14.1132&-7.5580&-21.4520\\-2.5964&15.0122&-7.9764&-21.3564\end{bmatrix}$$</div></div>
+<div class="step"><span class="n">8</span><div><b>Layer norm</b> per token: \(\hat x=(x-\mu)/\sigma\). For "the": \(\mu=-4.1857,\ \sigma=14.5534\) (the slide divides by the sample standard deviation, \(n-1\)). For "dog": \(\mu=-4.2939,\ \sigma=14.6962\); "safely": \(\mu=-4.2293,\ \sigma=15.0586\).
+$$\mathrm{LN}=\begin{bmatrix}0.1253&1.2608&-0.2271&-1.1589\\0.1371&1.2525&-0.2221&-1.1675\\0.1084&1.2778&-0.2488&-1.1374\end{bmatrix}$$
+Check "the", first entry: \((-2.3621+4.1857)/14.5534=0.1253\).</div></div>
+<div class="step"><span class="n">9</span><div><b>Decoder, masked attention</b> (tokens &lt;start&gt;, crossed, the, road). Scaled scores, mask future with \(-\infty\) (after scaling, before softmax), then softmax:
+$$\begin{bmatrix}0.8408&-\infty&-\infty&-\infty\\0.1084&1.2778&-\infty&-\infty\\1.2523&2.7686&3.7890&-\infty\\1.2608&-0.2271&-1.1589&0.6870\end{bmatrix}\ \to\ \begin{bmatrix}1&0&0&0\\0.2370&0.7630&0&0\\0.0550&0.2504&0.6946&0\\0.5324&0.1202&0.0474&0.3000\end{bmatrix}$$
+Row 2 check: \(e^{0.1084}=1.1145,\ e^{1.2778}=3.589\), so \(0.2370,\,0.7630\).</div></div>
+<div class="step"><span class="n">10</span><div><b>Cross-attention</b> takes K, V from the encoder and Q from the masked block. <b>Final layer</b>: last embedding \(1\times d_{model}\) times \(W_D\) of size \(d_{model}\times|V|\) gives a score per vocabulary word, then softmax, pick the highest, feed it back (auto-regressive) until &lt;end&gt;.</div></div>
+<div class="result"><b>Result.</b> Flow: embed → add PE → multi-head attention → add &amp; norm → FFN → add &amp; norm; decoder adds a masked block and a cross-attention block, then Linear + Softmax.</div>
+</div></details>
+
+<details class="ans"><summary><b>Slide example · TF-IDF</b> and co-occurrence similarity</summary><div class="body">
+<div class="step"><span class="n">1</span><div><b>Co-occurrence of terms across 4 documents</b> (Apple, Banana, Fruit, Tech, Software):
+<div class="tablewrap"><table><tr><th></th><th>D1</th><th>D2</th><th>D3</th><th>D4</th></tr><tr><td>Apple</td><td>10</td><td>0</td><td>0</td><td>8</td></tr><tr><td>Banana</td><td>0</td><td>12</td><td>0</td><td>0</td></tr><tr><td>Fruit</td><td>7</td><td>5</td><td>0</td><td>5</td></tr><tr><td>Tech</td><td>0</td><td>0</td><td>15</td><td>3</td></tr><tr><td>Software</td><td>0</td><td>0</td><td>10</td><td>4</td></tr></table></div>
+$$\cos(\text{apple},\text{fruit})=\frac{10\cdot7+0\cdot5+0\cdot0+8\cdot5}{\sqrt{10^2+8^2}\,\sqrt{7^2+5^2+5^2}}=\frac{110}{\sqrt{164}\sqrt{99}}=0.863$$</div></div>
+<div class="step"><span class="n">2</span><div><b>TF-IDF with log-scaled TF</b>:
+$$TF_{t,d}=\begin{cases}1+\log f_{t,d}&f_{t,d}\gt0\\0&\text{otherwise}\end{cases}\qquad IDF_t=\log_2\frac{N}{n_t}\qquad \text{TF-IDF}=TF\cdot IDF$$
+Corpus (N = 4): D1 "The quick brown fox jumps over the lazy dog", D2 "The lazy dog sleeps all the day", D3 "The quick brown fox hunts in the forest", D4 "The lazy afternoon in forest".</div></div>
+<div class="step"><span class="n">3</span><div>Terms: the, lazy, dog, quick, fox.
+$$IDF(\text{the})=\log_2\tfrac44=0,\quad IDF(\text{lazy})=\log_2\tfrac43=0.415,\quad IDF(\text{dog})=IDF(\text{quick})=IDF(\text{fox})=\log_22=1$$
+"lazy" appears once in D1, D2, D4: TF-IDF(lazy, D1) \(=1\times0.415=0.415\), so its vector over D1..D4 is \([0.415,\ 0.415,\ 0,\ 0.415]\).</div></div>
+<div class="result"><b>Result.</b> TF-IDF = frequency × rarity. It ignores meaning and order (hence embeddings, then attention).</div>
+</div></details>
+
+<details class="ans"><summary><b>Slide example · Top-K and Top-P on the next-word distribution</b></summary><div class="body">
+<div class="step"><span class="n">1</span><div>Words: cake (0.20, highest), donut (0.10), banana, apple (smaller). <b>Greedy</b> picks cake. <b>Random sampling</b> can still pick banana.</div></div>
+<div class="step"><span class="n">2</span><div><b>Top-K, K = 3:</b> choose randomly among cake, donut, banana; apple is never chosen.</div></div>
+<div class="step"><span class="n">3</span><div><b>Top-P, P = 0.30:</b> keep the highest-probability words whose cumulative probability is \(\le P\): \(0.20+0.10=0.30\), so only cake and donut. The slide also notes the usual implementation: sort, add tokens until the cumulative sum reaches P, and ties are resolved by a fixed internal order.</div></div>
+<div class="step"><span class="n">4</span><div><b>Temperature:</b> T &lt; 1 gives a sharply peaked distribution (e.g. cake 40%), T &gt; 1 a flatter one, T = 1 leaves softmax unchanged. T ≈ 0 to 0.1 is very deterministic; APIs usually allow T in [0, 2] (some [0, 5]); beyond about 2 quality drops.</div></div>
+<div class="result"><b>Exam tip.</b> State which Top-P convention you use (≤ P from the slide's example, or "until cumulative ≥ P"). With [0.6308, 0.2321, 0.0854, 0.0518] and P = 0.85, the ≤ rule keeps only A (adding B reaches 0.8629 &gt; 0.85) while the ≥ rule keeps A and B.</div>
+</div></details>
 <div class="card wide" style="--c:var(--u1)"><h3>Softmax / Top-K / Top-P calculator</h3><div class="calc"><div>
 <label for="cs-z">Logits (comma-separated)</label><input id="cs-z" type="text" value="3,2,1,0.5">
 <label for="cs-t">Temperature <span id="cs-tv" class="m">1.00</span></label><input id="cs-t" type="range" min="0.1" max="3" step="0.05" value="1">
@@ -579,6 +692,41 @@ L_G = −ln D(G(z))</div></div>
 <details class="ans"><summary>BM25 for "vector database" (k1 = 1.2, b = 0.75)</summary><div class="body"><div class="ansbox">Slide corpus: <b>D1 1.779, D2 0.499, D3 0</b>. D3 has neither term so it scores 0. Another practice set (|D| = 100, 50, 50): D1 1.445, D2 0.831, D3 0.524.</div></div></details>
 <details class="ans"><summary>Real case: late fine, ReAct arithmetic</summary><div class="body"><div class="ansbox">Policy: ₹150/day capped at ₹3,000; fee due ₹42,000. If the fine would exceed the cap it equals <b>₹3,000</b>, so total = 42,000 + 3,000 = <b>₹45,000</b>.</div></div></details>
 
+<details class="ans"><summary><b>Slide example · IVF with 5-dimensional documents</b> (nprobe = 1)</summary><div class="body">
+<div class="step"><span class="n">1</span><div>Documents and query:
+$$D_1=[1,2,1,0,1],\ D_2=[2,1,2,0,1],\ D_3=[8,7,8,9,8],\ D_4=[9,8,9,8,9],\quad Q=[2,2,1,1,1]$$
+k-means with 2 clusters gives centroids \(C_1=[1.5,1.5,1.5,0,1]\) and \(C_2=[8.5,7.5,8.5,8.5,8.5]\).</div></div>
+<div class="step"><span class="n">2</span><div><b>Pick the cluster:</b>
+$$d(Q,C_1)=\sqrt{0.25+0.25+0.25+1+0}=1.323,\qquad d(Q,C_2)=15.53$$
+Nearest centroid is \(C_1\), so with nprobe = 1 only \(D_1,D_2\) are searched.</div></div>
+<div class="step"><span class="n">3</span><div><b>FLAT inside the cluster:</b> \(d(Q,D_1)=\sqrt2=1.414\), \(d(Q,D_2)=\sqrt3=1.732\).</div></div>
+<div class="result"><b>Result.</b> Top-1 = \(D_1\). \(D_3,D_4\) were never compared; they are far away (14.9 and 16.2) so nothing was lost here.</div>
+</div></details>
+<details class="ans"><summary><b>Slide example · IVF on text documents</b> (4 docs, 5-D vectors, nprobe = 1)</summary><div class="body">
+<div class="step"><span class="n">1</span><div>Docs: D1 "deep learning tutorial", D2 "neural network basics", D3 "database indexing guide", D4 "SQL query optimisation". K-means (k = 2): Cluster A = {D1, D2}, Cluster B = {D3, D4}.</div></div>
+<div class="step"><span class="n">2</span><div>Centroids: A = (0.790, 0.180, 0.895, 0.395, 0.685), B = (0.095, 0.910, 0.210, 0.905, 0.160). Index step assigns each document to its nearest centroid by Euclidean distance.</div></div>
+<div class="step"><span class="n">3</span><div><b>Query</b> "how do machine learning models learn from labeled data?": nearest centroid is A (distance 0.00866 vs 1.4240 for B), so only cluster A is examined. FLAT inside A: \(d(Q,D_1)=0.0520\) (rank 1), \(d(Q,D_2)=0.0632\) (rank 2).</div></div>
+<div class="result"><b>Result.</b> Top result \(D_1\).</div>
+</div></details>
+<details class="ans"><summary><b>Slide example · HNSW search trace</b> (ef_search = 2) and layer assignment (M = 4)</summary><div class="body">
+<div class="step"><span class="n">1</span><div><b>Distances from the query</b> (7 nodes):
+<div class="tablewrap"><table><tr><th>Node</th><th>Coordinates</th><th class="n">Distance from Q</th></tr><tr><td>N5</td><td>(0.7, 0.4)</td><td class="n">0.2000 (nearest)</td></tr><tr><td>N3</td><td>(0.9, 0.7)</td><td class="n">0.2236 (2nd)</td></tr><tr><td>N2</td><td>(0.5, 0.8)</td><td class="n">0.2828</td></tr><tr><td>N4</td><td>(0.3, 0.5)</td><td class="n">0.4123</td></tr><tr><td>N7</td><td>(0.8, 0.1)</td><td class="n">0.5099</td></tr><tr><td>N1</td><td>(0.2, 0.9)</td><td class="n">0.5831</td></tr><tr><td>N6</td><td>(0.1, 0.2)</td><td class="n">0.7211</td></tr></table></div></div></div>
+<div class="step"><span class="n">2</span><div><b>Trace.</b> Layer 2: entry point is N2 (d = 0.2828), it has no neighbours there, so descend. Layer 1: N2 → N3 (d = 0.2236, closer); candidate list {N2, N3}, best so far N3. Layer 0: expand N3's neighbours (N2 visited; N5 0.2000, N4 0.4123, N7 0.5099 are new). Keep the best 2 (ef_search = 2): {N5, N3}; N4 and N7 are pruned. Search ends.</div></div>
+<div class="step"><span class="n">3</span><div><b>Layer assignment:</b> \(m_L=1/\ln4=0.7213\), \(\ell=\lfloor-\ln(u)\,m_L\rfloor\).
+$$A\,(u=0.04):\ 3.2189\times0.7213=2.32\to\ell=2$$
+$$B\,(u=0.20):\ 1.6094\times0.7213=1.16\to\ell=1,\qquad C\,(u=0.15):\ 1.8971\times0.7213=1.37\to\ell=1$$
+$$D\,(u=0.60):\ 0.5108\times0.7213=0.37\to\ell=0$$
+A node with max layer \(\ell\) appears in every layer from 0 up to \(\ell\): A in layers 0,1,2; B and C in 0,1; D in layer 0 only.</div></div>
+<div class="result"><b>Result.</b> Top-2 = {N5, N3}.</div>
+</div></details>
+<details class="ans"><summary><b>Slide example · BM25 on three documents</b> (N = 3, k<sub>1</sub> = 1.5, b = 0.75)</summary><div class="body">
+<div class="step"><span class="n">1</span><div>D1 "the cat sat on the mat", D2 "the cat sat on the hat", D3 "the dog lay on the floor". Query "cat mat". Every document has 6 words, so avgdl = 6 and \(|d|/avgdl=1\).</div></div>
+<div class="step"><span class="n">2</span><div><b>IDF:</b> \(n_{cat}=2,\ n_{mat}=1\).
+$$IDF(\text{cat})=\ln\!\Big(\frac{3-2+0.5}{2+0.5}+1\Big)=\ln1.6=0.470,\quad IDF(\text{mat})=\ln\!\Big(\frac{3-1+0.5}{1+0.5}+1\Big)=\ln2.667=0.981$$</div></div>
+<div class="step"><span class="n">3</span><div><b>TF component:</b> \(K=k_1(1-b+b\cdot1)=1.5\), so for \(f=1\): \(\dfrac{1\times2.5}{1+1.5}=1\); for \(f=0\): 0.</div></div>
+<div class="step"><span class="n">4</span><div><b>Scores:</b> D1 \(=0.470+0.981=\mathbf{1.451}\); D2 \(=0.470\); D3 \(=0\).</div></div>
+<div class="result"><b>Result.</b> Ranking D1 &gt; D2 &gt; D3.</div>
+</div></details>
 <div class="card wide" style="--c:var(--u3)"><h3>Index sizing calculator</h3><div class="calc"><div>
 <label for="ci-n">Vectors N</label><input id="ci-n" type="number" value="1200000">
 <label for="ci-d">Dimension d</label><input id="ci-d" type="number" value="1536">
@@ -600,6 +748,18 @@ L_G = −ln D(G(z))</div></div>
 <details class="ans"><summary>GAN: D(x) = 0.8, D(G(z)) = 0.3 (Assignment 2)</summary><div class="body"><div class="ansbox">L_D = −(ln 0.8 + ln 0.7) = 0.223 + 0.357 = <b>0.580</b>. L_G = −ln 0.3 = <b>1.204</b>. D is winning, so the generator needs to improve.</div></div></details>
 <details class="ans"><summary>Midjourney weights: Van Gogh::0.8 Dali::0.2</summary><div class="body"><div class="ansbox">Shares = 0.8/1.0 and 0.2/1.0 → <b>80% / 20%</b>. <code>--no frame</code> ≡ <code>frame::-0.5</code>.</div></div></details>
 <details class="ans"><summary>DreamBooth: 20 training images, 800 steps</summary><div class="body"><div class="ansbox">Slide settings: 5-30 images (20-30 recommended), ~800 steps, learning rate 1e-6, prior preservation. 800 steps over 20 images = <b>40 passes per image</b>. Training from scratch reportedly took 150,000 GPU hours; DreamBooth takes ~45-60 min on one GPU.</div></div></details>
+<details class="ans"><summary><b>Slide example · GAN discriminator MSE on a batch of 8</b> (GANs-by-hand framework)</summary><div class="body">
+<div class="step"><span class="n">1</span><div>The discriminator outputs 2 values; target \([1,1]\) for real and \([0,0]\) for fake. Loss per sample:
+$$\mathrm{MSE}=\frac1n\sum_{i=1}^{n}(y_{pred,i}-y_{target,i})^2,\quad n=2$$
+Predictions: real \(X_1..X_4\): [1,1], [2,1], [3,2], [1,1]. Fake \(F_1..F_4\): [0,0], [5,3], [3,2], [2,1].</div></div>
+<div class="step"><span class="n">2</span><div><b>Real data</b> (target [1,1]):
+$$X_1:0,\quad X_2:\tfrac12[(2-1)^2+(1-1)^2]=0.5,\quad X_3:\tfrac12[(3-1)^2+(2-1)^2]=2.5,\quad X_4:0\ \Rightarrow\ 3.0$$</div></div>
+<div class="step"><span class="n">3</span><div><b>Fake data</b> (target [0,0]):
+$$F_1:0,\quad F_2:\tfrac12(25+9)=17,\quad F_3:\tfrac12(9+4)=6.5,\quad F_4:\tfrac12(4+1)=2.5\ \Rightarrow\ 26$$</div></div>
+<div class="step"><span class="n">4</span><div><b>Batch loss:</b>
+$$\frac{3+26}{8}=3.625$$</div></div>
+<div class="result"><b>Result.</b> Total batch MSE = 3.625. (The slide's other GAN example, "GANs by hand", uses 4 noise vectors in 2-D and 4 real vectors in 4-D; output-layer gradient = Y − Y<sub>D</sub> when sigmoid and cross-entropy are combined.)</div>
+</div></details>
 <div class="card wide" style="--c:var(--u4)"><h3>GAN loss calculator</h3><div class="calc"><div>
 <label for="cg-x">D(x) on a real sample</label><input id="cg-x" type="number" step="0.01" value="0.8">
 <label for="cg-g">D(G(z)) on a fake sample</label><input id="cg-g" type="number" step="0.01" value="0.3"></div><div id="cg-out"></div></div></div></section>
@@ -1031,7 +1191,7 @@ $$\hat\epsilon=\epsilon_\theta(x_t,\varnothing)+s\,\big[\epsilon_\theta(x_t,c)-\
 {u:1,t:'Greedy sampling',d:'Always pick the highest-probability token. Deterministic, can be repetitive.'},
 {u:1,t:'Random sampling',d:'Pick the next token by sampling from the probability distribution.'},
 {u:1,t:'Top-K sampling',d:'Randomly sample but only from the K most probable tokens.'},
-{u:1,t:'Top-P (nucleus) sampling',d:'Sample from the smallest set of tokens whose cumulative probability reaches P.'},
+{u:1,t:'Top-P (nucleus) sampling',d:'Sample only from the top words whose cumulative probability stays within P (slide: P = 0.30 keeps cake 0.20 + donut 0.10). Implementation note on the slide: add sorted tokens until the sum reaches P.'},
 {u:1,t:'Temperature (T)',d:'Divides the logits before softmax. T&lt;1 sharper/deterministic, T=1 unchanged, T&gt;1 flatter/more creative. T≈0 is near-greedy.'},
 {u:1,t:'Softmax',d:'Turns logits into probabilities: P<sub>i</sub> = exp(z<sub>i</sub>/T) / Σ exp(z<sub>j</sub>/T).'},
 {u:1,t:'Logits',d:'Raw model scores for each vocabulary token before softmax.'},
@@ -1229,7 +1389,81 @@ $$\hat\epsilon=\epsilon_\theta(x_t,\varnothing)+s\,\big[\epsilon_\theta(x_t,c)-\
 {u:4,t:'Mode collapse',d:'GAN failure where the generator produces few varied outputs.'},
 {u:4,t:'GAN vs diffusion',d:'GAN: one forward pass, fast, unstable training. Diffusion: many steps, slower, stable, text-guided.'},
 {u:4,t:'AI blog pipeline',d:'Interview user, research, outline, section writing with fitting context, style variants, image meta-prompts.'},
-{u:4,t:'Corporate Memphis',d:'Illustration style replicable by naming it in the prompt, no custom DreamBooth needed.'}
+{u:4,t:'Corporate Memphis',d:'Illustration style replicable by naming it in the prompt, no custom DreamBooth needed.'},
+/* abbreviations and code names added after slide audit */
+{u:1,t:'NLP',d:'Natural Language Processing: computers working with human language (tokenization, embeddings, sentiment, translation).'},
+{u:1,t:'RNN',d:'Recurrent Neural Network (2000s): reads text step by step; short memory window; replaced by Transformers.'},
+{u:1,t:'LSTM / GRU',d:'Long Short-Term Memory / Gated Recurrent Unit (2010s): RNNs with better memory; still sequential, slightly longer reference window than plain RNN.'},
+{u:1,t:'LSA',d:'Latent Semantic Analysis: builds a document-term matrix of word frequencies and factorises it; uses global statistics (a count-based embedding method).'},
+{u:1,t:'MLM',d:'Masked Language Modeling: BERT pre-training task, predict hidden ([MASK]) words from both sides.'},
+{u:1,t:'NER',d:'Named Entity Recognition: label names, places, organisations; a BERT fine-tuning task.'},
+{u:1,t:'POS tagging',d:'Part-of-speech tagging: label each token as noun, verb, adjective; a token-classification task.'},
+{u:1,t:'SQuAD',d:'Question-answering dataset BERT was fine-tuned and benchmarked on.'},
+{u:1,t:'[CLS], [SEP], [MASK]',d:'BERT special tokens: [CLS] first token used for classification, [SEP] separates sentences, [MASK] hides a word in pre-training.'},
+{u:1,t:'Segment embedding',d:'BERT embedding saying which sentence (A or B) a token belongs to; summed with token and position embeddings.'},
+{u:1,t:'APE',d:'Automatic Prompt Engineer: an LLM proposes candidate instructions and a search picks the best (instruction as a program).'},
+{u:1,t:'CoVe',d:'Chain-of-Verification: draft, plan verification questions, answer them independently, then write a corrected answer.'},
+{u:1,t:'Self-consistency',d:'Sample several few-shot CoT reasoning paths and take the most consistent final answer.'},
+{u:1,t:'GROVER',d:'Decoder-only transformer example listed with GPT on the slide.'},
+{u:1,t:'RoBERTa / MT-DNN',d:'BERT variants from Facebook and Microsoft; encoder-only.'},
+{u:1,t:'GRU',d:'See LSTM / GRU.'},
+{u:2,t:'XML / YAML',d:'Other structured output formats besides JSON and CSV. YAML = "YAML Ain\'t Markup Language".'},
+{u:2,t:'StructuredOutputParser',d:'LangChain parser for returning multiple fields.'},
+{u:2,t:'List / CommaSeparatedList parser',d:'Returns a list of comma-separated items.'},
+{u:2,t:'Datetime / Enum parser',d:'Datetime parser makes datetime objects; Enum parser maps strings to enum values.'},
+{u:2,t:'Auto-fixing / Retry parser',d:'Auto-fixing wraps another parser and calls an LLM to repair failures; Retry parser re-tries a failed parse.'},
+{u:2,t:'Boolean / Regex parser',d:'Boolean output parser returns true/false; Regex parser extracts fields with a pattern.'},
+{u:2,t:'Pydantic / BaseModel',d:'Python data-validation library based on type annotations; define a schema class (BaseModel) and the parser makes the LLM output conform to it.'},
+{u:2,t:'PyPDFLoader / PyMuPDF',d:'PDF document loaders.'},
+{u:2,t:'CSVLoader / JSONLoader / TextLoader',d:'File-based loaders returning Documents.'},
+{u:2,t:'CharacterTextSplitter',d:'Splits by a separator and character count.'},
+{u:2,t:'RecursiveCharacterTextSplitter',d:'Tries paragraph, then line, then space separators until chunks fit.'},
+{u:2,t:'MarkdownSplitter',d:'Splits by Markdown structure (headings).'},
+{u:2,t:'tiktoken',d:'Fast BPE tokenizer for OpenAI models; used to count tokens and keep inside the context window.'},
+{u:2,t:'itemgetter',d:'Pulls a key from a dictionary between chain steps in sequential chains.'},
+{u:2,t:'RunnableConfig / batch',d:'Configuration (e.g. concurrency) for running several inputs through a chain with batch().'},
+{u:2,t:'Streaming',d:'Receive tokens as they are generated, lowering perceived latency.'},
+{u:2,t:'Router / branching chain',d:'Chooses the next chain by the input; one of the prompt-chaining styles with sequential and parallel.'},
+{u:2,t:'StrOutputParser',d:'Parser that returns the model reply as a plain string; common last step of an LCEL chain.'},
+{u:3,t:'AgentFinish',d:'Signal that the agent has produced its final answer; the loop runs until next_action is AgentFinish.'},
+{u:3,t:'AgentType.ZERO_SHOT_REACT_DESCRIPTION',d:'ReAct-style agent type used for the CSV agent example.'},
+{u:3,t:'AgentType.OPENAI_FUNCTIONS',d:'Function-calling agent type used for the SQL agent example.'},
+{u:3,t:'XML Agent / JSON Chat / Structured Chat / Self-Ask',d:'Other LangChain agent types: XML-strong models, JSON-skilled chat models, multi-input tools, quick factual search.'},
+{u:3,t:'CSV agent / SQL agent',d:'Toolkit agents: CSV agent uses a Pandas DataFrame and python_repl_ast; SQL agent uses SQLDatabase + SQLDatabaseToolkit (needs a custom prefix to run INSERT/UPDATE).'},
+{u:3,t:'CRUD',d:'Create, Read, Update, Delete: database or HTTP operations.'},
+{u:3,t:'SQL / NoSQL',d:'Structured query language for relational databases; NoSQL (e.g. MongoDB) stores flexible documents.'},
+{u:3,t:'MessagesPlaceholder',d:'Prompt slot for a list of messages (e.g. history, agent_scratchpad); expects a list, not a string.'},
+{u:3,t:'MongoDBChatMessageHistory',d:'Persistent chat memory in MongoDB: connection_string, session_id, database_name, collection_name; add_user_message, add_ai_message, .messages.'},
+{u:3,t:'save_context / load_memory_variables',d:'ConversationBufferMemory methods: save one exchange; return {history: text}.'},
+{u:3,t:'Entity memory',d:'Advanced level: only facts about entities mentioned in the current turn are sent.'},
+{u:3,t:'StdOutCallbackHandler / ConsoleCallbackHandler',d:'Handlers that print events; verbose=True adds ConsoleCallbackHandler to an object and its descendants.'},
+{u:3,t:'on_llm_start, on_chain_end, on_tool_end ...',d:'BaseCallbackHandler hooks: on_*_start, on_*_end, on_*_error for llm, chat_model, chain, tool; plus on_text, on_agent_action, on_agent_finish.'},
+{u:3,t:'Tags',d:'Labels on chains or agents (tags=[...]) for tracing and filtering logs.'},
+{u:3,t:'LLMChain / LLMResult',d:'LLMChain = prompt + LLM chain; LLMResult = the response object passed to on_llm_end.'},
+{u:3,t:'OpenAIEmbeddings',d:'LangChain class that calls the OpenAI embeddings API (needs an API key) to embed chunks.'},
+{u:3,t:'InputField / OutputField',d:'DSPy signature fields; OutputField(desc=...) gives a hint about the output.'},
+{u:3,t:'dspy.Predict / dspy.ChainOfThought',d:'DSPy modules: Predict = question in, answer out; ChainOfThought adds a reasoning strategy to the same signature.'},
+{u:3,t:'dspy.inspect_history',d:'Shows the last prompts DSPy actually sent (AdalFlow equivalent: print_prompt).'},
+{u:3,t:'Generator / Component (AdalFlow)',d:'Generator = template + model client; Component = class chaining Generators in call().'},
+{u:3,t:'OllamaClient',d:'AdalFlow model client talking to a local Ollama model (model_kwargs choose the model).'},
+{u:3,t:'tg.Variable / BlackboxLLM / TextLoss',d:'TextGrad pieces: Variable (value, role_description, requires_grad); BlackboxLLM wraps the LLM; TextLoss is a loss written in words.'},
+{u:3,t:'answer.gradients',d:'The textual gradient: the feedback sentence written by the LLM.'},
+{u:4,t:'StableDiffusionPipeline',d:'Hugging Face diffusers class that loads Stable Diffusion; parameters include num_inference_steps (e.g. 50) and guidance_scale (= CFG).'},
+{u:4,t:'ChromiumLoader',d:'Loader used in the blog pipeline to scrape Google results (via SerpAPI) as Documents.'},
+{u:4,t:'SerpAPI / Stability AI API',d:'SerpAPI gives Google search results; Stability AI API generates the blog image with SDXL.'},
+{u:4,t:'Gradio / Streamlit',d:'Pure-Python UI libraries to prototype an app fast; demo.launch(share=True) gives a public link; host free on Hugging Face Spaces.'},
+{u:4,t:'Hugging Face',d:'Where Stable Diffusion weights were released; hosts models and Spaces.'},
+{u:4,t:'Civitai',d:'Model hub with thousands of community models (some NSFW, browse carefully).'},
+{u:4,t:'Prompt weights (A1111)',d:'(word) x1.1, ((word)) x1.21, (word:1.5) exact, [word] x0.9, [a:b:0.5] switch at 50% of steps, [a|b] alternate each step.'},
+{u:4,t:'Highres fix / Restore faces / Tiling',d:'A1111 txt2img options: upscale to larger sharper image; CodeFormer repairs faces; seamless repeating pattern.'},
+{u:4,t:'CodeFormer / R-ESRGAN 4x+',d:'Face-repair model; default upscaler for SD Upscale.'},
+{u:4,t:'Interrogate CLIP / PNG Info',d:'Reverse-engineer a prompt from an image using CLIP; PNG Info reads the generation settings stored in a PNG.'},
+{u:4,t:'ComfyUI',d:'More advanced node-based alternative to AUTOMATIC1111.'},
+{u:4,t:'LayoutGPT / GLIGEN',d:'LLM plans object boxes + captions; a layout-conditioned model (GLIGEN) draws each object in its box (fixes counts and positions).'},
+{u:4,t:'LAION-5B',d:'Image-text dataset; SD 2.0 used an aesthetic subset with NSFW filtering.'},
+{u:4,t:'DeepFloyd',d:'Diffusion model better at rendering real text in images.'},
+{u:4,t:'Veo / Kling / Runway Gen-4.5 / Seedance / Wan / Sora',d:'Video generators on the Unit 4 landscape slide: Veo 3.1 (Google), Kling 3.0, Runway Gen-4.5, Seedance 2.x, open Wan 2.2 / HunyuanVideo / LTX-2, Sora 2 (OpenAI, shut down 2026).'},
+{u:4,t:'Mean Squared Error (GAN example)',d:'MSE = (1/n) Σ (y_pred − y_target)²; used in the GANs-by-hand batch question (total 3.625).'}
 ];
 </script><script>/* ---------- tiny helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1441,6 +1675,59 @@ addDG('ft', 4, 'Fine-tuning image models', 'DreamBooth updates weights (5–30 i
   let s = box(10, 8, 150, 30, 'Method', { b: 1, alt: 1 }) + box(168, 8, 220, 30, 'How it works', { b: 1, alt: 1 }) + box(396, 8, 230, 30, 'Notes', { b: 1, alt: 1 });
   r.forEach((row, i) => s += box(10, 46 + i * 38, 150, 32, row[0], { fs: 12.5 }) + box(168, 46 + i * 38, 220, 32, row[1], { fs: 12.5 }) + box(396, 46 + i * 38, 230, 32, row[2], { fs: 12.5 }));
   return svgWrap(640, 204, s);
+});
+
+addDG('nlpline', 1, 'Evolution of NLP', 'From statistical text representation to parallel attention. Each step fixed a limit of the one before.', () => flow([
+  { t: 'TF-IDF\n(1990s)\nstatistical text\nrepresentation' }, { t: 'RNN\n(2000s)\nsequential\nmodelling', alt: 1 }, { t: 'LSTM / GRU\n(2010s)\nbetter memory', alt: 1 }, { t: 'Transformers\n(2017+)\nattention, parallel' }], { per: 4, w: 150, h: 84, gx: 36 }));
+addDG('tokpipe', 1, 'Text to embeddings', 'Slide example: "This is an example." Each token gets an integer ID from the vocabulary, then a learned embedding vector.', () => {
+  const toks = ['This', 'is', 'an', 'example', '.'], ids = [40134, 2052, 133, 389, 12]; let s = txt(10, 14, 'Text → tokens → token IDs → embedding vectors', { anchor: 'start', b: 1, fs: 12.5 });
+  toks.forEach((t, i) => { const x = 20 + i * 118; s += box(x, 36, 100, 32, t, { alt: 1 }) + arr(x + 50, 70, x + 50, 90) + box(x, 92, 100, 32, String(ids[i])) + arr(x + 50, 126, x + 50, 146) + [0, 1, 2].map(k => `<rect x="${x + 6 + k * 30}" y="148" width="26" height="22" rx="4" class="nodebox alt"/>`).join(''); });
+  s += txt(300, 188, 'each ID selects one learned dense vector (e.g. 768 numbers)', { fs: 12 }); return svgWrap(620, 204, s);
+});
+addDG('bpeflow', 1, 'BPE tokenisation process', 'Characters first, then repeatedly merge the most frequent adjacent pair into one token; final tokens are looked up as IDs.', () => flow([
+  { t: 'Input word\n"unbelievable"' }, { t: 'Character\ntokenisation\nu n b e l i e v a b l e', alt: 1 }, { t: 'Subword merging\n(most frequent\npair first)', alt: 1 }, { t: 'Final tokens\n[un, believ, able]\nIDs [11784, 1302, 634]' }], { per: 4, w: 150, h: 78, gx: 34, fs: 12 }));
+addDG('cbow', 1, 'CBOW vs Skip-gram', 'Both are shallow networks: input, projection (one hidden layer), output. CBOW sums the context vectors to predict the centre word. Skip-gram takes the centre word and predicts each context word.', () => {
+  const side = (x0, title, ins, outs, sum) => { let s = txt(x0 + 120, 14, title, { b: 1 }) + txt(x0 + 10, 34, 'INPUT', { fs: 11, anchor: 'start' }) + txt(x0 + 120, 34, 'PROJECTION', { fs: 11 }) + txt(x0 + 240, 34, 'OUTPUT', { fs: 11 });
+    ins.forEach((l, i) => { const y = 46 + i * (150 / Math.max(ins.length, 1)) + (ins.length === 1 ? 54 : 0); s += box(x0, y, 56, 28, l, { fs: 11 }); s += arr(x0 + 58, y + 14, x0 + 104, 118 + 14 - (ins.length === 1 ? 0 : 0)); });
+    s += box(x0 + 106, 104, 28, 28, sum ? 'Σ' : '', { alt: 1 });
+    outs.forEach((l, i) => { const y = 46 + i * (150 / Math.max(outs.length, 1)) + (outs.length === 1 ? 54 : 0); s += arr(x0 + 136, 118, x0 + 200, y + 14); s += box(x0 + 202, y, 62, 28, l, { fs: 11 }); }); return s; };
+  const c = ['w(t−2)', 'w(t−1)', 'w(t+1)', 'w(t+2)'];
+  return svgWrap(640, 215, side(10, 'CBOW: context → word', c, ['w(t)'], true) + side(340, 'Skip-gram: word → context', ['w(t)'], c, false) + txt(320, 205, 'Example: "The dog barked loudly" — CBOW: {The, barked} → dog · Skip-gram: dog → {The, barked}', { fs: 11.5 }));
+});
+addDG('embspace', 1, 'Meaning as geometry', 'Similar words cluster. Related words (long, longer, longest) line up; country–capital pairs share a direction. Famous check: king − man + woman ≈ queen.', () => {
+  const pts = [['eagle', 150, 60], ['duck', 215, 48], ['goose', 190, 92], ['squirrel', 280, 100], ['Germany', 90, 180], ['Berlin', 150, 160], ['England', 80, 232], ['London', 140, 215], ['long', 330, 190], ['longer', 380, 175], ['longest', 440, 205]];
+  let s = `<line x1="40" y1="260" x2="40" y2="14" class="arrow" marker-end="url(#ah)"/><line x1="40" y1="260" x2="520" y2="260" class="arrow" marker-end="url(#ah)"/>` + txt(280, 276, 'first dimension', { fs: 11 }) + txt(20, 130, '2nd', { fs: 11 }) + `<ellipse cx="190" cy="70" rx="80" ry="42" style="fill:var(--c);fill-opacity:.12;stroke:var(--c)"/>`;
+  pts.forEach(([n, x, y]) => s += `<circle cx="${x}" cy="${y}" r="5" style="fill:var(--c)"/>` + txt(x + 8, y - 9, n, { fs: 11.5, anchor: 'start' }));
+  s += txt(190, 20, 'birds', { fs: 11, b: 1 }); return svgWrap(540, 290, s);
+});
+addDG('qkv', 1, 'Q, K, V as a search engine', 'Slide analogy: a search query is matched against keys (page titles); the top-ranked keys return their values (the pages). In attention every word makes its own query, key and value.', () => {
+  let s = box(10, 60, 110, 46, 'Query\n"transformer model"', { alt: 1, fs: 12 }) + arr(122, 83, 170, 50) + arr(122, 83, 170, 120) + arr(122, 83, 170, 190);
+  ['Key 1 (IBM)\n"What is a Transformer Model?"', 'Key 2 (NVIDIA)\n"What is a Transformer Model?"', 'Key 3 (Wikipedia)\n"Transformer (deep learning)"'].forEach((k, i) => { const y = 26 + i * 70; s += box(172, y, 220, 44, k, { fs: 11 }) + arr(394, y + 22, 430, y + 22) + box(432, y, 130, 44, 'Value:\nthe page itself', { alt: 1, fs: 11.5 }); });
+  s += txt(300, 240, 'similarity(Query, Key) → rank → return the Values of the top keys', { fs: 12, b: 1 });
+  s += txt(300, 262, 'Attention: scores = q·kᵢ, softmax → weights, output = weighted sum of values', { fs: 12 }); return svgWrap(580, 280, s);
+});
+addDG('bertin', 1, 'BERT input = three embeddings summed', 'Token + segment + position embedding for every token. [CLS] starts the input, [SEP] separates sentences, [MASK] hides a word in pre-training.', () => {
+  const toks = ['[CLS]', 'my', 'dog', '[SEP]', 'he', '[MASK]', '[SEP]'], seg = ['A', 'A', 'A', 'A', 'B', 'B', 'B']; let s = '';
+  toks.forEach((t, i) => { const x = 130 + i * 74; s += box(x, 10, 66, 28, t, { alt: t[0] === '[', fs: 11.5 }) + box(x, 52, 66, 28, 'E_' + seg[i], { fs: 11.5 }) + box(x, 94, 66, 28, 'E_' + i, { fs: 11.5 }) + box(x, 136, 66, 28, 'sum', { alt: 1, fs: 11.5 }); });
+  s += txt(8, 24, 'Token emb.', { anchor: 'start', fs: 11.5 }) + txt(8, 66, 'Segment emb.', { anchor: 'start', fs: 11.5 }) + txt(8, 108, 'Position emb.', { anchor: 'start', fs: 11.5 }) + txt(8, 150, 'Input to encoder', { anchor: 'start', fs: 11.5, b: 1 }); return svgWrap(660, 176, s);
+});
+addDG('recchunk', 2, 'Recursive chunking', 'Try the biggest separator first (paragraph); if a piece is still too big, fall back to sentence, then word/token, until the size limit is met.', () => {
+  let s = box(240, 6, 150, 34, 'Document', { alt: 1 }) + box(130, 66, 140, 34, 'Paragraph branch', { alt: 1 }) + box(360, 66, 140, 34, 'Paragraph branch', { alt: 1 }) + arr(300, 42, 220, 64) + arr(330, 42, 420, 64);
+  [90, 160, 390, 460].forEach((x, i) => { s += box(x - 28, 126, 60, 30, 'Sentence', { fs: 11 }); s += arr(i < 2 ? 200 : 430, 102, x + 2, 124); });
+  [70, 130, 190].forEach((x, i) => s += box(x - 22, 184, 48, 26, 'Word', { fs: 10.5, alt: 1 }) + arr(x + 2, 158, x + 2, 182)); s += txt(520, 200, 'split on "\\n\\n", then "\\n", then " "', { fs: 11 }); return svgWrap(640, 220, s);
+});
+addDG('semshift', 2, 'Semantic chunking', 'Compare embeddings of adjacent sentences. A dip in cosine similarity marks a shift in topic; cut there.', () => {
+  let s = `<line x1="40" y1="20" x2="40" y2="170" class="arrow"/><line x1="40" y1="170" x2="560" y2="170" class="arrow"/>` + txt(24, 30, '1', { fs: 11 }) + txt(24, 100, '0.5', { fs: 11 }) + txt(24, 170, '0', { fs: 11 });
+  s += `<path d="M40 40 L140 44 L190 40 L215 150 L240 46 L330 42 L390 44 L415 148 L440 48 L560 44" style="fill:none;stroke:var(--c);stroke-width:2.2"/>`;
+  [215, 415].forEach(x => s += `<line x1="${x}" y1="20" x2="${x}" y2="170" style="stroke:var(--bad);stroke-dasharray:5 4"/>` + txt(x, 186, 'shift in meaning', { fs: 11.5, b: 1 })); s += txt(120, 14, 'Topic A', { fs: 11.5 }) + txt(320, 14, 'Topic B', { fs: 11.5 }) + txt(490, 14, 'Topic C', { fs: 11.5 }) + txt(300, 204, 'cosine similarity between adjacent sentence embeddings', { fs: 11.5 }); return svgWrap(600, 214, s);
+});
+addDG('chunktrade', 2, 'Chunk-size trade-off', 'Small chunks: precise but thin context. Large chunks: rich context but diluted precision. Chunk size also drives cost, latency and recall in RAG.', () => {
+  const rows = [['Small chunks', '95% precision / low context', .95], ['Large chunks', '90% context richness / lower precision', .9], ['Retrieval speed', '70% efficiency (complex indexing)', .7]]; let s = '';
+  rows.forEach(([a, b, v], i) => { const y = 14 + i * 56; s += txt(8, y + 16, a, { anchor: 'start', b: 1, fs: 12.5 }) + `<rect x="170" y="${y}" width="380" height="30" rx="15" style="fill:var(--surface2);stroke:var(--line)"/><rect x="170" y="${y}" width="${380 * v}" height="30" rx="15" style="fill:var(--c);fill-opacity:.55"/>` + txt(184, y + 15, b, { anchor: 'start', fs: 12 }); }); return svgWrap(570, 186, s);
+});
+addDG('hotpot', 3, 'ReAct vs other prompting (HotpotQA example)', 'Question: besides the Apple Remote, what other device can control the program Apple Remote was designed to interact with? Standard says "iPod" (wrong). CoT reasons but guesses (wrong). Act-only searches but cannot conclude (wrong). ReAct interleaves Thought and Act and answers correctly (keyboard function keys).', () => {
+  const c = [['Standard', 'Answer: iPod', 0], ['CoT (reason only)', 'Thought only → "iPhone, iPad, iPod Touch"', 0], ['Act-only', 'Act: Search[...] → Obs ... Finish[yes]', 0], ['ReAct (Thought + Act + Obs)', 'Thought → Search → Obs → Thought → ... → keyboard function keys', 1]]; let s = '';
+  c.forEach(([a, b, ok], i) => { const y = 10 + i * 50; s += box(8, y, 170, 38, a, { alt: ok, fs: 12, b: ok }) + box(186, y, 400, 38, b, { fs: 11.5, alt: ok }) + txt(610, y + 19, ok ? '✓' : '✗', { fs: 22, b: 1, fill: ok ? 'var(--good)' : 'var(--bad)' }); }); return svgWrap(640, 214, s);
 });
 
 function fillDiagrams() {
