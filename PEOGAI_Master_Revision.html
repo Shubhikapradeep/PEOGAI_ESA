@@ -223,6 +223,8 @@ svg text{font-family:var(--f-body);fill:var(--ink)}
 <div class="card"><h3>Why embeddings?</h3><ul><li>Networks cannot read raw text.</li><li><b class="k">One-hot</b>: huge, sparse, every pair orthogonal, no similarity.</li><li><b>Encoding</b> = rule-based, no meaning. <b>Embedding</b> = learned, captures meaning.</li><li>Dense vectors: about 50-1000 dims (GPT-2 small 768; GPT-3 large 12,288).</li></ul></div>
 <div class="card"><h3>Sparse vs dense</h3><div class="tablewrap"><table><tr><th></th><th>Sparse</th><th>Dense</th></tr><tr><td>Length</td><td>20,000-50,000</td><td>50-1000</td></tr><tr><td>Values</td><td>mostly 0</td><td>mostly non-zero</td></tr><tr><td>Example</td><td>counts, TF-IDF</td><td>Word2Vec, GloVe</td></tr></table></div><p class="mini"><b>TF-IDF</b> = frequency × rarity; ignores meaning, order, context.</p></div>
 <div class="card"><h3><b class="k">Word2Vec</b></h3><ul><li><b>Skip-gram</b>: centre word → predict context.</li><li><b>CBOW</b>: context → predict centre word.</li><li>Hyper-parameters: corpus, context window, vector size.</li><li>Static: one vector per word.</li></ul></div>
+<div class="card"><h3>Methods to train word embeddings</h3><ul><li><b>Word2Vec</b>: first and most popular (Google, 2013).</li><li><b class="k">FastText</b>: like Word2Vec but trained on <b>character n-grams</b> instead of whole words.</li><li><b>GloVe</b>: builds a co-occurrence matrix, uses ratios of probabilities, trained with a log-bilinear regression model.</li></ul><p class="mini">Beyond the slide: n-gram pieces let FastText build vectors for rare or unseen words.</p></div>
+<div class="card"><h3>Why dense vectors?</h3><ul><li>Short vectors are easier to use as ML features (fewer weights to tune) and may generalise better than raw counts.</li><li>They capture <b>synonymy</b>: "car" and "automobile" are different dimensions in a count vector, but dense vectors place them close.</li><li>Word2Vec and Skip-gram/CBOW are <b>shallow</b> networks (one hidden layer), not deep.</li></ul></div>
 <div class="card"><h3><b class="k">GloVe</b>, PMI, PPMI</h3><div class="formula">PMI(w,c) = log [ P(w,c) / (P(w) P(c)) ]
 PPMI = max(PMI, 0)</div><ul><li>Built from a corpus-wide co-occurrence matrix; window size matters most.</li><li>Negative PMI = co-occur less than chance; unreliable, so PPMI zeroes it.</li></ul></div>
 </div></section>
@@ -866,7 +868,9 @@ $$\hat\epsilon=\epsilon_\theta(x_t,\varnothing)+s\,\big[\epsilon_\theta(x_t,c)-\
 <tr><td><b>Original Transformer</b></td><td>Encoder-decoder</td><td>\(d_{model}=512\), 8 heads, 6 encoder + 6 decoder layers, vocabulary 37,000</td><td>\(d_k=d_v=512/8=64\) and \(d_{ff}=2048\) <span class="pill">paper value</span></td></tr>
 <tr><td><b>Worked example sizes</b></td><td>Slides</td><td>vocabulary of 5 words, 2 heads, small \(d\)</td><td>"crossed, dog, road, safely, the"</td></tr>
 <tr><td><b>Word embeddings</b></td><td>Dense vectors</td><td>dimensions range from 2 to thousands (typically 50-1000)</td><td>Sparse vectors: 20,000-50,000 long, mostly zeros</td></tr>
-<tr><td><b>Word2Vec / GloVe</b></td><td>Static embeddings</td><td>—</td><td>Skip-gram, CBOW; GloVe uses global co-occurrence</td></tr>
+<tr><td><b>Word2Vec</b> (Google, 2013)</td><td>Static embeddings</td><td>shallow network, 1 hidden layer</td><td>Skip-gram, CBOW</td></tr>
+<tr><td><b>FastText</b></td><td>Static embeddings</td><td>character n-grams</td><td>Like Word2Vec but on n-grams, not words</td></tr>
+<tr><td><b>GloVe</b></td><td>Static embeddings</td><td>co-occurrence matrix, log-bilinear regression</td><td>Uses ratios of probabilities</td></tr>
 <tr><td><b>Context window example</b></td><td>Slide</td><td>2,048 tokens: only the most recent 2,048 are used; PaLM-era models about 8,000 tokens</td><td>10,000-word essay vs 2,048-token window</td></tr>
 <tr><td><b>Token rule</b></td><td>—</td><td>about 0.75 words per token (English)</td><td><span class="pill">general rule, not on the slides</span></td></tr>
 </table></div>
@@ -1038,10 +1042,11 @@ $$\hat\epsilon=\epsilon_\theta(x_t,\varnothing)+s\,\big[\epsilon_\theta(x_t,c)-\
 {u:1,t:'Word embedding',d:'Dense, short (about 50–1000 dims) learned vector where similar words are close.'},
 {u:1,t:'Sparse vs dense vectors',d:'Sparse: long (20k–50k), mostly zeros (counts, TF-IDF). Dense: short, mostly non-zero (embeddings).'},
 {u:1,t:'TF-IDF',d:'Count-based weighting: term frequency × rarity across documents. Good for keywords, ignores meaning and order.'},
-{u:1,t:'Word2Vec',d:'Predictive embedding model with two variants: Skip-gram and CBOW. Produces static word vectors.'},
+{u:1,t:'Word2Vec',d:'Google, 2013. Predictive embedding model with two variants: Skip-gram and CBOW. Shallow neural networks (not deep), one hidden layer; the learned weights are the word vectors. Produces static vectors.'},
 {u:1,t:'Skip-gram',d:'Predicts the context words from a centre word.'},
 {u:1,t:'CBOW',d:'Continuous Bag of Words: predicts the centre word from its context words.'},
-{u:1,t:'GloVe',d:'Global Vectors: embeddings learned from a corpus-wide co-occurrence matrix using PMI-style statistics.'},
+{u:1,t:'FastText',d:'Similar to Word2Vec but trained on <b>character n-grams</b> instead of whole words. (Beyond the slide: because words are built from n-gram pieces, it can still produce a vector for rare or unseen words.)'},
+{u:1,t:'GloVe',d:'Global Vectors: first builds a co-occurrence matrix, uses ratios of probabilities, and is trained with a log-bilinear regression model.'},
 {u:1,t:'Co-occurrence matrix',d:'Counts how often word pairs appear within a window. Window size strongly shapes the meaning captured.'},
 {u:1,t:'PMI',d:'Pointwise mutual information: log[P(w,c)/(P(w)P(c))]. Positive = co-occur more than chance, negative = less.'},
 {u:1,t:'PPMI',d:'Positive PMI: replaces all negative PMI values with 0 because they are unreliable without huge corpora.'},
