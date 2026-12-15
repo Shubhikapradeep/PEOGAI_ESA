@@ -891,11 +891,50 @@ $$\text{filter}=\mathrm{softmax}\!\Big(\frac{QK^{\top}}{\sqrt{d_k}}\Big)\in\math
 This one matrix product is why attention is <b>parallel</b>: no word waits for another. Because of the \(\sqrt{d_k}\) scaling it is called <b>scaled dot-product attention</b>.</div></div>
 <div class="step"><span class="n">8</span><div><b>Multi-head (slides 27–28).</b> Use \(h\) heads, each with its own \(W_q^{(a)},W_k^{(a)},W_v^{(a)}\):
 $$\text{head}_a=\mathrm{softmax}\!\Big(\frac{Q_aK_a^{\top}}{\sqrt{d_k}}\Big)V_a\in\mathbb R^{n\times d_v}$$
-$$\text{MHA}(X)=\mathrm{Concat}(\text{head}_1,\dots,\text{head}_h)\,W_O,\quad \mathrm{Concat}\in\mathbb R^{n\times hd_v},\ W_O\in\mathbb R^{hd_v\times d_{model}}\Rightarrow \text{output }n\times d_{model}$$
+$$\text{MHA}(X)=\mathrm{Concat}(\text{head}_1,\dots,\text{head}_h)\,W_O$$
+$$\mathrm{Concat}\in\mathbb R^{n\times hd_v},\quad W_O\in\mathbb R^{hd_v\times d_{model}}\ \Rightarrow\ \text{output }n\times d_{model}$$
 Original paper: \(d_{model}=512,\ h=8,\ d_k=d_v=64\) so \(hd_v=d_{model}\). Heads are independent, so they run in parallel and each can learn a different kind of relation.</div></div>
 <div class="step"><span class="n">9</span><div><b>Check with the slide numbers</b> ("the dog safely", head 0, \(d_k=2\)): row 1 raw scores \([0.8408,\,2.0970,\,2.7278]\) → divide by \(\sqrt2=1.4142\) → \([0.5946,\,1.4828,\,1.9289]\) → \(e^{\cdot}=[1.812,\,4.405,\,6.883]\), sum \(13.10\) → \(\alpha=[0.1383,\,0.3363,\,0.5253]\). Output \(z_1=0.1383v_1+0.3363v_2+0.5253v_3=[3.1075,\,-0.8858]\).</div></div>
 <div class="step"><span class="n">10</span><div><b>Cost.</b> \(QK^{\top}\) needs \(n^2d_k\) multiplications and stores an \(n\times n\) matrix, so time and memory grow as \(n^2\) with sequence length (an RNN needs \(n\) sequential steps instead, but cannot parallelise them).</div></div>
 <div class="result"><b>Result.</b> \(\displaystyle \mathrm{Attention}(Q,K,V)=\mathrm{softmax}\!\Big(\frac{QK^{\top}}{\sqrt{d_k}}\Big)V\); each row of the softmax is how much that word looks at every word; the output row is the weighted mix of their values.</div>
+</div></details>
+
+<details class="ans" open><summary>Multi-head attention: the whole derivation <span class="pill">from slides (27–29), gaps filled</span></summary><div class="body">
+<div class="step"><span class="n">1</span><div><b>Why more than one head.</b> One attention gives one weighting per word, a single "view". A word may need several relations at once (who is the subject, what is it referring to, what is nearby). So run \(h\) attention functions in parallel, each in its own smaller subspace, then combine (slide 27: "multiple heads, each with its own transformation, computing its own attention matrix").</div></div>
+<div class="step"><span class="n">2</span><div><b>Per-head projections.</b> For head \(a=1,\dots,h\) with input \(X\in\mathbb R^{n\times d_{model}}\):
+$$Q_a=XW_q^{(a)},\quad K_a=XW_k^{(a)},\quad V_a=XW_v^{(a)},\qquad W_q^{(a)},W_k^{(a)}\in\mathbb R^{d_{model}\times d_k},\ W_v^{(a)}\in\mathbb R^{d_{model}\times d_v}$$
+Choose \(d_k=d_v=d_{model}/h\) so total work stays the same as one big head.</div></div>
+<div class="step"><span class="n">3</span><div><b>Each head runs scaled dot-product attention</b> independently (so heads are parallelisable):
+$$\text{head}_a=\mathrm{softmax}\!\Big(\frac{Q_aK_a^{\top}}{\sqrt{d_k}}\Big)V_a\ \in\mathbb R^{n\times d_v}$$
+Each head has its own \(n\times n\) attention matrix \(A_a\); different heads can attend to different words (slide 29 shows different attention maps).</div></div>
+<div class="step"><span class="n">4</span><div><b>Concatenate</b> along the feature axis:
+$$\mathrm{Concat}=[\text{head}_1\ \|\ \text{head}_2\ \|\ \cdots\ \|\ \text{head}_h]\in\mathbb R^{n\times hd_v}$$
+Slide: with \(h\) heads the concatenation has \(h\times d_v\) columns.</div></div>
+<div class="step"><span class="n">5</span><div><b>Final linear map</b> \(W_O\in\mathbb R^{hd_v\times d_{model}}\) mixes the heads and restores the model width:
+$$\mathrm{MHA}(X)=\mathrm{Concat}\cdot W_O\in\mathbb R^{n\times d_{model}}$$
+Equivalent view: \(\mathrm{MHA}=\sum_{a=1}^{h}\text{head}_a\,W_O^{(a)}\) where \(W_O^{(a)}\) is the \(a\)-th block of \(d_v\) rows of \(W_O\). So the output is a sum of per-head contributions.</div></div>
+<div class="step"><span class="n">6</span><div><b>One-matrix implementation.</b> Instead of \(h\) small multiplies, compute \(Q=XW_q\) with \(W_q\in\mathbb R^{d_{model}\times d_{model}}\), then reshape \(n\times d_{model}\to n\times h\times d_k\) and transpose to \(h\times n\times d_k\). The columns \([(a-1)d_k,\ ad_k)\) of \(Q\) are exactly \(Q_a\). Same for K and V.</div></div>
+<div class="step"><span class="n">7</span><div><b>Parameter count</b> (ignoring biases):
+$$h\,(2\,d_{model}d_k+d_{model}d_v)+hd_v\,d_{model}=4\,d_{model}^2\quad\text{when }d_k=d_v=d_{model}/h$$
+Paper: \(d_{model}=512,\ h=8,\ d_k=d_v=64\): \(3\times512\times512+512\times512=4\times262144=1{,}048{,}576\) weights per MHA block. Cost does not grow with \(h\); only the split changes.</div></div>
+<div class="step"><span class="n">8</span><div><b>Slide numbers</b> ("the dog safely", \(d_{model}=4,\ h=2,\ d_k=2\)): \(\text{head}_0\) and \(\text{head}_1\) are each \(3\times2\); Concat is \(3\times4\); \(W_O\) is \(4\times4\); output \(3\times4\):
+$$\begin{bmatrix}3.1075&-0.8858&0.3869&-4.1866\\3.1800&-0.9001&0.3944&-4.2459\\3.1928&-0.9127&0.4358&-4.4043\end{bmatrix}W_O=\begin{bmatrix}3.1521&3.9323&0.5346&-3.9235\\3.1898&3.9741&0.4894&-3.9718\\3.4267&4.1227&0.6870&-4.1507\end{bmatrix}$$</div></div>
+<div class="step"><span class="n">9</span><div><b>Three kinds of attention using the same formula.</b> <b>Encoder self-attention:</b> Q, K, V all from the encoder input. <b>Masked decoder self-attention:</b> add a mask \(M\) (0 on and below the diagonal, \(-\infty\) above) after scaling: \(\mathrm{softmax}(QK^{\top}/\sqrt{d_k}+M)V\). <b>Cross-attention:</b> \(Q\) from the decoder (\(m\times d_k\)), \(K,V\) from the encoder (\(n\times d_k\)); scores are \(m\times n\), output \(m\times d_v\).</div></div>
+<div class="result"><b>Result.</b> \(\mathrm{MHA}(X)=\mathrm{Concat}(\text{head}_1,\dots,\text{head}_h)W_O\) with \(\text{head}_a=\mathrm{Attention}(XW_q^{(a)},XW_k^{(a)},XW_v^{(a)})\). Same cost as one head, \(h\) independent views, output shape \(n\times d_{model}\).</div>
+</div></details>
+
+<details class="ans"><summary>Rest of the encoder block: FFN, residual, layer norm, parameter count <span class="pill">from slides 49–52, derived</span></summary><div class="body">
+<div class="step"><span class="n">1</span><div><b>Feed-forward network</b> (per position, same weights for all positions):
+$$\mathrm{FFN}(x)=\max(0,\,xW_1+b_1)\,W_2+b_2,\qquad W_1\in\mathbb R^{d_{model}\times d_{ff}},\ W_2\in\mathbb R^{d_{ff}\times d_{model}}$$
+Paper: \(d_{model}=512,\ d_{ff}=2048\): \(2\times512\times2048=2{,}097{,}152\) weights. Attention mixes <i>between</i> positions; FFN transforms <i>within</i> each position.</div></div>
+<div class="step"><span class="n">2</span><div><b>Residual connection:</b> \(y=x+\mathrm{Sublayer}(x)\). Gradient: \(\dfrac{\partial y}{\partial x}=I+\dfrac{\partial\,\mathrm{Sublayer}}{\partial x}\), so the identity term lets gradients flow through many layers (slide 50: patterns are not lost and gradients flow).</div></div>
+<div class="step"><span class="n">3</span><div><b>Layer norm</b> per token (over its \(d_{model}\) features):
+$$\mu=\frac1d\sum_i x_i,\qquad \sigma=\sqrt{\frac1{d-1}\sum_i(x_i-\mu)^2}\ \text{(slide, sample std)},\qquad \hat x_i=\frac{x_i-\mu}{\sigma}$$
+Then \(\gamma\hat x+\beta\) (learned); "the" row: \(\mu=-4.1857,\sigma=14.5534\to[0.1253,1.2608,-0.2271,-1.1589]\).</div></div>
+<div class="step"><span class="n">4</span><div><b>One encoder layer:</b> \(x\to \mathrm{LN}(x+\mathrm{MHA}(x))\to \mathrm{LN}(z+\mathrm{FFN}(z))\); stack 6 layers. Parameters per layer (paper): \(4d_{model}^2+2d_{model}d_{ff}=1{,}048{,}576+2{,}097{,}152\approx3.15\text{M}\) (biases and norms excluded). Decoder layer adds a cross-attention block (another \(4d_{model}^2\)).</div></div>
+<div class="step"><span class="n">5</span><div><b>Positional encoding</b> added before layer 1: \(PE_{(pos,2i)}=\sin\!\big(pos/10000^{2i/d}\big),\ PE_{(pos,2i+1)}=\cos\!\big(pos/10000^{2i/d}\big)\). Slide check, \(d=4\), pos 1: dims 0,1 use divisor 1 → \(\sin1=0.8415,\ \cos1=0.5403\); dims 2,3 use divisor 100 → \(\sin0.01=0.0100,\ \cos0.01=0.9999\).</div></div>
+<div class="step"><span class="n">6</span><div><b>Final layer:</b> \(\text{logits}=h_{last}W_D\) with \(W_D\in\mathbb R^{d_{model}\times|V|}\), \(P=\mathrm{softmax}(\text{logits})\); pick the argmax, append, repeat until &lt;end&gt;. Training loss with teacher forcing: cross-entropy \(-\sum_t\log P(y_t\mid y_{\lt t},x)\).</div></div>
+<div class="result"><b>Result.</b> Encoder layer = MHA + residual/LN + FFN + residual/LN; decoder layer adds masked self-attention and cross-attention; the top of the stack feeds Linear + Softmax.</div>
 </div></details>
 
 <details class="ans"><summary>Temperature limits of softmax</summary><div class="body">
