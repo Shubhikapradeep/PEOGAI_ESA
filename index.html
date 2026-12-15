@@ -200,6 +200,8 @@ svg text{font-family:var(--f-body);fill:var(--ink)}
 
 <section class="sec" id="u1-a"><h2>1 · GenAI and LLMs</h2>
 <figure class="diagram" data-dg="nlpline"></figure>
+<figure class="diagram" data-dg="attnwin"></figure>
+<figure class="diagram" data-dg="seqpar"></figure>
 <figure class="diagram" data-dg="nested"></figure>
 <div class="grid">
 <div class="card"><h3><b class="k">Generative AI</b></h3><ul><li>Creates new, original content: text, images, music, code.</li><li>Model families: <b>GANs</b>, <b>VAEs</b>, <b>Transformer</b>-based (GPT).</li><li>Analogy: an artist who learns styles and paints something new.</li></ul></div>
@@ -287,6 +289,15 @@ PE(pos, 2i+1) = cos( pos / 10000^(2i/d) )</div><p>It is <b>added</b> to the embe
 <div class="card"><h3>Embedding limits to remember</h3><ul><li>One-hot: no similarity, huge, sparse (distributional representation fixes this).</li><li>Word2Vec/GloVe: static; contextual models (BERT, GPT) give different vectors per sentence.</li><li>King − man + woman ≈ queen: the classic embedding analogy.</li></ul></div>
 </div></section>
 
+<section class="sec"><h2>Unit 1 slides: RNN → LSTM → parallel attention, step by step</h2>
+<div class="grid">
+<div class="card"><h3>RNN: sequential modelling</h3><ul><li>Processes a sequence <b>one step at a time</b>, a hidden state carries information forward. "The cat sat on the mat": predicting after "sat" uses "The cat".</li><li>Long sentence ("The cat that chased the mouse sat on the mat"): early words fade, the <b>vanishing gradient problem</b>. This inspired LSTMs.</li><li><b>Seq2seq translation</b> ("I want to eat" → Hindi): the final hidden state is the <b>context vector</b>, meant to hold the entire sentence in one vector.</li><li>Disadvantages: for huge inputs the hidden state cannot store long-range dependencies, so the decoder translates badly; and it is <b>highly inefficient, words are processed serially (not parallelisable)</b>.</li></ul></div>
+<div class="card"><h3>LSTM: memory enhancement</h3><ul><li><b>Gates</b> (input, forget, output) decide what to keep or discard; a <b>cell state</b> carries memory.</li><li>"I grew up in France. I speak fluent French.": a vanilla RNN may forget France by "French"; an LSTM remembers it through the cell state.</li><li>Limitation: <b>still sequential</b>, slow for long text and hard to parallelise. Transformers solved this.</li><li>RNNs have a short reference window; LSTMs and GRUs a slightly better one (see the window diagram).</li></ul></div>
+<div class="card"><h3>Transformers: parallel attention</h3><ul><li>Self-attention looks at <b>all words simultaneously</b> and learns the relation between every pair of tokens. "The animal didn't cross because <b>it</b> was too tired": "it" gets a high weight on "animal" even when far apart.</li><li><b>No recurrence → parallel processing</b>; captures long-range dependencies efficiently; scales to massive data (GPT, BERT, T5).</li><li><b>Why it is parallel (slide):</b> put all word vectors into one matrix, so scores for every word come from a single matrix multiplication \(QK^{\top}\). Each head has its own \(W_q,W_k,W_v\) and computes its attention independently, so <b>heads also run in parallel</b>.</li><li>The decoder is still auto-regressive at inference (one token at a time), but during training teacher forcing + masking lets all positions be computed together.</li><li>Another example: "its" strongly refers to "Law" in a sentence about a law (attention within one sentence = self-attention).</li></ul></div>
+<div class="card"><h3>Why positional encoding</h3><p>Attention has no sense of order. "The coach praised the player because <b>he</b> worked hard": "he" = player. Move the words ("The coach because he worked hard praised the player"): "he" = coach. So position must be added: even index \(PE=\sin(pos/10000^{2i/d})\), odd index \(\cos\), then added to the embedding.</p></div>
+<div class="card"><h3>Training vs inference (teacher forcing)</h3><ul><li><b>Inference:</b> encoder sends context to the decoder; first input is &lt;start&gt;; the decoder gives a probability for every vocabulary word, picks the highest ("crossed"), feeds it back, repeats till &lt;end&gt;.</li><li><b>Training:</b> if the decoder produced the wrong word "touched" and we fed that back, later words would follow the error. So we always feed the <b>ground truth</b>: <b>teacher forcing</b>.</li><li>Masked self-attention hides future words: put \(-\infty\) after scaling by \(\sqrt{d_k}\), before softmax, so softmax gives 0.</li></ul></div>
+<div class="card"><h3>Encoder and decoder components</h3><ul><li><b>Encoder layer:</b> multi-head self-attention → feed-forward network (applied to each position separately and identically; two linear layers with ReLU; \(d_{ff}=2048\), \(d_{model}=512\) in the paper) → residual connection + layer normalisation after each.</li><li><b>Residual (skip) connection:</b> adds the original matrix to the transformed one so patterns are not lost after many transformations and gradients flow. <b>Layer norm</b> improves accuracy and performance.</li><li>Encoder = stack of <b>6</b> layers, encoding input into a continuous representation with attention information. Original paper: <b>8 heads</b>, vocabulary of <b>37,000</b> tokens.</li><li><b>Decoder layer:</b> masked multi-head self-attention → multi-head <b>cross</b>-attention (K, V from the encoder; Q from the previous decoder block) → FFN; stack of 6; then Linear layer \(W_D\) of size \(d_{model}\times|V|\) + softmax, pick the highest, loop till &lt;end&gt;.</li></ul></div>
+</div></section>
 <section class="sec"><h2>Unit 1 slides, more detail</h2>
 <div class="grid">
 <div class="card"><h3>Evolution of NLP</h3><ul><li><b>TF-IDF</b> (1990s): statistical text representation, no meaning or order.</li><li><b>RNN</b> (2000s): sequential modelling; short reference window (forgets "it" = animal in long text).</li><li><b>LSTM / GRU</b> (2010s): better memory handling, slightly longer window.</li><li><b>Transformers</b> (2017+): self-attention over all words at once; parallel, long-range; foundation of GPT, BERT, T5.</li></ul></div>
@@ -1728,6 +1739,28 @@ addDG('chunktrade', 2, 'Chunk-size trade-off', 'Small chunks: precise but thin c
 addDG('hotpot', 3, 'ReAct vs other prompting (HotpotQA example)', 'Question: besides the Apple Remote, what other device can control the program Apple Remote was designed to interact with? Standard says "iPod" (wrong). CoT reasons but guesses (wrong). Act-only searches but cannot conclude (wrong). ReAct interleaves Thought and Act and answers correctly (keyboard function keys).', () => {
   const c = [['Standard', 'Answer: iPod', 0], ['CoT (reason only)', 'Thought only → "iPhone, iPad, iPod Touch"', 0], ['Act-only', 'Act: Search[...] → Obs ... Finish[yes]', 0], ['ReAct (Thought + Act + Obs)', 'Thought → Search → Obs → Thought → ... → keyboard function keys', 1]]; let s = '';
   c.forEach(([a, b, ok], i) => { const y = 10 + i * 50; s += box(8, y, 170, 38, a, { alt: ok, fs: 12, b: ok }) + box(186, y, 400, 38, b, { fs: 11.5, alt: ok }) + txt(610, y + 19, ok ? '✓' : '✗', { fs: 22, b: 1, fill: ok ? 'var(--good)' : 'var(--bad)' }); }); return svgWrap(640, 214, s);
+});
+
+addDG('attnwin', 1, 'Reference window: RNN vs LSTM/GRU vs attention', 'Slide example: "As the animal entered the forest, ... blending it into the shadows of the towering trees." What can "it" still see? RNN: only a short window. LSTM/GRU: slightly longer. Attention: every word at once, so "it" links straight to "animal".', () => {
+  const w = ['As', 'the', 'animal', 'entered', 'the', 'forest', '...', 'blending', 'it', 'into', 'the', 'shadows', 'of', 'the', 'towering', 'trees'];
+  const bw = 40, x0 = 10; let s = '';
+  const rows = [['RNN window', 7, 'short: "animal" is out of reach'], ['LSTM / GRU window', 4, 'a bit longer, still fades'], ['Attention window', 0, 'all words; it → animal']];
+  rows.forEach(([lab, start, note], r) => {
+    const y = 30 + r * 78; s += txt(x0, y - 16, lab + ' (' + note + ')', { anchor: 'start', b: 1, fs: 11.5 });
+    w.forEach((t, i) => { const on = i >= start; s += `<rect x="${x0 + i * (bw + 2)}" y="${y}" width="${bw}" height="26" rx="5" style="fill:${on ? 'var(--c)' : 'none'};fill-opacity:${on ? 0.45 : 1};stroke:var(--c);stroke-opacity:${on ? 1 : 0.35}"/>` + txt(x0 + i * (bw + 2) + bw / 2, y + 13, t, { fs: 9.5 }); });
+  });
+  const ax = x0 + 2 * (bw + 2) + bw / 2, ix = x0 + 8 * (bw + 2) + bw / 2;
+  s += `<path d="M${ix} 216 C ${ix} 246, ${ax} 246, ${ax} 216" fill="none" class="arrow" style="stroke:var(--c);stroke-width:2" marker-end="url(#ah)"/>` + txt((ax + ix) / 2, 252, 'high attention weight: "it" → "animal"', { fs: 11 });
+  return svgWrap(690, 266, s);
+});
+addDG('seqpar', 1, 'Sequential (RNN) vs parallel (Transformer)', 'RNN: word t waits for word t−1, so time grows with length and the context vector must hold the whole sentence. Transformer: all words enter together; scores for every pair come from one matrix product QKᵀ, and each head runs independently.', () => {
+  let s = txt(10, 12, 'RNN / LSTM: one step at a time (not parallelisable)', { anchor: 'start', b: 1, fs: 12 });
+  ['I', 'want', 'to', 'eat'].forEach((t, i) => { const x = 20 + i * 120; s += box(x, 28, 80, 30, t, { fs: 12 }); if (i < 3) s += arr(x + 82, 43, x + 118, 43); });
+  s += arr(440, 43, 500, 43) + box(502, 22, 160, 42, 'context vector\n(whole sentence\nin one vector)', { alt: 1, fs: 10.5 });
+  s += txt(10, 92, 'Transformer: all words together, every pair scored at once', { anchor: 'start', b: 1, fs: 12 });
+  ['I', 'want', 'to', 'eat'].forEach((t, i) => { const x = 20 + i * 120; s += box(x, 110, 80, 30, t, { fs: 12 }); s += arr(x + 40, 142, x + 40, 168); });
+  s += box(20, 170, 440, 34, 'Q·Kᵀ / √d_k → softmax → ·V   (n × n matrix in one product)', { alt: 1, fs: 11.5 }) + arr(462, 187, 500, 187) + box(502, 166, 160, 42, 'h heads in parallel\n→ concat → W_O', { fs: 10.5 });
+  return svgWrap(680, 222, s);
 });
 
 function fillDiagrams() {
