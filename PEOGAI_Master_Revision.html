@@ -178,6 +178,14 @@ svg text{font-family:var(--f-body);fill:var(--ink)}
 <tr><td><span class="pill" style="--c:var(--u4)">Unit 4</span></td><td>GAN D and G loss, weighted prompt shares, DreamBooth steps per image</td><td>Seed and CFG, latent diffusion steps, ControlNet pick, video workflow, Midjourney fixes</td></tr></table></div>
 <p class="mini">Based on the slides' own worked examples and recap questions, and the style of Assignment 2. It is a prediction, not the paper.</p></section>
 
+<section class="sec"><h2>Slide coverage check</h2>
+<p>Every lecture deck in Arti ma'am's final decks was compared with this site (deck titles and slide headings). Result after the audit: all concept topics are covered; code listings are not reproduced.</p>
+<div class="tablewrap"><table><tr><th>Unit</th><th>Decks checked</th><th>Where covered</th><th>Not reproduced</th></tr>
+<tr><td>1</td><td>Lec 1-6 (GenAI, tokens/embeddings, Transformer, architectures, basic and advanced prompting)</td><td>Unit 1 tab, formulas, numericals, derivations</td><td>Full multi-head numeric table; reference slides</td></tr>
+<tr><td>2</td><td>Lec 1-8 (structured output, chunking, sentiment, tactics/classification, LangChain, parsers, loaders, chaining)</td><td>Unit 2 tab incl. "Also in the slides"</td><td>Python snippets (streaming, batch, itemgetter, loaders)</td></tr>
+<tr><td>3</td><td>11 decks (vector DBs, pooling, RAG, BM25, agents, memory, advanced agents, optimisation, DSPy, AdalFlow, TextGrad)</td><td>Unit 3 tab incl. "Also in the slides"</td><td>Library code for DSPy, AdalFlow, TextGrad, FAISS</td></tr>
+<tr><td>4</td><td>6 decks (diffusion, video, Midjourney, advanced SD, GANs, AI apps)</td><td>Unit 4 tab incl. "Also in the slides", derivations</td><td>Install steps, Gradio code, the "GANs by hand" matrices</td></tr></table></div>
+<p class="mini">The GAN loss equations on the slides are images, so the derivation tab rebuilds them from the text and the cited source. Slide-image-only content (hand-drawn diagrams, some tables) was not machine-readable; if a slide image matters to you, tell me which and I'll add it.</p></section>
 <section class="sec"><h2>Sources</h2><p class="mini">Arti Arya's final unit decks (Units 1-4), the combined decks of Arti Arya and Chetana Srinivas, the Unit 1+2 and Unit 3+4 numerical workings, and photos of Assignment 2 (19 Nov 2026). Worked answers marked "derived" are computed here, not copied from a marking scheme.</p></section>
 </section><section class="tabpage" id="tab-unit-1" hidden><div class="hero"><div class="eyebrow">Unit 1 · Lectures 1-6</div><h1>Generative AI, LLMs and prompting basics</h1>
 <p>From what an LLM is, through tokens, embeddings and the Transformer, to prompting techniques and alignment.</p>
@@ -252,7 +260,17 @@ PE(pos, 2i+1) = cos( pos / 10000^(2i/d) )</div><p>It is <b>added</b> to the embe
 </div>
 <figure class="diagram" data-dg="rlhf"></figure>
 <div class="callout"><b class="t">Alignment</b><b>RLHF</b> (OpenAI): human rankings train a reward model, then PPO. <b>RLAIF / Constitutional AI</b> (Anthropic): AI feedback guided by a constitution. Benefit: safer, more helpful, more honest behaviour.</div>
-<p><button class="btn" data-done="unit-1" type="button">Mark unit as revised</button></p></section>
+</section>
+<section class="sec" id="more"><h2>Also in the slides (added after a coverage check)</h2>
+<div class="grid">
+<div class="card"><h3>GenAI vs traditional AI</h3><ul><li><b>Traditional AI</b> analyses and classifies existing data: takes input, categorises or predicts an outcome.</li><li><b>GenAI</b> learns patterns and structure, then creates new content (cat photos → a new cat).</li></ul></div>
+<div class="card"><h3>GenAI model families</h3><ul><li><b>GANs</b>: generator vs discriminator, realistic faces, deepfakes.</li><li><b>VAEs</b>: encode to a lower-dimensional <b>latent space</b>, decode to new variations; used for MRI reconstruction and anomaly detection.</li><li><b>Transformer models (GPT)</b>: text. <b>Diffusion models</b>: images.</li></ul></div>
+<div class="card"><h3>Interfacing with LLMs and training paradigm</h3><ul><li>Pre-training on large general corpora, then fine-tuning for a task; both exist because pre-training gives language ability and fine-tuning gives task skill cheaply.</li><li>You talk to an LLM through prompts, APIs or chat UIs.</li></ul></div>
+<div class="card"><h3><b class="k">BERT</b> input processing</h3><ul><li>Every token = <b>token embedding + segment embedding + position embedding</b> (summed).</li><li><b>[CLS]</b> first (used for classification), <b>[SEP]</b> between sentences, <b>[MASK]</b> for hidden words in training.</li><li>Pre-trained on Wikipedia (2.5B words) + BookCorpus (800M words); fine-tuned on SQuAD.</li><li>Fine-tuning updates <b>all</b> parameters plus the new task layer: sentiment, QA, NER, POS tagging.</li><li>Variants: RoBERTa (Facebook), MT-DNN (Microsoft).</li></ul></div>
+<div class="card"><h3>Why BERT: the problem with words</h3><p>Words are <b>ambiguous, polysemous and synonymous</b>. "like" can be a verb, noun or adjective; its meaning depends on the surrounding words. BERT uses context on both sides to resolve this.</p></div>
+<div class="card"><h3>Embedding limits to remember</h3><ul><li>One-hot: no similarity, huge, sparse (distributional representation fixes this).</li><li>Word2Vec/GloVe: static; contextual models (BERT, GPT) give different vectors per sentence.</li><li>King − man + woman ≈ queen: the classic embedding analogy.</li></ul></div>
+</div></section>
+<section class="sec"><p><button class="btn" data-done="unit-1" type="button">Mark unit as revised</button></p></section>
 </section><section class="tabpage" id="tab-unit-2" hidden><div class="hero"><div class="eyebrow">Unit 2</div><h1>Structured output, chunking, LangChain and chaining</h1>
 <p>Getting reliable, machine-readable output from LLMs and handling documents longer than the context window.</p></div>
 
@@ -301,7 +319,25 @@ p = 0.7 → 0.441 + 0.343 = 0.784</div><p class="mini">Assumes independent runs;
 <tr><td><b>Refine</b></td><td>Update running answer per chunk</td><td>n (sequential)</td><td>Detail, order matters</td><td>Slow, no parallelism</td></tr>
 <tr><td><b>Map re-rank</b></td><td>Answer each with a score, pick best</td><td>n</td><td>Q&amp;A with one best passage</td><td>Cannot combine chunks</td></tr></table></div>
 <ul><li>Chaining styles: <b>sequential</b>, <b>router/branching</b>, <b>parallel</b>.</li><li>Worked: 200 pages, 12 pages per call → 17 map calls + 1 reduce = 18.</li></ul>
-<p><button class="btn" data-done="unit-2" type="button">Mark unit as revised</button></p></section>
+</section>
+<section class="sec" id="more"><h2>Also in the slides (added after a coverage check)</h2>
+<div class="grid">
+<div class="card"><h3>Pitfalls of generated lists</h3><ul><li><b>Fixed formatting</b> (e.g. always a numbered list of 30).</li><li><b>Extra commentary</b> ("Sure, here is a list...") breaks parsing.</li><li><b>Limited output control</b>: size and format are the model's choice unless specified.</li><li><b>Inconsistent entries</b> (extra details in brackets) and <b>no filtering or ranking</b>.</li><li>Fix: specify count, format and "no preamble"; post-process or use a parser.</li></ul></div>
+<div class="card"><h3>Chunking: guidelines and packages</h3><ul><li>Max context length = input tokens + output tokens; always stay inside it.</li><li>Tokenizers: NLTK, spaCy; <b>tiktoken</b> (fast BPE) is preferred for GPT-4 token counting and cost control.</li><li>Irrelevant text inside the window measurably lowers answer quality.</li><li>Best practice: pick the chunk size from the task, add overlap, test retrieval.</li></ul></div>
+<div class="card"><h3>Sentiment vs emotion, and prompts</h3><ul><li>Sentiment = polarity (positive / negative / neutral / mixed). Emotion = finer states (joy, anger).</li><li>A good prompt gives clear instructions, sample sentiments, a defined output format (single word or JSON with sentiment, confidence, explanation) and a rule for mixed text.</li><li>Benefits: consistency, accuracy, efficiency (fewer tokens), scalability.</li></ul></div>
+<div class="card wide"><h3>Challenges in sentiment analysis</h3><div class="tablewrap"><table><tr><th>Challenge</th><th>Example</th><th>Remedy</th></tr>
+<tr><td>Ambiguity</td><td>"The plot was sick!" vs "He feels sick"</td><td>Context-aware models (BERT)</td></tr>
+<tr><td>Sarcasm / irony</td><td>"I just love waiting in traffic"</td><td>Add emojis, metadata, history</td></tr>
+<tr><td>Domain dependency</td><td>"The battery is dead" (bad for phones, fine in horror)</td><td>Domain-specific models or adaptation</td></tr>
+<tr><td>Multilingual / code-mixed</td><td>"Movie toh mast tha yaar!"</td><td>mBERT, XLM-R</td></tr>
+<tr><td>Implicit sentiment</td><td>"The waiter ignored us all night"</td><td>Event-based or commonsense inference</td></tr></table></div></div>
+<div class="card"><h3>Inner monologue tactic</h3><p>The model reasons in a hidden section that is stripped out, and the user sees only the final answer. Useful for tutoring (do not reveal solution steps early). Nurse example: 300 mg ÷ 150 mg = 2 tablets, shown as just "2 tablets".</p></div>
+<div class="card"><h3>Classification with LLMs</h3><ul><li><b>Zero-shot</b>: classify with no labelled examples (recruitment: Suitable / Unsuitable).</li><li><b>Few-shot</b>: a few labelled examples improve accuracy and output structure.</li><li>Use cases: sentiment, spam, topic labelling, medical triage.</li><li><b>Majority vote</b>: repeat the prompt, take the most frequent label to cut randomness.</li></ul></div>
+<div class="card"><h3>LangChain extras</h3><ul><li><b>Streaming</b>: tokens arrive as generated, lower perceived latency.</li><li><b>batch()</b> with <code>RunnableConfig</code> runs many inputs together (set concurrency).</li><li>Prompt templates: string, chat, and <b>message placeholders</b> for chat history.</li><li><b>Pydantic parser</b>: typed JSON schema; validation errors surface bad output.</li></ul></div>
+<div class="card"><h3>Loaders and splitters in detail</h3><ul><li>File loaders: <b>PyPDFLoader</b>, <b>PyMuPDF</b>, <b>TextLoader</b>, <b>CSVLoader</b>, <b>JSONLoader</b>.</li><li>Loader returns Documents; splitter then cuts them: <b>CharacterTextSplitter</b> (by separator and character count), <b>TokenTextSplitter</b> (by tokens, matches model limits), Recursive splitter.</li></ul></div>
+<div class="card"><h3>Sequential chains</h3><ul><li>Output of step 1 feeds step 2; <code>itemgetter</code> pulls the right dictionary key out of a previous result.</li><li>Chaining vs one big prompt: easier to debug, each step is focused, accuracy improves.</li></ul></div>
+</div></section>
+<section class="sec"><p><button class="btn" data-done="unit-2" type="button">Mark unit as revised</button></p></section>
 </section><section class="tabpage" id="tab-unit-3" hidden><div class="hero"><div class="eyebrow">Unit 3</div><h1>Vector databases, RAG, agents, memory and optimisation</h1>
 <p>The most numerical unit. Know FLAT / IVF / HNSW, BM25 vs dense, the ReAct trace and the memory classes.</p></div>
 
@@ -355,7 +391,29 @@ Final Answer: ...</div></div>
 <div class="card"><h3><b class="k">AdalFlow</b></h3><p>Template with <code>{{blanks}}</code>, <b>Generator</b>, <b>Component</b>; prompt trained through a loss.</p></div>
 <div class="card"><h3><b class="k">TextGrad</b></h3><p>Textual gradient descent: an LLM's critique is the "gradient" used to rewrite a text <b>Variable</b>.</p></div>
 </div>
-<p><button class="btn" data-done="unit-3" type="button">Mark unit as revised</button></p></section>
+</section>
+<section class="sec" id="more"><h2>Also in the slides (added after a coverage check)</h2>
+<div class="grid">
+<div class="card"><h3>Embedding search: <b class="k">pooling</b></h3><p>An embedding model gives <b>one vector per token</b> (e.g. 6 tokens × 768). The vector DB needs <b>one vector per chunk</b>, so pooling combines them.</p><ul><li><b>Mean pooling</b> (most common): average each dimension. Dim 1 of "MAMBA is a state space model": (0.2+0.1+0+0.5+0.4+0.3)/6 = <b>0.25</b>.</li><li><b>CLS pooling</b>, <b>max pooling</b>.</li></ul></div>
+<div class="card wide"><h3>Pinecone vs Milvus vs ChromaDB</h3><div class="tablewrap"><table><tr><th></th><th>Pinecone</th><th>Milvus</th><th>ChromaDB</th></tr>
+<tr><td>Type</td><td>Managed SaaS</td><td>Self-hosted / cloud</td><td>Self-hosted / OSS</td></tr>
+<tr><td>License</td><td>Proprietary</td><td>Apache 2.0</td><td>Apache 2.0</td></tr>
+<tr><td>Index types</td><td>HNSW (optimised)</td><td>HNSW, IVF, PQ, SCANN</td><td>HNSW (hnswlib)</td></tr>
+<tr><td>Scale</td><td>Billions (managed)</td><td>Billions (distributed)</td><td>Millions</td></tr>
+<tr><td>Best for</td><td>Production RAG</td><td>Large enterprise</td><td>Prototyping, LLM apps</td></tr>
+<tr><td>Metadata filter</td><td>Advanced</td><td>Scalar fields</td><td>where clause</td></tr>
+<tr><td>Hybrid search</td><td>Yes (sparse + dense)</td><td>Yes</td><td>Limited</td></tr>
+<tr><td>GPU</td><td>No (managed)</td><td>Yes (v2.3+)</td><td>No</td></tr>
+<tr><td>Cost / setup</td><td>Pay-per-use, very low effort</td><td>Free + infra, medium-high effort</td><td>Free, very low effort</td></tr></table></div></div>
+<div class="card"><h3>Real-world uses</h3><ul><li>Semantic search (Notion, Slack search): Pinecone.</li><li>RAG, ChatPDF, document Q&amp;A: Chroma / Milvus.</li><li>Recommendations (Spotify, Netflix): Milvus.</li><li>Example: 20M product embeddings in Pinecone with no servers to run.</li></ul></div>
+<div class="card"><h3>Why vector DBs in RAG</h3><p>Hallucination happens when the model lacks facts. The DB finds the closest chunks fast, so only relevant text enters the prompt, answers can cite sources, and no retraining is needed when documents change.</p></div>
+<div class="card"><h3>TF-IDF to BM25</h3><p>TF-IDF = term frequency × inverse document frequency. <b>BM25</b> is the improved version: saturating TF and length normalisation. Used by Elasticsearch, Solr and Lucene.</p></div>
+<div class="card"><h3>Choosing a retrieval method</h3><ul><li>Exact terms, IDs, rules: BM25.</li><li>Meaning and paraphrase: dense.</li><li>Natural questions with filters: self-querying.</li><li>Self-querying does not need a vector DB; it can sit on any store that supports metadata filters.</li></ul></div>
+<div class="card"><h3>Advanced agents and ToT</h3><p>ToT in agents explores several reasoning paths and keeps the best. Plan-and-Execute and BabyAGI are experimental in LangChain.</p></div>
+<div class="card"><h3>DSPy optimiser</h3><p><b>BootstrapFewShot</b> uses a <b>trainset</b> and a <b>metric</b> (e.g. exact match) to search prompt variations and few-shot demos and keep the best. Typical loop: signature, module, metric, optimiser, compile.</p></div>
+<div class="card"><h3>Challenges and trends</h3><ul><li>High-dimensional data weakens distance contrast ("curse of dimensionality").</li><li>Trade-offs: recall vs latency vs memory; keeping indexes fresh; filtering cost.</li><li>Trend: hybrid search, quantisation (PQ), GPU indexes, managed services.</li></ul></div>
+</div></section>
+<section class="sec"><p><button class="btn" data-done="unit-3" type="button">Mark unit as revised</button></p></section>
 </section><section class="tabpage" id="tab-unit-4" hidden><div class="hero"><div class="eyebrow">Unit 4</div><h1>Image, video and GAN generation</h1>
 <p>Diffusion and Stable Diffusion controls, Midjourney techniques, text-to-video, GAN maths and the AI blog pipeline.</p></div>
 
@@ -405,7 +463,23 @@ L_G  = −ln D(G(z))        (non-saturating)</div><p>Equilibrium D = 0.5, V = 2 
 <section class="sec"><h2>5 · AI blog-writing pipeline</h2>
 <figure class="diagram" data-dg="blog"></figure>
 <p>One huge prompt gives generic output. Splitting into interview, research, outline, per-section writing, style variants and image prompts gives control and grounding. <b class="k">Meta-prompting</b> lets an LLM write the image prompt; <b>Corporate Memphis</b> style can be requested by name.</p>
-<p><button class="btn" data-done="unit-4" type="button">Mark unit as revised</button></p></section>
+</section>
+<section class="sec" id="more"><h2>Also in the slides (added after a coverage check)</h2>
+<div class="grid">
+<div class="card"><h3><b class="k">Segment Anything (SAM)</b></h3><ul><li>Meta's open model: 11M images, 1.1B masks.</li><li>Click 1-3 points on an object (right-click = negative point) or auto-mask everything; pick one of 3 masks.</li><li>Use the mask for inpainting, ControlNet or base images.</li></ul></div>
+<div class="card"><h3><b class="k">SDXL</b>: base + refiner</h3><ul><li>6.6B parameters vs 0.98B for v1.5.</li><li><b>Base</b> sets composition; <b>refiner</b> adds fine detail (optional).</li><li>Two text encoders: OpenCLIP ViT-G/14 + CLIP ViT-L.</li><li><b>Switch at</b> 0.6 with 30 steps: base steps 1-18, refiner 19-30.</li></ul><div class="tablewrap"><table><tr><th>Ratio</th><th>SD 1.5</th><th>SDXL</th></tr><tr><td>1:1</td><td>512×512</td><td>1024×1024</td></tr><tr><td>3:2</td><td>768×512</td><td>1216×832</td></tr><tr><td>9:16</td><td>403×716</td><td>768×1344</td></tr></table></div></div>
+<div class="card"><h3>Fine-tuning facts</h3><ul><li>Training SD from scratch reportedly cost ~$600,000 and 150,000 GPU hours.</li><li>DreamBooth: ~45-60 min on one GPU, new ~2 GB model file, 5 images minimum, 20-30 recommended.</li><li>Hypernetworks: experimental, lower rated. Divide labour: task-trained models often beat general ones.</li></ul></div>
+<div class="card"><h3>LLM as prompt engineer</h3><ol><li>User idea ("a cat in space").</li><li>LLM rewrites: subject, style, lighting, lens, negative prompt (JSON).</li><li>Image model (SDXL, FLUX, DALL·E).</li><li>Vision-LLM checks image vs prompt.</li><li>LLM revises; log prompt + seed.</li></ol><p class="mini">Models learn from long detailed captions, so short prompts leave gaps.</p></div>
+<div class="card wide"><h3>Text encoders by model</h3><div class="tablewrap"><table><tr><th>Model</th><th>Encoder(s)</th><th>Effect</th></tr><tr><td>SD 1.5</td><td>CLIP ViT-L/14</td><td>Short keywords, 77-token limit</td></tr><tr><td>SDXL</td><td>OpenCLIP ViT-bigG + CLIP ViT-L</td><td>Better prompt following</td></tr><tr><td>SD 3 / 3.5</td><td>2× CLIP + T5-XXL</td><td>Full sentences, text in images</td></tr><tr><td>FLUX.1</td><td>CLIP ViT-L + T5-XXL</td><td>Long detailed prompts</td></tr></table></div></div>
+<div class="card wide"><h3>The five principles of prompting in the blog pipeline</h3><div class="tablewrap"><table><tr><th>Principle</th><th>Problem with one big prompt</th><th>In the pipeline</th></tr>
+<tr><td><b>Direction</b></td><td>Still sounds like AI, not the user</td><td>Role prompting, style guide, named art style</td></tr>
+<tr><td><b>Format</b></td><td>"Nine sections of two paragraphs": LLMs are bad at counting</td><td>Pydantic parsers, .md output, bullets, tables</td></tr>
+<tr><td><b>Examples</b></td><td>No sample, unreliable across runs</td><td>Writing samples, the user's interview answers</td></tr>
+<tr><td><b>Evaluation</b></td><td>Blind prompting wastes tokens or hurts quality</td><td>Embedding distance, A/B titles, user feedback</td></tr>
+<tr><td><b>Division</b></td><td>Hard to see which part fails</td><td>Chain of small LLM steps</td></tr></table></div></div>
+<div class="card wide"><h3>Blog pipeline: all eight steps</h3><ol><li><b>Topic research</b>: Google top results scraped and summarised (SerpAPI).</li><li><b>Expert interview</b>: LLM asks 5 questions, you answer.</li><li><b>Outline</b>: title plus subheadings.</li><li><b>Text generation</b>: section by section with retrieval and memory.</li><li><b>Writing style</b>: rewrite in a chosen voice.</li><li><b>Title optimisation</b>: A/B test titles with thumbs up/down; compare average score and token usage; DSPy if still weak.</li><li><b>Blog image</b>: meta-prompt (GPT writes the image idea) + style text (Corporate Memphis) → Stable Diffusion XL.</li><li><b>User interface</b>: prototype in <b>Gradio</b>/Streamlit (pure Python, <code>launch(share=True)</code>) before building NextJS + server + DB; host on Hugging Face Spaces.</li></ol><p class="mini">Takeaways: divide into small steps, add human input for originality, use retrieval + memory, teach a style then test it, prototype fast and collect human feedback.</p></div>
+</div></section>
+<section class="sec"><p><button class="btn" data-done="unit-4" type="button">Mark unit as revised</button></p></section>
 </section><section class="tabpage" id="tab-formulas" hidden><div class="hero"><div class="eyebrow">Exam tools</div><h1>Formula sheet</h1><p>Every formula from the four units on one page. Write the formula first in the exam; marks follow the method.</p></div>
 <section class="sec" style="--c:var(--u1)"><h2>Unit 1</h2><div class="grid">
 <div class="card"><h3>Softmax with temperature</h3><div class="formula">P_i = exp(z_i/T) / Σ_j exp(z_j/T)</div></div>
@@ -520,6 +594,135 @@ L_G = −ln D(G(z))</div></div>
 <div class="card wide" style="--c:var(--u4)"><h3>GAN loss calculator</h3><div class="calc"><div>
 <label for="cg-x">D(x) on a real sample</label><input id="cg-x" type="number" step="0.01" value="0.8">
 <label for="cg-g">D(G(z)) on a fake sample</label><input id="cg-g" type="number" step="0.01" value="0.3"></div><div id="cg-out"></div></div></div></section>
+</section><section class="tabpage" id="tab-derivations" hidden><div class="hero"><div class="eyebrow">Exam tools</div><h1>Derivations</h1><p>Step-by-step derivations for each unit. The GAN loss derivation is the one from the Unit 4 slides (BCE → value function → generator loss). Items marked <span class="pill">beyond slides</span> are standard results that are not on the slides, included because they are common "derive / show that" asks.</p></div>
+
+<section class="sec" style="--c:var(--u4)"><h2>Unit 4 · GAN adversarial loss <span class="pill">from slides</span></h2>
+<details class="ans" open><summary>1 · Discriminator loss from binary cross-entropy</summary><div class="body">
+<p>D is a binary classifier: label real data y = 1, generated data y = 0. Binary cross-entropy for one sample with prediction ŷ:</p>
+<div class="formula">BCE(ŷ, y) = −[ y·ln ŷ + (1 − y)·ln(1 − ŷ) ]</div>
+<p><b>Real sample</b> x: y = 1, ŷ = D(x) → loss = −ln D(x).<br><b>Fake sample</b> G(z): y = 0, ŷ = D(G(z)) → loss = −ln(1 − D(G(z))).</p>
+<p>Adding both and maximising the negative of the loss, D maximises:</p>
+<div class="formula">V(D,G) = ln D(x) + ln( 1 − D(G(z)) )</div>
+<p>D(x) → 1 and D(G(z)) → 0 make V largest (0). Over a batch use expectations:</p>
+<div class="formula">V(D,G) = E_{x~p_data}[ ln D(x) ] + E_{z~p_z}[ ln(1 − D(G(z))) ]</div>
+<p>Equivalently, the discriminator <b>minimises</b> L_D = −V.</p></div></details>
+<details class="ans"><summary>2 · Generator loss and the min–max game</summary><div class="body">
+<p>G wants D to label fakes as real, so it wants D(G(z)) → 1, which makes ln(1 − D(G(z))) very negative, i.e. <b>minimises V</b>. G has no control over the first term ln D(x) (no G in it), so only the second term matters:</p>
+<div class="formula">min_G max_D V(D,G) = E[ ln D(x) ] + E[ ln(1 − D(G(z))) ]</div>
+<p>D's parameters maximise, G's parameters minimise. Train them <b>alternately</b>: freeze D while updating G and vice versa, using gradient steps (ascent for D, descent for G).</p>
+<p><b>Non-saturating form</b>: early in training D(G(z)) ≈ 0, so ln(1 − D(G(z))) is flat (small gradient). Instead G minimises</p>
+<div class="formula">L_G = −ln D(G(z))</div>
+<p>which is large when D is not fooled and gives a strong gradient.</p></div></details>
+<details class="ans"><summary>3 · Worked numbers (Assignment 2): D(x) = 0.8, D(G(z)) = 0.3</summary><div class="body"><div class="formula">ln D(x) = ln 0.8 = −0.223
+ln(1 − D(G(z))) = ln 0.7 = −0.357
+V = −0.580      L_D = 0.223 + 0.357 = 0.580
+L_G = −ln 0.3 = 1.204</div></div></details>
+<details class="ans"><summary>4 · Optimal discriminator and the equilibrium value <span class="pill">beyond slides</span></summary><div class="body">
+<p>Fix G. Write V as an integral over x, where p_g is the density of G(z):</p>
+<div class="formula">V = ∫ [ p_data(x) ln D(x) + p_g(x) ln(1 − D(x)) ] dx</div>
+<p>Maximise pointwise. For a·ln y + b·ln(1−y), set the derivative to 0: a/y − b/(1−y) = 0 → y = a/(a+b). So</p>
+<div class="formula">D*(x) = p_data(x) / ( p_data(x) + p_g(x) )</div>
+<p>When G is perfect, p_g = p_data, so <b>D* = 1/2 everywhere</b>. Plug in:</p>
+<div class="formula">V = ln ½ + ln ½ = −ln 4 = −1.386</div>
+<p>In general V(G, D*) = −ln 4 + 2·JSD(p_data ‖ p_g), which is minimised (= −ln 4) only when the distributions match. This is why −1.386 is the equilibrium value you quote.</p></div></details>
+<details class="ans"><summary>5 · "GANs by hand": why the gradient is simply Y − Y_D</summary><div class="body">
+<p>The slides note that with <b>sigmoid + binary cross-entropy</b> the discriminator gradient collapses to (prediction − target). Derivation: ŷ = σ(z), L = −[y ln ŷ + (1−y) ln(1−ŷ)], and σ′(z) = ŷ(1−ŷ).</p>
+<div class="formula">∂L/∂ŷ = −y/ŷ + (1−y)/(1−ŷ) = (ŷ − y) / ( ŷ(1−ŷ) )
+∂L/∂z = ∂L/∂ŷ · ŷ(1−ŷ) = ŷ − y</div>
+<p>So the loss gradient at the output is just ŷ − y; back-propagate it through the layers as usual.</p></div></details>
+</section>
+
+<section class="sec" style="--c:var(--u4)"><h2>Unit 4 · Diffusion <span class="pill">beyond slides</span></h2>
+<details class="ans"><summary>Forward noising in closed form</summary><div class="body">
+<p>One step adds Gaussian noise: x_t = √(1−β_t) x_{t−1} + √β_t ε. Let α_t = 1 − β_t and ᾱ_t = Π_{s≤t} α_s. Unrolling and merging independent Gaussians gives, in one jump:</p>
+<div class="formula">x_t = √ᾱ_t · x_0 + √(1 − ᾱ_t) · ε ,   ε ~ N(0, I)</div>
+<p>As t grows ᾱ_t → 0, so x_T is nearly pure noise. The network ε_θ is trained to predict ε:</p>
+<div class="formula">L = E || ε − ε_θ( x_t, t, text ) ||²</div></div></details>
+<details class="ans"><summary>Classifier-free guidance (CFG scale s)</summary><div class="body"><div class="formula">ε̂ = ε_θ(x_t, ∅) + s · ( ε_θ(x_t, c) − ε_θ(x_t, ∅) )</div>
+<p>s = 1 is the plain conditional prediction; larger s pushes more strongly towards the prompt c, which explains why s ≈ 7 balances adherence and quality and s ≈ 30 over-saturates.</p></div></details>
+</section>
+
+<section class="sec" style="--c:var(--u1)"><h2>Unit 1</h2>
+<details class="ans"><summary>Temperature limits of softmax</summary><div class="body">
+<p>P_i = e^{z_i/T} / Σ_j e^{z_j/T}. Let z_max be the largest logit; divide top and bottom by e^{z_max/T}:</p>
+<div class="formula">P_i = e^{(z_i − z_max)/T} / Σ_j e^{(z_j − z_max)/T}</div>
+<p><b>T → 0</b>: every (z_i − z_max)/T → −∞ except the max (0), so P_max → 1, others → 0 (greedy).<br><b>T → ∞</b>: exponents → 0, every term → 1, so P_i → 1/V (uniform). Check: [3,2,1,0.5] gives top probability 0.631 at T = 1, 0.862 at T = 0.5.</p></div></details>
+<details class="ans"><summary>Why divide by √d_k <span class="pill">beyond slides (short proof)</span></summary><div class="body">
+<p>Assume q and k have independent components with mean 0, variance 1. Then q·k = Σ_{i=1}^{d_k} q_i k_i, and</p>
+<div class="formula">Var(q·k) = Σ Var(q_i k_i) = d_k · 1 = d_k   → std = √d_k</div>
+<p>Raw scores grow like √d_k, pushing softmax into saturated regions with tiny gradients. Dividing by √d_k restores variance 1.</p></div></details>
+<details class="ans"><summary>Full self-attention, step by step (numbers)</summary><div class="body">
+<p>Q = [[1,0],[1,1]], K = [[1,0],[0,2]], V = [[2,0],[0,4]], d_k = 2.</p>
+<div class="formula">S  = Q Kᵀ = [[1,0],[1,2]]
+Ŝ  = S/√2 = [[0.707, 0],[0.707, 1.414]]
+A  = softmax rows = [[0.6698,0.3302],[0.3302,0.6698]]
+Z  = A V = [[1.3395, 1.3210],[0.6605, 2.6790]]</div>
+<p>Row 1: e^0.707 = 2.028, e^0 = 1 → 0.6698, 0.3302. Row 2: e^0.707 = 2.028, e^1.414 = 4.113 → 0.3302, 0.6698. Z row 1 = 0.6698·[2,0] + 0.3302·[0,4] ≈ [1.340, 1.321].</p></div></details>
+<details class="ans"><summary>Masked attention</summary><div class="body"><div class="formula">Ŝ_masked[i,j] = Ŝ[i,j]   if j ≤ i
+              = −∞        if j &gt; i
+softmax → e^{−∞} = 0 → future weight 0</div>
+<p>Applied after scaling and before softmax; each row still sums to 1 over visible tokens. Row 1 of a 3-token mask puts weight 1 on token 1.</p></div></details>
+<details class="ans"><summary>Positional encoding: a relative-position property <span class="pill">beyond slides</span></summary><div class="body">
+<p>For a pair (sin, cos) at frequency ω: [sin ω(p+k), cos ω(p+k)] = R(ωk) · [sin ωp, cos ωp], with R a rotation matrix:</p>
+<div class="formula">sin(a+b) = sin a cos b + cos a sin b
+cos(a+b) = cos a cos b − sin a sin b</div>
+<p>So PE(pos+k) is a linear function of PE(pos), independent of pos. The model can learn relative offsets. Worked value: pos 2, d 4 → [0.9093, −0.4161, 0.0200, 0.9998].</p></div></details>
+<details class="ans"><summary>Multi-head dimensions</summary><div class="body"><div class="formula">d_k = d_v = d_model / h = 512 / 8 = 64
+Concat of h heads: n × (h·d_v) = n × 512
+Output = Concat · W_O  (512 × 512) → n × 512</div><p>Total cost is about the same as one head of size d_model, but each head can attend to a different relation.</p></div></details>
+<details class="ans"><summary>PMI and PPMI from counts</summary><div class="body"><div class="formula">PMI(w,c) = log2 [ P(w,c) / ( P(w) P(c) ) ] , P = count / total
+PPMI = max(PMI, 0)</div><p>Example: total 100 pairs, count(w,c) = 8, count(w) = 20, count(c) = 10 → P(w,c) = 0.08, P(w)P(c) = 0.2 × 0.1 = 0.02 → PMI = log2 4 = <b>2</b>. If count(w,c) were 1: log2(0.01/0.02) = −1, so PPMI = 0.</p></div></details>
+</section>
+
+<section class="sec" style="--c:var(--u2)"><h2>Unit 2</h2>
+<details class="ans"><summary>Sliding-window chunk count</summary><div class="body">
+<p>Window W, step S, length L. Window i starts at i·S and covers tokens iS … iS + W − 1. A <b>full</b> window needs iS + W ≤ L, so i ≤ (L − W)/S:</p>
+<div class="formula">full chunks = ⌊(L − W)/S⌋ + 1
+if (L − W) is not a multiple of S, a final partial window is needed:
+chunks = ⌈(L − W)/S⌉ + 1</div>
+<p>L = 2000, W = 400, S = 300: (L−W)/S = 5.33 → full 6, with partial 7. Last window starts at 6×300 = 1800, size 200. Overlap = W − S = 100 (25% of W).</p></div></details>
+<details class="ans"><summary>Document-chain LLM calls</summary><div class="body"><div class="formula">n = ⌈pages / pages_per_call⌉
+map-reduce = n (map) + 1 (reduce) , more if reduce input exceeds the window
+refine = n (sequential) , stuff = 1 , map re-rank = n</div><p>200 pages, 12 per call: n = ⌈16.67⌉ = 17 → map-reduce 18.</p></div></details>
+<details class="ans"><summary>Majority-vote probability (n runs) <span class="pill">beyond slides (extends the slide example)</span></summary><div class="body">
+<p>Each run is correct with probability p, independent. Majority of 3 is correct when 2 or 3 runs are correct (binomial):</p>
+<div class="formula">P = C(3,2) p² (1−p) + C(3,3) p³ = 3p²(1−p) + p³
+p = 0.7: 3(0.49)(0.3) + 0.343 = 0.441 + 0.343 = 0.784
+n = 5 (≥3 correct): 10p³(1−p)² + 5p⁴(1−p) + p⁵ = 0.837</div>
+<p>It improves accuracy only when p &gt; 0.5, and assumes independence.</p></div></details>
+</section>
+
+<section class="sec" style="--c:var(--u3)"><h2>Unit 3</h2>
+<details class="ans"><summary>Cosine similarity and Euclidean distance for unit vectors</summary><div class="body"><div class="formula">q·d = ‖q‖‖d‖ cos θ  →  cos θ = q·d / (‖q‖‖d‖)
+if ‖q‖ = ‖d‖ = 1:  ‖q − d‖² = ‖q‖² + ‖d‖² − 2 q·d = 2 − 2 cos θ</div>
+<p>So for normalised embeddings, ranking by highest cosine = ranking by lowest Euclidean distance. Example q = (0.8,0.4), d = (0.7,0.5): dot 0.76, norms 0.894 and 0.860 → cos 0.988.</p></div></details>
+<details class="ans"><summary>Optimal number of IVF clusters k = √N</summary><div class="body">
+<p>With nprobe = 1: cost = k (compare with centroids) + N/k (scan one cluster, assuming equal sizes).</p>
+<div class="formula">C(k) = k + N/k
+dC/dk = 1 − N/k² = 0  →  k = √N
+C_min = 2√N</div>
+<p>N = 1,000,000 → k = 1000, cost 2000 vs FLAT 1,000,000 (500× fewer). With nprobe = p: cost = k + p·N/k.</p></div></details>
+<details class="ans"><summary>HNSW layer assignment: why ℓ = ⌊−ln(u)·m_L⌋ with m_L = 1/ln M</summary><div class="body">
+<p>u ~ Uniform(0,1). The node reaches level ≥ l when ⌊−ln u · m_L⌋ ≥ l, i.e. −ln u · m_L ≥ l, i.e. u ≤ e^{−l/m_L}:</p>
+<div class="formula">P(ℓ ≥ l) = e^{−l/m_L} = e^{−l ln M} = M^{−l}</div>
+<p>Each layer up keeps 1/M of the nodes below it: a geometric thinning like a skip list, giving about log_M N layers and O(log N) search. M = 4: P(ℓ ≥ 1) = 25%, P(ℓ ≥ 2) = 6.25%. With u = 0.02: −ln 0.02 = 3.912, × 0.7213 = 2.82 → ℓ = 2.</p></div></details>
+<details class="ans"><summary>BM25 pieces</summary><div class="body">
+<p><b>IDF</b>: rarity as log-odds of a document not containing the term: ln( (N − n + 0.5)/(n + 0.5) + 1 ). The +1 keeps it positive.</p>
+<p><b>Saturation</b>: TF part = f(k1+1) / (f + K), K = k1(1 − b + b·|d|/avgdl).</p>
+<div class="formula">f → ∞ :  f(k1+1)/(f+K) → k1 + 1   (upper bound)
+|d| = avgdl :  K = k1
+f = 1, k1 = 1.2, K = 1.2 :  1·2.2/2.2 = 1.0
+f = 2 :  2·2.2/3.2 = 1.375 (not 2×)</div>
+<p>So repeating a word raises the score less and less. Shorter than average documents have smaller K, hence a larger TF part (length normalisation, strength b).</p></div></details>
+<details class="ans"><summary>Memory, metadata over-fetch and recall</summary><div class="body"><div class="formula">FLAT bytes = N · d · 4
+1,200,000 × 1536 × 4 = 7.37 GB
+if a fraction r of results pass the filter, E[kept] = fetch · r
+want k kept  →  fetch ≥ k / r      (r = 0.2, k = 10 → fetch 50)
+recall@k = |returned ∩ true top-k| / k</div></details>
+<details class="ans"><summary>Mean pooling</summary><div class="body"><div class="formula">chunk_j = (1/T) Σ_{t=1}^{T} token_vec_t,j   for each dimension j</div><p>Example dim 1: (0.2+0.1+0+0.5+0.4+0.3)/6 = 0.25; dim 2: (0.8+0.1+0−0.2−0.1+0.6)/6 = 0.20.</p></div></details>
+<details class="ans"><summary>ReAct arithmetic (Assignment 2)</summary><div class="body"><div class="formula">fine = min(150 × days, 3000)
+total = fee_due + fine = 42,000 + 3,000 = 45,000   (when the cap is reached)</div></div></details>
+</section>
 </section><section class="tabpage" id="tab-cases" hidden><div class="hero"><div class="eyebrow">Exam tools</div><h1>Case studies</h1><p>The real Assignment 2 (19 Nov 2026) solved, how to answer, and a ready case-study paper. Unit 1 and 2 case studies from Assignment 1 are not added yet.</p></div>
 
 <section class="sec"><h2>Answering template</h2><div class="grid">
@@ -798,6 +1001,7 @@ const TABS = [
   { id: 'unit-4', t: 'Unit 4: Image and GANs', g: 'Units', c: 'var(--u4)', u: 4 },
   { id: 'formulas', t: 'Formula sheet', g: 'Exam tools', c: 'var(--home)' },
   { id: 'numericals', t: 'Numericals', g: 'Exam tools', c: 'var(--home)' },
+  { id: 'derivations', t: 'Derivations', g: 'Exam tools', c: 'var(--home)' },
   { id: 'cases', t: 'Case studies', g: 'Exam tools', c: 'var(--home)' },
   { id: 'diagrams', t: 'All diagrams', g: 'Exam tools', c: 'var(--home)' },
   { id: 'keywords', t: 'Keywords', g: 'Revise', c: 'var(--home)' },
