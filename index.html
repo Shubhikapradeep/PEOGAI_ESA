@@ -254,6 +254,10 @@ PE(pos, 2i+1) = cos( pos / 10000^(2i/d) )</div><p>It is <b>added</b> to the embe
 <div class="callout trap"><b class="t">Exam traps</b>Positional encoding is added, not concatenated. The mask is applied after scaling and before softmax. Cross-attention takes K and V from the <b>encoder</b>. Final decoder layer is Linear + Softmax.</div></section>
 
 <section class="sec" id="u1-e"><h2>5 · LLM architectures</h2>
+<figure class="diagram" data-dg="bertarch"></figure>
+<figure class="diagram" data-dg="gptarch"></figure>
+<figure class="diagram" data-dg="bartarch"></figure>
+<figure class="diagram" data-dg="bartnoise"></figure>
 <figure class="diagram" data-dg="bertin"></figure>
 <figure class="diagram" data-dg="archs"></figure>
 <div class="grid">
@@ -1979,6 +1983,56 @@ addDG('tfarch', 1, 'Transformer architecture (from the slides)', 'Slides 30–59
   s += txt(ex + bw / 2, base + 22, 'Training: decoder gets the ground-truth words (teacher forcing)', { fs: 10.5, anchor: 'start' }).replace('text-anchor="middle"', 'text-anchor="start"');
   return svgWrap(W + 20, base + 60, s);
 });
+
+(function () {
+  const bw = 230;
+  const stackDraw = (x, items, base, gap = 16) => { let s = '', y = base, ys = []; items.forEach((it, i) => { y -= it.h; s += box(x, y, bw, it.h, it.t, { fs: 10.5, alt: it.alt ? 1 : 0 }); ys.push([y, it.h]); if (i < items.length - 1) { s += arr(x + bw / 2, y, x + bw / 2, y - gap + 1); y -= gap; } }); return { s, top: y, ys }; };
+  const frame = (x, top, base, label) => `<rect x="${x - 12}" y="${top - 28}" width="${bw + 24}" height="${base - top + 40}" rx="10" fill="none" style="stroke:var(--c);stroke-dasharray:5 4"/>` + txt(x + bw / 2, top - 16, label, { b: 1, fs: 12 });
+  const note = (x, y, lines, w = 190) => { let s = ''; lines.forEach((l, i) => s += txt(x, y + i * 16, l, { anchor: 'start', fs: 10.5 })); return s; };
+
+  addDG('gptarch', 1, 'Decoder-only architecture (GPT)', 'Slide workflow: previous tokens → masked self-attention → feed-forward layers → next-token prediction. No encoder, so there is no cross-attention block. GPT-1 (2018): stacked decoder blocks, trained on BookCorpus (about 7,000 books), 117 million parameters. Output is fed back (autoregressive).', () => {
+    const base = 470, x = 30;
+    const st = stackDraw(x, [{ t: 'Input tokens (prompt so far)\n"The dog safely"', h: 40 }, { t: 'Token embeddings + positional encoding', h: 32, alt: 1 }, { t: 'Masked Multi-Head Self-Attention\n(each token sees only previous tokens)', h: 46 }, { t: 'Add (residual) & Layer Norm', h: 26, alt: 1 }, { t: 'Feed-Forward Network\nlinear → ReLU → linear', h: 44 }, { t: 'Add (residual) & Layer Norm', h: 26, alt: 1 }], base);
+    let s = st.s + frame(x, st.top, base, 'DECODER BLOCK  ×N  (GPT-1: 12 blocks)');
+    s += arr(x + bw / 2, st.top - 28, x + bw / 2, st.top - 44) + box(x, st.top - 70, bw, 26, 'Linear (d_model × |V|)', { fs: 10.5, alt: 1 }) + arr(x + bw / 2, st.top - 70, x + bw / 2, st.top - 84) + box(x, st.top - 110, bw, 26, 'Softmax → next-token probabilities', { fs: 10.5 }) + arr(x + bw / 2, st.top - 110, x + bw / 2, st.top - 124) + box(x, st.top - 150, bw, 26, 'Next token (e.g. "crossed")', { fs: 10.5, alt: 1 });
+    s += `<path d="M${x + bw + 2} ${st.top - 137} L ${x + bw + 24} ${st.top - 137} L ${x + bw + 24} ${base + 8} L ${x + bw / 2} ${base + 8} L ${x + bw / 2} ${base + 1}" fill="none" class="arrow" marker-end="url(#ah)"/>` + txt(x + bw + 32, (st.top + base) / 2, 'append the new token and\nrun again (autoregressive)', { anchor: 'start', fs: 10.5 });
+    s += note(x + bw + 40, st.top - 120, ['Uses: text generation, language modelling,', 'code generation, dialogue systems', 'Examples: GPT family, GROVER', 'Autoregressive: P(next token | previous tokens)', 'Not used for understanding-only tasks as a', 'bidirectional encoder is']);
+    return svgWrap(640, base + 30, s);
+  });
+
+  addDG('bertarch', 1, 'Encoder-only architecture (BERT)', 'Slide: BERT = four modules: tokenizer, embedding layer, transformer encoder stack with self-attention, and a task head that outputs probability distributions over tokens. Bidirectional: every word attends to words on both sides. Not a generative model. Pre-trained on Wikipedia (2.5B words) and BookCorpus (800M words); fine-tuned (all parameters) on tasks such as SQuAD.', () => {
+    const base = 345, x = 30;
+    const st = stackDraw(x, [{ t: '1  Tokenizer\ntext → integer sequence ([CLS] … [SEP])', h: 44 }, { t: '2  Embedding layer\ntoken + segment + position (summed)', h: 46, alt: 1 }, { t: '3  Transformer encoder stack\nbidirectional multi-head self-attention + FFN', h: 56 }, { t: '4  Task head\nprobabilities over tokens / classes', h: 44, alt: 1 }], base, 18);
+    let s = st.s + frame(x, st.top, base, 'BERT (encoder-only)');
+    s += txt(x + bw / 2, st.top - 52, 'contextual representation of every token', { fs: 11, b: 1 }) + arr(x + bw / 2, st.top - 28, x + bw / 2, st.top - 40);
+    const rx = x + bw + 50;
+    s += txt(rx, 60, 'Pre-training: Masked LM', { anchor: 'start', b: 1, fs: 12 }) + note(rx, 80, ['Input: my dog is [MASK]', 'Mask a word, predict it from the words', 'on BOTH sides (self-supervised, no labels)']);
+    s += txt(rx, 160, 'Special tokens', { anchor: 'start', b: 1, fs: 12 }) + note(rx, 180, ['[CLS]  first token, used for classification', '[SEP]  separates sentence A and B', '[MASK] hides a word in pre-training']);
+    s += txt(rx, 260, 'Fine-tune for downstream tasks', { anchor: 'start', b: 1, fs: 12 }) + note(rx, 280, ['Sentiment analysis (movie review)', 'Question answering (SQuAD)', 'NER (names, places, organisations)', 'POS tagging', 'Updates ALL parameters (encoder + new head)']);
+    s += txt(rx, 380, 'Variants', { anchor: 'start', b: 1, fs: 12 }) + note(rx, 400, ['RoBERTa (Facebook)', 'MT-DNN (Microsoft)']);
+    return svgWrap(700, 440, s);
+  });
+
+  addDG('bartarch', 1, 'Encoder-decoder architecture (BART, T5)', 'Slide: BART = bidirectional encoder (like BERT) reading corrupted text + left-to-right autoregressive decoder (like GPT) that reconstructs the original. Workflow: input tokens → encoder → context → decoder → output tokens. Examples: T5, BART, MarianMT, mBART.', () => {
+    const base = 366, ex = 20, dx = 330;
+    const enc = stackDraw(ex, [{ t: 'Corrupted input text', h: 34 }, { t: 'Embeddings + positions', h: 28, alt: 1 }, { t: 'Bidirectional encoder stack\n(self-attention both directions)', h: 50 }], base);
+    const dec = stackDraw(dx, [{ t: 'Shifted output tokens (<start>, …)', h: 34 }, { t: 'Embeddings + positions', h: 28, alt: 1 }, { t: 'Masked self-attention\n(left-to-right)', h: 40 }, { t: 'Cross-attention (K, V from encoder)', h: 40, alt: 1 }, { t: 'Feed-forward', h: 28 }, { t: 'Linear + Softmax → next token', h: 30, alt: 1 }], base);
+    let s = enc.s + dec.s + frame(ex, enc.top, base, 'ENCODER') + frame(dx, dec.top, base, 'DECODER');
+    const cy = dec.ys[3][0] + dec.ys[3][1] / 2;
+    s += `<path d="M${ex + bw / 2} ${enc.top - 28} L ${ex + bw / 2} ${enc.top - 44} L ${dx - 22} ${enc.top - 44} L ${dx - 22} ${cy} L ${dx - 1} ${cy}" fill="none" class="arrow" marker-end="url(#ah)"/>` + txt(ex + bw + 20, enc.top - 56, 'context', { fs: 10.5, b: 1 });
+    s += arr(dx + bw / 2, dec.top - 28, dx + bw / 2, dec.top - 46) + box(dx, dec.top - 74, bw, 26, 'Original text reconstructed', { fs: 10.5 });
+    s += note(ex, base + 34, ['Uses: translation, summarisation, text-to-text,', 'speech-to-text.   T5 = Text-to-Text Transfer Transformer;', 'mBART = Multilingual BART']);
+    return svgWrap(620, base + 100, s);
+  });
+
+  addDG('bartnoise', 1, 'BART pre-training: five noise functions', 'Slide: (1) corrupt the document with a noise function, (2) the model learns to reconstruct the original. Document rotation example: pick "fox" and the document becomes "fox jumps over the lazy dog The quick brown".', () => {
+    const rows = [['Token masking', 'random tokens → [MASK]', 'The quick [MASK] fox jumps [MASK] the lazy dog'], ['Token deletion', 'random tokens removed', 'The quick fox jumps the lazy dog'], ['Text infilling', 'a span → a single [MASK]', 'The quick [MASK] the lazy dog'], ['Sentence permutation', 'sentences shuffled', 'Sentence 2. Sentence 3. Sentence 1.'], ['Document rotation', 'rotate around a random token', 'fox jumps over the lazy dog The quick brown']];
+    let s = txt(10, 14, 'Original: "The quick brown fox jumps over the lazy dog"', { anchor: 'start', b: 1, fs: 12 });
+    rows.forEach((r, i) => { const y = 34 + i * 48; s += box(10, y, 150, 34, r[0], { fs: 11, alt: 1 }) + txt(172, y + 17, r[1], { anchor: 'start', fs: 10.5 }) + box(330, y, 330, 34, r[2], { fs: 10.5 }); });
+    s += txt(335, 286, '↓ BART encoder-decoder learns to reconstruct the original text', { anchor: 'start', fs: 11, b: 1 });
+    return svgWrap(680, 300, s);
+  });
+})();
 
 function fillDiagrams() {
   $$('figure.diagram[data-dg]').forEach(f => { const d = DG[f.dataset.dg]; if (!d) return; f.innerHTML = `<h4>${d.title}</h4><div class="svgwrap">${d.fn()}</div><figcaption>${d.cap}</figcaption>`; });
