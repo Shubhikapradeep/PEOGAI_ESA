@@ -1,0 +1,14 @@
+Hi! Here are my sections for the report:
+
+- p2_sections.tex: Part 1 has the Dataset, Judge prompts and Metrics subsections. Please paste them inside Section III after your subsections. Part 2 is all of Section V (Results), about 2 pages. The tables are already in the file.
+- Figures: upload f1_position_bias.pdf and f3_fixes.pdf to a figures/ folder. The preamble needs graphicx and xcolor.
+- Citation: the red \tbd{cite} in the Dataset paragraph needs your bib key for CodeJudgeBench (Jiang et al., 2025, arXiv:2507.10535).
+- Number check: every number in the report and slides should match key_numbers.md.
+
+Please add these to Limitations too:
+- Difficulty labels in CodeJudgeBench disagree across splits for 82% of the problems that appear in more than one split, so the difficulty breakdown is indicative only.
+- In Exp 2, padding also made the wrong answer the longer one in 127 of 150 pairs, so Exp 2 tests comments and length together.
+- With 150 pairs, the 95% confidence intervals are about ±8 points per pair-level rate, so small differences aren't reliable.
+- We tested one prompt wording per format, so the results may depend on that wording.
+
+Thanks!

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>PEOGAI Predicted ESA Paper</title>
+<style>
+@page{size:A4;margin:16mm 15mm}
+body{font-family:Georgia,"Times New Roman",serif;font-size:11pt;line-height:1.4;color:#111}
+h1{font-size:17pt;text-align:center;margin:0}
+.sub{text-align:center;font-size:10pt;color:#444;margin:2px 0 10px}
+.hdr{border:1px solid #111;padding:6px 10px;font-size:10pt;margin-bottom:10px}
+h2{display:flex;justify-content:space-between;font-size:13pt;margin:16px 0 4px;border-bottom:1.5px solid #111;padding-bottom:2px}
+h3{font-size:11.5pt;margin:12px 0 3px}
+.q{margin:7px 0}
+.m{float:right;font-weight:bold}
+table{border-collapse:collapse;margin:5px 0;font-size:10pt}
+td,th{border:1px solid #555;padding:2px 8px;text-align:center}
+.pb{page-break-before:always}
+.ans{background:#f4f4f4;border-left:3px solid #333;padding:4px 10px;margin:4px 0 10px;font-size:10.5pt}
+.note{font-size:9.5pt;color:#444;font-style:italic}
+code,.f{font-family:Menlo,monospace;font-size:9.5pt}
+ul{margin:3px 0 3px 18px;padding:0}
+</style></head><body>
+
+<h1>Prompt Engineering and Optimization for Generative AI (UE24AM343AB5)</h1>
+<div class="sub">PREDICTED End Semester Assessment: practice paper (not the real paper)</div>
+<div class="hdr"><b>Time:</b> 3 hours &nbsp;&nbsp; <b>Max marks:</b> 100 &nbsp;&nbsp; <b>Pattern:</b> 4 questions, one per unit, 25 marks each; each split 7 + 7 + 6 + 5. No coding questions. Answer all questions. Show formulas and working for numericals.</div>
+
+<h2>Question 1 &nbsp;(Unit 1: GenAI, tokens, Transformers, prompting)<span class="m">25 marks</span></h2>
+<div class="q"><span class="m">[7]</span><b>(a)</b> A language model produces logits <b>z = [3.0, 2.0, 1.0, 0.5]</b> for four candidate next tokens (A, B, C, D).
+<ol type="i" style="margin:2px 0">
+<li>Compute the softmax probabilities at <b>T = 1</b> and at <b>T = 0.5</b>. (4)</li>
+<li>At T = 1, list the tokens kept under <b>Top-K (K = 2)</b> and under <b>Top-P (P = 0.90)</b>, and give the renormalised probabilities for each. (2)</li>
+<li>State in one line what happens to creativity as T rises above 1. (1)</li>
+</ol></div>
+
+<div class="q"><span class="m">[7]</span><b>(b)</b> A single-head self-attention layer has d<sub>k</sub> = 2 and two tokens with
+Q = [[1, 0],[1, 1]], K = [[1, 0],[0, 2]], V = [[2, 0],[0, 4]].
+Compute QK<sup>T</sup>, the scaled scores, the attention matrix A = softmax(·) and the output Z = AV. Then explain why the scores are divided by √d<sub>k</sub>. </div>
+
+<div class="q"><span class="m">[6]</span><b>(c)</b> Using d<sub>model</sub> = 4, compute the positional-encoding vector for <b>position 2</b> (PE(pos,2i) = sin(pos/10000<sup>2i/d</sup>), PE(pos,2i+1) = cos(·)) and add it to the token embedding [0.5, 0.2, 0.1, 0.4]. Why does a Transformer need positional encoding, and how does <i>masked</i> self-attention in the decoder stop the model seeing future tokens? </div>
+
+<div class="q"><span class="m">[5]</span><b>(d)</b> A student asks an LLM: "A shop sells 5 boxes of 12 pencils and returns 7 pencils. How many remain?" Show how <b>zero-shot</b>, <b>chain-of-thought</b> and <b>tree-of-thought</b> prompting would each handle it, and state one situation where ToT or GoT beats CoT. </div>
+
+<h2>Question 2 &nbsp;(Unit 2: structured output, chunking, LangChain, chaining)<span class="m">25 marks</span></h2>
+<div class="q"><span class="m">[7]</span><b>(a)</b> A 2,000-token document is split with a sliding window of <b>size 400</b> and <b>step 300</b>.
+<ol type="i" style="margin:2px 0"><li>What is the overlap in tokens and as a percentage? (1)</li>
+<li>How many chunks are produced and what is the size of the last chunk? (3)</li>
+<li>Compare fixed-size, recursive and semantic chunking: one advantage and one drawback each. (3)</li></ol></div>
+
+<div class="q"><span class="m">[7]</span><b>(b)</b> A 200-page report (≈ 500 tokens per page) must be summarised by a model with an <b>8,000-token</b> context window. Using chunks of 6,000 tokens and 300-token chunk summaries, work out how many LLM calls a <b>map-reduce</b> summarisation needs and check that the reduce step fits in the window. Contrast it with <i>stuff</i>, <i>refine</i> and <i>map re-rank</i> document chains. </div>
+
+<div class="q"><span class="m">[6]</span><b>(c)</b> A company wants customer reviews turned into JSON <code>{sentiment, aspect, confidence}</code>. Without writing code, describe the LangChain pipeline (prompt template, chat model, output parser, LCEL chain), what <code>get_format_instructions()</code> does, and how you would handle an output that fails to parse. Give one example of query planning for a two-part user question. </div>
+
+<div class="q"><span class="m">[5]</span><b>(d)</b> Five independent LLM runs on one review return: Positive, Positive, Negative, Positive, Neutral. Apply <b>majority vote</b> and give the confidence. Name two prompting tactics (from reference text, thinking time, self-evaluation) that cut hallucination, and say how each works. </div>
+
+<h2 class="pb">Question 3 &nbsp;(Unit 3: vector DBs, RAG, agents, prompt optimisation)<span class="m">25 marks</span></h2>
+<div class="q"><span class="m">[7]</span><b>(a)</b> An IVF index (k = 2, nprobe = 1) holds 2-D vectors D1 (1,2), D2 (2,1), D5 (2,2) in cluster A and D3 (8,9), D4 (9,8), D6 (7,8) in cluster B. Query <b>Q = (3, 2)</b>.
+<ol type="i" style="margin:2px 0"><li>Compute the two centroids. (2)</li><li>Find the cluster probed and the top-2 results using Euclidean distance. (3)</li>
+<li>Does the answer change for nprobe = 2? What is the recall then, and why? (1)</li>
+<li>For N = 1,000,000 vectors, what k does the rule of thumb give? (1)</li></ol></div>
+
+<div class="q"><span class="m">[7]</span><b>(b)</b> Corpus: D1 = "vector database stores vector embeddings", D2 = "relational database stores tables", D3 = "embeddings capture meaning of text". Query = <b>"vector database"</b>, k<sub>1</sub> = 1.2, b = 0.75, IDF = ln((N − n + 0.5)/(n + 0.5) + 1). Rank the documents with BM25. Then explain why a dense retriever may find "EV battery" for the query "electric vehicle" while BM25 fails. </div>
+
+<div class="q"><span class="m">[6]</span><b>(c)</b> An agent must answer "Which is larger, the population of Bengaluru or of Pune, and by how much?" using a <i>Search</i> and a <i>Calculator</i> tool. Write the ReAct trace (Thought, Action, Observation, final answer) and name which memory type (buffer, window, token buffer, summary) you would choose for a long support chat and why. </div>
+
+<div class="q"><span class="m">[5]</span><b>(d)</b> Compare <b>DSPy</b>, <b>AdalFlow</b> and <b>TextGrad</b>: what is the thing being optimised, what do they need (metric, train/dev set, loss), and how does the optimisation loop work? Why is hand-tuning a prompt unreliable? </div>
+
+<h2>Question 4 &nbsp;(Unit 4: diffusion, image/video generation, GANs, AI apps)<span class="m">25 marks</span></h2>
+<div class="q"><span class="m">[7]</span><b>(a)</b> A discriminator outputs D(x) = 0.9 on a real image and D(G(z)) = 0.2 on a fake. Using the GAN value function V = ln D(x) + ln(1 − D(G(z))):
+<ol type="i" style="margin:2px 0"><li>Compute V and the discriminator's BCE loss. (3)</li><li>Compute the generator's non-saturating loss −ln D(G(z)). (1)</li>
+<li>What are D(·) and V at equilibrium? (2)</li><li>Which player maximises V and which minimises it? (1)</li></ol></div>
+
+<div class="q"><span class="m">[7]</span><b>(b)</b> Explain the forward and reverse process in a diffusion model and how the text prompt guides denoising. Then pick settings (denoising strength, CFG scale, steps, ControlNet model) for: (i) upscaling a photo without changing it, (ii) redrawing an architectural sketch with straight lines in a new style. Justify each. </div>
+
+<div class="q"><span class="m">[6]</span><b>(c)</b> Write a Midjourney-style prompt for "a lighthouse at dusk" using at least four good-practice elements (style/artist modifier, weighted term, aspect ratio, negative prompt, image prompt…), and explain each. Differentiate text-to-video from image-to-video and say what "space-time patches" are. </div>
+
+<div class="q"><span class="m">[5]</span><b>(d)</b> An "AI blog writer" does not use one big prompt. Describe its stages (user interview, topic research, outline, section writing with context that fits, style variants, image meta-prompting) and why each beats the naive approach. </div>
+
+<p class="note">Predicted from the final decks (Arti Arya, Units 1–4) and the exam pattern shared by the faculty. Parts are weighted toward the slides' own worked numericals and recap questions. Not the actual paper.</p>
+
+<!-- ===================== ANSWER KEY ===================== -->
+<h1 class="pb">Answer Key and Marking Scheme</h1>
+
+<h2>Q1 solutions</h2>
+<h3>(a) Temperature / Top-K / Top-P &nbsp;[7]</h3>
+<div class="ans">
+<b>Formula:</b> P<sub>i</sub> = exp(z<sub>i</sub>/T) / Σ exp(z<sub>j</sub>/T).<br>
+<b>T = 1:</b> A 0.6308, B 0.2321, C 0.0854, D 0.0518.<br>
+<b>T = 0.5:</b> A 0.8618, B 0.1166, C 0.0158, D 0.0058 (sharper, more deterministic). (4)<br>
+<b>Top-K (K = 2):</b> keep A, B; sum 0.8629; renormalised A 0.731, B 0.269.<br>
+<b>Top-P (0.90):</b> cumulative 0.6308 → 0.8629 → 0.9483 (≥ 0.90), so keep A, B, C; renormalised A 0.665, B 0.245, C 0.090. (2)<br>
+<b>T &gt; 1:</b> flatter distribution, more random and creative, more risk of incoherence. (1)
+</div>
+
+<h3>(b) Self-attention &nbsp;[7]</h3>
+<div class="ans">
+QK<sup>T</sup> = [[1, 0],[1, 2]] (2).<br>
+Divide by √2 = 1.4142: [[0.7071, 0],[0.7071, 1.4142]] (1).<br>
+Row-wise softmax: row 1 = [0.6698, 0.3302]; row 2 = [0.3302, 0.6698] (2).<br>
+Z = AV: row 1 = [1.3395, 1.3210]; row 2 = [0.6605, 2.6790] (1.5).<br>
+<b>Why √d<sub>k</sub>:</b> dot products grow with d<sub>k</sub>, pushing softmax into saturated regions with tiny gradients; scaling keeps variance near 1 and the training stable (0.5).<br>
+<i>Marking:</i> method marks if arithmetic slips but the order (QK<sup>T</sup>, scale, softmax, ×V) is right.
+</div>
+
+<h3>(c) Positional encoding and masking &nbsp;[6]</h3>
+<div class="ans">
+pos = 2, d = 4: PE = [sin 2, cos 2, sin(2/100), cos(2/100)] = [0.9093, −0.4161, 0.0200, 0.9998] (2.5).<br>
+Add to embedding: [1.4093, −0.2161, 0.1200, 1.3998] (1).<br>
+<b>Need:</b> attention is permutation-invariant; PE injects word order ("he" refers to different nouns when the order changes) (1.5).<br>
+<b>Masking:</b> −∞ is added to future positions after scaling and before softmax, so exp(−∞) = 0 and the decoder sees only current and previous tokens (teacher forcing, no leakage) (1).
+</div>
+
+<h3>(d) Prompting techniques &nbsp;[5]</h3>
+<div class="ans">
+<b>Zero-shot:</b> just ask; may answer 53 or 60 carelessly (1).<br>
+<b>CoT:</b> "Let's think step by step": 5 × 12 = 60; 60 − 7 = 53 (1.5).<br>
+<b>ToT:</b> branch several reasoning paths (e.g. compute total first vs. returns first), evaluate each, keep the best; backtrack if needed (1.5).<br>
+<b>When ToT/GoT wins:</b> tasks needing search, planning or merging partial thoughts, e.g. Game of 24, puzzles, multi-constraint planning (1).
+</div>
+
+<h2>Q2 solutions</h2>
+<h3>(a) Chunking &nbsp;[7]</h3>
+<div class="ans">
+Overlap = size − step = 400 − 300 = <b>100 tokens = 25%</b> (1).<br>
+Chunk starts at 0, 300, 600, 900, 1200, 1500, 1800 → <b>7 chunks</b>; chunk 7 covers tokens 1800–2000, so it has <b>200 tokens</b> (formula ⌈(2000 − 400)/300⌉ + 1 = 7) (3). Total tokens embedded = 6 × 400 + 200 = 2,600 (130% of the document).<br>
+<b>Fixed-size:</b> simple, predictable; cuts sentences/ideas mid-way. <b>Recursive:</b> splits on paragraph → sentence → word, keeps structure; chunk sizes vary. <b>Semantic:</b> splits where meaning changes via embeddings; best coherence but slower and costlier (3).
+</div>
+
+<h3>(b) Map-reduce summarisation &nbsp;[7]</h3>
+<div class="ans">
+Document = 200 × 500 = 100,000 tokens. Chunks = ⌈100,000 / 6,000⌉ = <b>17</b> map calls (3).<br>
+Reduce input = 17 × 300 = 5,100 tokens &lt; 8,000, so <b>one reduce call fits</b>. Total = <b>18 calls</b> (2). (Plus prompt overhead; if summaries did not fit, reduce recursively.)<br>
+<b>Stuff:</b> put everything in one prompt; cheap but fails on long documents. <b>Refine:</b> sequentially update a running summary; keeps order but is slow and not parallel. <b>Map re-rank:</b> same prompt on each chunk with a confidence score, return the best answer; suits QA, not summaries (2).
+</div>
+
+<h3>(c) LangChain pipeline &nbsp;[6]</h3>
+<div class="ans">
+<b>Flow:</b> PromptTemplate (placeholders for review + format instructions) → chat model → output parser (e.g. Pydantic / JSON parser) → structured dict; composed with LCEL <code>prompt | model | parser</code> (2.5).<br>
+<code>get_format_instructions()</code> returns text describing the required schema, inserted into the prompt so the model emits parseable JSON (1).<br>
+<b>Failure handling:</b> retry or "fix" parser with the error message, lower temperature, validate the schema, fall back to a default (1).<br>
+<b>Query planning example:</b> "Compare Bengaluru and Pune rent and give the cheaper one" → sub-queries: (1) rent Bengaluru, (2) rent Pune, (3) compare and answer (1.5).
+</div>
+
+<h3>(d) Majority vote and tactics &nbsp;[5]</h3>
+<div class="ans">
+Positive 3, Negative 1, Neutral 1 → <b>Positive</b>, confidence 3/5 = <b>60%</b> (2).<br>
+<b>Reference text:</b> answer only from supplied text and cite quotes; no knowledge to invent. <b>Thinking time:</b> ask for reasoning before the answer so the model checks its steps. <b>Self-eval:</b> a second pass scores or critiques the first answer (3).
+</div>
+
+<h2>Q3 solutions</h2>
+<h3>(a) IVF &nbsp;[7]</h3>
+<div class="ans">
+Centroids: A = ((1+2+2)/3, (2+1+2)/3) = <b>(1.667, 1.667)</b>; B = ((8+9+7)/3, (9+8+8)/3) = <b>(8, 8.333)</b> (2).<br>
+d(Q,A) = 1.374; d(Q,B) = 8.069 → probe <b>cluster A</b>. Inside A: d(Q,D5) = 1.000, d(Q,D2) = 1.414, d(Q,D1) = 2.000 → <b>top-2 = D5, D2</b> (3).<br>
+nprobe = 2 (= k) searches everything: same result here, <b>recall 100%</b>, equal to FLAT, but the speed advantage is lost (1).<br>
+k ≈ √N = √1,000,000 = <b>1,000</b> (1).
+</div>
+
+<h3>(b) BM25 &nbsp;[7]</h3>
+<div class="ans">
+N = 3; lengths 5, 4, 5 → avgdl = 4.667. n(vector) = 1 → IDF = ln(2.667) = <b>0.981</b>; n(database) = 2 → IDF = ln(1.6) = <b>0.470</b> (1.5).<br>
+K<sub>d</sub> = 1.2(0.25 + 0.75 · |d|/4.667): D1 and D3 = 1.264, D2 = 1.071 (1).<br>
+TF = f(k<sub>1</sub>+1)/(f + K<sub>d</sub>): D1 "vector" f=2 → 4.4/3.264 = 1.348; D1 "database" f=1 → 2.2/2.264 = 0.972; D2 "database" f=1 → 2.2/2.071 = 1.062 (2).<br>
+<b>D1</b> = 0.981·1.348 + 0.470·0.972 = <b>1.779</b>; <b>D2</b> = 0.470·1.062 = <b>0.499</b>; <b>D3</b> = <b>0</b>. Ranking D1 &gt; D2 &gt; D3 (1.5).<br>
+<b>Sparse vs dense:</b> BM25 matches exact terms, so "EV" ≠ "electric vehicle"; embeddings place both phrases near each other in vector space, capturing semantics (1).
+</div>
+
+<h3>(c) ReAct and memory &nbsp;[6]</h3>
+<div class="ans">
+<i>Thought:</i> need both populations. <i>Action:</i> Search("population of Bengaluru"). <i>Observation:</i> ≈ 13 M. <i>Thought:</i> now Pune. <i>Action:</i> Search("population of Pune"). <i>Observation:</i> ≈ 7 M. <i>Thought:</i> compute the difference. <i>Action:</i> Calculator(13 − 7). <i>Observation:</i> 6. <i>Final answer:</i> Bengaluru is larger by about 6 million (figures illustrative) (4).<br>
+<b>Memory:</b> long chat → <b>ConversationSummaryMemory</b> or <b>TokenBufferMemory</b>: a full buffer grows without limit and hits the context window; summary or token-limited memory keeps recent turns within budget (window memory keeps only the last K turns) (2).
+</div>
+
+<h3>(d) DSPy / AdalFlow / TextGrad &nbsp;[5]</h3>
+<div class="ans">
+<b>DSPy:</b> you declare a Signature (inputs → outputs) and a module; an optimiser compiles prompts and few-shot examples against a <b>metric</b> using train/dev data (1.5).<br>
+<b>AdalFlow:</b> template with <code>{{blanks}}</code> + Generator + Component; trains prompts and demos against an evaluator with a loss (1.5).<br>
+<b>TextGrad:</b> "textual gradients": an LLM critiques the output (the text loss) and TGD edits the Variable (the prompt or answer) step by step, analogous to gradient descent (1.5).<br>
+<b>Hand-tuning:</b> unsystematic, non-reproducible, breaks when the model or data changes; the optimisation loop needs a metric first (0.5).
+</div>
+
+<h2>Q4 solutions</h2>
+<h3>(a) GAN loss &nbsp;[7]</h3>
+<div class="ans">
+V = ln 0.9 + ln(1 − 0.2) = −0.1054 − 0.2231 = <b>−0.3285</b>; discriminator BCE loss = −V = <b>0.3285</b> (3).<br>
+Generator (non-saturating) = −ln 0.2 = <b>1.609</b> (large, so G is penalised: D spots the fake) (1).<br>
+Equilibrium: D = 0.5 everywhere; V = ln 0.5 + ln 0.5 = <b>−1.386</b> (2).<br>
+<b>D maximises V; G minimises it</b> (min-max game) (1).
+</div>
+
+<h3>(b) Diffusion and settings &nbsp;[7]</h3>
+<div class="ans">
+<b>Forward:</b> add small random noise in many steps until the image is unrecognisable. <b>Reverse:</b> a trained network predicts and removes noise step by step; the text embedding (via CLIP/text encoder) conditions each step; CFG scales how strongly the prompt is followed (3).<br>
+(i) <b>Upscale:</b> SD Upscale, denoising 0.1–0.2, CFG 8–15, 150–200 steps; low denoising keeps content (2).<br>
+(ii) <b>Sketch redraw:</b> Img2Img with higher denoising (e.g. 0.6–0.8) and CFG ≈ 7–15; ControlNet <b>M-LSD</b> for straight lines and architecture (2).
+</div>
+
+<h3>(c) Midjourney and video &nbsp;[6]</h3>
+<div class="ans">
+Example: <i>"lighthouse at dusk, oil painting in the style of Turner, dramatic sky::2, calm sea --ar 16:9 --no people"</i> (any 4 elements, 0.5 + 0.5 explanation each = 4).<br>
+<b>Text-to-video:</b> prompt only. <b>Image-to-video:</b> a starting image fixes composition and the model animates it. <b>Space-time patches:</b> video split into patches across both space and time, tokenised so a Sora-style Transformer models the whole clip consistently (2).
+</div>
+
+<h3>(d) AI blog pipeline &nbsp;[5]</h3>
+<div class="ans">
+User interview (clarify audience, tone) → Google/SerpAPI research and summaries → outline generator (structured subheadings via LCEL) → per-section text with retrieved context that fits the window → compare writing-style prompt variants → meta-prompting: the LLM writes the image prompt from the blog title. Beats one big prompt: controllable, grounded, cheaper in tokens, individually testable (5, 1 per stage).
+</div>
+
+<h2>If these topics are not asked, expect these backups</h2>
+<ul>
+<li><b>U1:</b> BPE merge steps; PMI/PPMI from a co-occurrence matrix; BERT vs GPT vs T5; multi-head attention dimensions; layer norm; RLHF; hard vs soft prompts.</li>
+<li><b>U2:</b> sentiment/aspect-based analysis; sliding-window overlap; document loaders and splitters; sequential vs LCEL chains.</li>
+<li><b>U3:</b> HNSW layer assignment (ℓ = ⌊−ln(u)·m<sub>L</sub>⌋, m<sub>L</sub> = 1/ln M); cosine ranking; FLAT memory (N × d × 4 bytes ≈ 3.07 GB for 1 M × 768); pre- vs post-filter; self-querying retriever; Chroma vs Pinecone vs Milvus; BabyAGI/AutoGPT; callbacks and token counting.</li>
+<li><b>U4:</b> samplers, seed, CFG scale values; ControlNet models; fine-tuning methods (LoRA etc.); GANs vs diffusion speed; Midjourney inpainting/outpainting.</li>
+</ul>
+<p class="note">Check the numerical values against the slides before the exam; figures in Q3(c) are illustrative.</p>
+</body></html>

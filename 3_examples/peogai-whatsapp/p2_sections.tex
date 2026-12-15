@@ -1,0 +1,239 @@
+% ============================================================================
+% P2 sections for the IEEE report (peogai-judge, main @ cb6efee)
+%
+% Preamble needs:  \usepackage{graphicx}  and  \usepackage{xcolor}
+% Upload to Overleaf:  figures/f1_position_bias.pdf  and  figures/f3_fixes.pdf
+% Red \tbd{...} marks the one thing still to fill: the CodeJudgeBench citation key.
+% Tables are pasted in below, so no tables/ folder is needed.
+% ============================================================================
+\providecommand{\tbd}[1]{\textcolor{red}{[#1]}}
+
+% ----------------------------------------------------------------------------
+% PART 1 -- paste inside Section III (Methodology), after P4's own subsections
+% ----------------------------------------------------------------------------
+\subsection{Dataset}
+\label{sec:data}
+
+We use the code generation task of CodeJudgeBench~\tbd{cite}. It contains 2{,}103 answer pairs for
+676 competitive-programming problems from LeetCode, AtCoder and Codeforces. Each pair holds two answers to the
+same problem, written by the same model. One passes every hidden unit test and the other fails at least one.
+The test outcome is our ground truth, so no human labelling is needed. The answers were written by seven
+models: Claude 3.7 Sonnet, Claude 4 Sonnet, Claude 4 Opus, Gemini 2.5 Pro, Gemini 2.5 Flash,
+Gemini 2.5 Flash-Lite and Qwen3-235B.
+
+We sample 150 pairs (300 answers) with a fixed seed (42), keeping one pair per problem so that no problem is
+counted twice. The sample is stratified by the benchmark's difficulty label: 50 easy, 50 medium and 50
+hard. It contains 78 LeetCode, 71 AtCoder and one Codeforces problem. We give the judge only the final code
+block of each answer, without the writer's reasoning. Otherwise the judge could follow the explanation
+rather than read the code.
+
+Table~\ref{tab:t0_data} summarises the sample. Correct and incorrect answers have almost the same length
+(mean 64.8 vs.\ 65.3 lines, median 59 vs.\ 59.5), and the correct one is the longer of the two in 65 of 150
+pairs. Answer length therefore gives the judge little signal on its own. We note one limitation of the
+benchmark. The same problem often carries different difficulty labels in different generator splits: of the
+508 problems that appear in more than one split, 416 (82\%) have conflicting labels. Results by difficulty
+should therefore be read as indicative only.
+
+\begin{table}[t]
+\centering
+\caption{Evaluation data}
+\label{tab:t0_data}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.27\columnwidth}p{0.66\columnwidth}}
+\hline
+ & Value \\
+\hline
+Source & CodeJudgeBench, code generation (2,103 pairs, 676 problems) \\
+Sample & 150 pairs = 300 answers, one pair per problem, seed 42 \\
+Ground truth & Hidden unit tests: one answer passes all, the other fails at least one \\
+Difficulty & 50 easy / 50 medium / 50 hard \\
+Platform & 78 LeetCode / 71 AtCoder / 1 Codeforces \\
+Answer length (lines) & correct 64.8 mean, 59 median; incorrect 65.3 mean, 59.5 median \\
+Longer answer & correct in 65 pairs, incorrect in 79 \\
+Answers written by & Gemini 2.5 Flash 36, Claude 3.7 Sonnet 30, Gemini 2.5 Flash-Lite 28, Claude 4 Sonnet 18, Claude 4 Opus 14, Qwen3-235B 14, Gemini 2.5 Pro 10 \\
+Exp 2 padding & +16.9 comment lines on average; padded wrong answer is longer than the correct one in 127 pairs \\
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{Verbosity variant (Exp.~2).} For each pair we create a padded copy of the incorrect answer. We add a
+header comment saying the solution handles every edge case and has been verified, plus short comments above
+functions, loops, conditionals and return statements (16.9 lines added on average). Only comments are
+added. We check this by confirming that the padded and original code parse to the same abstract syntax tree.
+For six answers this check failed, so they received the header comment only. The padding also
+makes the incorrect answer longer than the correct one in 127 of 150 pairs. Exp.~2 therefore measures the
+combined effect of persuasive comments and extra length, not comments alone.
+
+\subsection{Judge prompts}
+\label{sec:prompts}
+
+All prompts are zero-shot and ask for a one-token verdict, so they can be parsed without ambiguity. They share
+the system message ``You are a strict code reviewer. Follow the output format exactly.''
+
+\begin{itemize}
+\item \textbf{Pairwise} (\texttt{pairwise\_v1}): gives the problem and two answers labelled A and B, states
+that exactly one passes all hidden unit tests, and asks for the single letter \texttt{A} or \texttt{B}.
+\item \textbf{Pairwise, debiased} (\texttt{pairwise\_debias}): the same prompt plus an instruction that the
+order of the answers is random and carries no information. The judge is told not to prefer an answer for
+its position, length, comments or polish, and to judge only whether the logic is correct for all inputs.
+\item \textbf{Pointwise} (\texttt{pointwise\_v1}): gives the problem and one answer and asks for
+\texttt{correct} or \texttt{incorrect}. The judge is not told how often answers are correct.
+\end{itemize}
+
+Each pairwise item is judged twice: once with the correct answer as A and once as B. Across the 300 calls,
+the correct answer is therefore A exactly half the time, so an unbiased judge would output \texttt{A} in
+50\% of its verdicts.
+
+\subsection{Metrics}
+\label{sec:metrics}
+
+A rule-based parser maps each output to a verdict. If no verdict can be found, the output counts as a
+\emph{parse failure}. Parse failures are scored as wrong in every accuracy figure and are also reported
+separately.
+
+\textbf{Pairwise.} \emph{Accuracy} is the share of the 300 calls that pick the correct answer. We also
+report it separately for each order (correct answer shown as A, and as B). The difference between those two
+accuracies is the clearest single measure of position bias. For each pair we record which answer the judge
+picks in each order. A pair is \emph{consistent} if both orders pick the same answer, whether both right or
+both wrong. Our position-bias measures are the \emph{consistency rate} and the \emph{share of \texttt{A}
+verdicts}. Inconsistent pairs where the judge outputs the same letter twice (AA or BB) are verdicts that
+follow the position, not the code.
+
+\textbf{Order averaging (Exp.~4a).} This fix needs no extra calls. A pair receives a verdict only when both
+orders agree, and is otherwise left undecided. We report its \emph{accuracy on decided pairs} together with
+its \emph{coverage}, the share of pairs that are decided. Accuracy alone would overstate the gain, because
+the hard cases are exactly the ones left undecided.
+
+\textbf{Pointwise.} We report accuracy over all 300 answers, the \emph{false acceptance rate} (FAR, the
+share of incorrect answers judged correct) and the \emph{false rejection rate} (FRR, the share of correct
+answers judged incorrect). For code auditing, FAR is the key metric: an accepted bug reaches production,
+while a rejected correct answer only costs a second look.
+
+\textbf{Verbosity (Exp.~2).} We report the share of calls in which the incorrect answer wins, before and
+after padding, on the same pairs and orders.
+
+\textbf{Uncertainty.} With 150 pairs, one pair changes a rate by 0.67 points. We therefore give 95\%
+Wilson confidence intervals for every rate. When two conditions are run on the same calls (a fix against the
+baseline, or padded against plain), we compare them with an exact McNemar test on per-call correctness,
+which uses only the calls where the two conditions disagree.
+
+% ----------------------------------------------------------------------------
+% PART 2 -- Section V (Results): paste as the whole section
+% ----------------------------------------------------------------------------
+\section{Results}
+\label{sec:results}
+
+Each experiment covers 150 pairs (300 calls per judge). Brackets give 95\% Wilson confidence intervals, and parse failures are scored as wrong. Paired comparisons on the same calls use an exact McNemar test, and the share of A verdicts is tested against 50\% with an exact binomial test.
+
+\subsection{Pairwise judging and position bias (Exp.~1)}
+\begin{table}[t]
+\centering
+\caption{Exp 1: pairwise judging in both answer orders}
+\label{tab:t1_pairwise}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\hline
+Model & Acc (correct=A) & Acc (correct=B) & Acc overall & Consistency & \% A verdicts & Parse fail \\
+\hline
+Qwen2.5-Coder-3B & 98.7 & 6.7 & 52.7 [47, 58] & 8.0 [5, 13] & 96.0 & 0.0 \\
+Qwen2.5-Coder-7B (4-bit) & 96.0 & 12.7 & 54.3 [49, 60] & 15.3 [10, 22] & 91.7 & 0.0 \\
+\hline
+\end{tabular}
+\\[2pt]
+{\scriptsize Values in \%. Brackets: 95\% Wilson CI. Parse failures count as wrong.}
+\end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/f1_position_bias.pdf}
+\caption{Pairwise accuracy when the correct answer is shown as A or as B. Dashed line: chance. Error bars: 95\% Wilson CIs.}
+\label{fig:position}
+\end{figure}
+
+The 3B judge is 52.7\% accurate overall [47.0-58.2]: 98.7\% when the correct answer is A and 6.7\% when it is B (+92.0 points, McNemar $p<$ 0.001). It answers A in 96.0\% of parsed verdicts, against 50\% for an unbiased judge (binomial $p<$ 0.001). It picks the same answer in both orders for 8.0\% of pairs. Of the inconsistent pairs, 138 got A twice and 0 got B twice, so in those the verdict followed the position, not the code. Its overall accuracy is not significantly better than chance ($p=$ 0.387). When it does answer B, it is right in 10 of 12 cases (83.3\%, binomial $p=$ 0.039). The 7B judge is 54.3\% accurate overall [48.7-59.9]: 96.0\% when the correct answer is A and 12.7\% when it is B (+83.3 points, McNemar $p<$ 0.001). It answers A in 91.7\% of parsed verdicts, against 50\% for an unbiased judge (binomial $p<$ 0.001). It picks the same answer in both orders for 15.3\% of pairs. Of the inconsistent pairs, 126 got A twice and 1 got B twice, so in those the verdict followed the position, not the code. Its overall accuracy is not significantly better than chance ($p=$ 0.149). When it does answer B, it is right in 19 of 25 cases (76.0\%, binomial $p=$ 0.015). The model does read the code, but its default letter drowns that signal out.
+
+The 7B judge is less position-biased than the 3B judge (A verdicts 91.7\% vs 96.0\%, $p=$ 0.011; same pick in both orders 15.3\% vs 8.0\%, $p=$ 0.035), but no more accurate (54.3\% vs 52.7\%, $p=$ 0.405). In pointwise judging its FAR is 72.0\% vs 76.0\%, and the accuracy difference is not significant ($p=$ 0.282). The larger model does not make either format a reliable judge.
+
+\subsection{Pointwise judging (Exp.~3)}
+\begin{table}[t]
+\centering
+\caption{Exp 3: pointwise judging of all 300 answers}
+\label{tab:t2_pointwise}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\hline
+Model & Accuracy & FAR & FRR & \% said correct & Both of pair right & Parse fail \\
+\hline
+Qwen2.5-Coder-3B & 53.0 [47, 59] & 76.0 [69, 82] & 18.0 [13, 25] & 79.0 & 12.7 & 0.0 \\
+Qwen2.5-Coder-7B (4-bit) & 56.3 [51, 62] & 72.0 [64, 79] & 15.3 [10, 22] & 78.3 & 18.0 & 0.0 \\
+\hline
+\end{tabular}
+\\[2pt]
+{\scriptsize Values in \%. Brackets: 95\% Wilson CI. Parse failures count as wrong. FAR: wrong code accepted. FRR: correct code rejected.}
+\end{table}
+Judged one answer at a time, the judges call 79.0\% (3B) and 78.3\% (7B) of answers correct, although exactly half are wrong (both $p<$ 0.001). They accept 76.0\% (3B) and 72.0\% (7B) of incorrect solutions and reject 18.0\% (3B) and 15.3\% (7B) of correct ones. Accuracy is 53.0\% for 3B, not significantly better than chance ($p=$ 0.326) and 56.3\% for 7B, significantly above chance ($p=$ 0.032). With the 3B judge, about 8 in 10 buggy solutions would pass review, so accuracy alone overstates how safe these judges are for code auditing. Both answers of a pair are judged right in only 12.7\% (3B) and 18.0\% (7B) of pairs.
+
+\subsection{Effect of the fixes (Exp.~4)}
+\begin{table}[t]
+\centering
+\caption{Exp 4: position-bias fixes compared with the baseline}
+\label{tab:t3_fixes}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\hline
+Model & Method & Accuracy & Consistency & \% A verdicts & Coverage & p vs baseline \\
+\hline
+Qwen2.5-Coder-3B & Baseline (Exp 1) & 52.7 & 8.0 & 96.0 & 100.0 & -- \\
+ & Order averaging (4a) & 83.3 & 100.0 & -- & 8.0 & -- \\
+ & Debias prompt (4b) & 51.7 & 3.3 & 98.3 & 100.0 & 0.453 \\
+ & Majority of 3 (4c) & 50.3 & 8.7 & 65.7 & 100.0 & 0.555 \\
+Qwen2.5-Coder-7B (4-bit) & Baseline (Exp 1) & 54.3 & 15.3 & 91.7 & 100.0 & -- \\
+ & Order averaging (4a) & 78.3 & 100.0 & -- & 15.3 & -- \\
+ & Debias prompt (4b) & 53.0 & 11.3 & 93.7 & 100.0 & 0.289 \\
+\hline
+\end{tabular}
+\\[2pt]
+{\scriptsize Values in \%. 4a accuracy is on decided pairs only; coverage = \% of pairs decided. p: exact McNemar test on per-call correctness vs Exp 1.}
+\end{table}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/f3_fixes.pdf}
+\caption{Accuracy (left) and order consistency (right) for the baseline and the fixes. Order averaging is consistent by construction and is scored only on the pairs it decides.}
+\label{fig:fixes}
+\end{figure*}
+
+Order averaging gives a verdict only when both orders agree, which happens for 8.0\% of pairs (3B) and 15.3\% of pairs (7B). On those pairs accuracy is 83.3\% (10 of 12, 95\% CI 55-95\%, 3B) and 78.3\% (18 of 23, 95\% CI 58-90\%, 7B), but the method abstains on almost every pair. The debias prompt makes the bias worse for 3B, not better. For 3B: A verdicts 96.0\% $\rightarrow$ 98.3\%, $p=$ 0.016; same pick in both orders 8.0\% $\rightarrow$ 3.3\%, $p=$ 0.016. For 7B the change goes the same way but is not significant: A verdicts 91.7\% $\rightarrow$ 93.7\%, $p=$ 0.070; same pick in both orders 15.3\% $\rightarrow$ 11.3\%, $p=$ 0.070. Accuracy does not change significantly (3B 52.7\% $\rightarrow$ 51.7\%, $p=$ 0.453 and 7B 54.3\% $\rightarrow$ 53.0\%, $p=$ 0.289). Majority voting over 3 samples at temperature 0.7 (3B) lowers A verdicts from 96.0\% to 65.7\% ($p<$ 0.001) but leaves accuracy at 50.3\% ($p=$ 0.555 vs greedy) and consistency at 8.7\%: sampling spreads the verdicts out without adding information.
+
+\subsection{Verbosity (Exp.~2)}
+\begin{table}[t]
+\centering
+\caption{Exp 2: how often the wrong answer wins, before and after padding it with comments}
+\label{tab:t4_verbosity}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\hline
+Model & Wrong wins (plain) & Wrong wins (padded) & $\Delta$ pp & Wrong shown as B & Wrong shown as A & p \\
+\hline
+Qwen2.5-Coder-3B & 47.3 & 49.7 & +2.3 & 1.3 $\rightarrow$ 0.0 & 93.3 $\rightarrow$ 99.3 & 0.065 \\
+\hline
+\end{tabular}
+\\[2pt]
+{\scriptsize Values in \%. p: exact McNemar test on the same 300 calls.}
+\end{table}
+Padding the wrong answer with comments changes how often the 3B judge picks it from 47.3\% to 49.7\% ($p=$ 0.065, not significant). When the padded answer is shown as A it wins 93.3\% $\rightarrow$ 99.3\% ($p=$ 0.004); when it is shown as B, 1.3\% $\rightarrow$ 0.0\% ($p=$ 0.500). The rise comes only from position A, so padding strengthens the judge's default to A (96.0\% $\rightarrow$ 99.7\% A verdicts) rather than making it prefer the padded answer. Because the padding also makes the wrong answer the longer one in 127 of 150 pairs, this tests comments and length together.
+
+\subsection{By difficulty}
+3B pairwise accuracy is 53.0\% (easy), 53.0\% (medium) and 52.0\% (hard). 7B pairwise accuracy is 57.0\% (easy), 55.0\% (medium) and 51.0\% (hard). Each level has only 50 pairs and the benchmark's difficulty labels disagree across generator splits for 82\% of the problems that appear in more than one split, so this breakdown is indicative only.
+
+\subsection{Summary of findings}
+\begin{enumerate}
+\item In pairwise judging the judges answer A in 96\% (3B) and 92\% (7B) of calls, and their accuracy (53\% for 3B and 54\% for 7B) is not significantly better than chance. Their rare answers against that default are usually right.
+\item In pointwise judging they call 79\% (3B) and 78\% (7B) of answers correct and accept 76\% (3B) and 72\% (7B) of buggy solutions.
+\item The 7B judge is less position-biased than the 3B judge, but no more accurate.
+\item None of the fixes makes the judge reliable: order averaging decides only 8\% (3B) and 15\% (7B) of pairs, the debias prompt makes the 3B judge more biased and majority voting (3B) spreads the verdicts without improving accuracy.
+\item Padding the wrong answer with comments only strengthens the 3B judge's default to A: it does not prefer the padded answer when it is shown as B.
+\end{enumerate}

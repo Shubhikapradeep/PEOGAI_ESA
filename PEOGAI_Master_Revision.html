@@ -1,0 +1,1095 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PEOGAI master revision</title>
+<meta name="claude:search" content="PEOGAI prompt engineering revision: notes, diagrams, formulas, numericals, case studies, keywords, flashcards, practice papers">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>/* Layout idea: fixed left rail (tabs) + wide reading column; each unit owns an accent colour that tints headings, chips and diagrams. */
+:root{
+  --bg:#f3f5fa; --surface:#ffffff; --surface2:#eef2f9; --ink:#14213d; --muted:#586782; --line:#dbe2ee;
+  --hl:#ffe08a; --hlink:#5a4300;
+  --u1:#2c5bd6; --u2:#7a4bd0; --u3:#0b8780; --u4:#d4502a; --home:#14213d;
+  --c:var(--home); --cbg:#e8ecf6;
+  --good:#1a8f55; --warn:#b36b00; --bad:#c23a3a;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --radius:12px; --shadow:0 1px 2px rgba(20,33,61,.06),0 4px 14px rgba(20,33,61,.05);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1424; --surface:#141d33; --surface2:#1a2540; --ink:#e8edf8; --muted:#9db0cf; --line:#27345a;
+  --hl:#6b5200; --hlink:#ffe9a8; --u1:#7fa0ff; --u2:#b494ff; --u3:#3fd0c6; --u4:#ff8a62; --home:#cfd9f2; --cbg:#1d2a4a;
+  --good:#46d08a; --warn:#f0b24d; --bad:#ff7b7b; --shadow:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1424; --surface:#141d33; --surface2:#1a2540; --ink:#e8edf8; --muted:#9db0cf; --line:#27345a;
+  --hl:#6b5200; --hlink:#ffe9a8; --u1:#7fa0ff; --u2:#b494ff; --u3:#3fd0c6; --u4:#ff8a62; --home:#cfd9f2; --cbg:#1d2a4a;
+  --good:#46d08a; --warn:#f0b24d; --bad:#ff7b7b; --shadow:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
+body[data-unit="1"]{--c:var(--u1)} body[data-unit="2"]{--c:var(--u2)} body[data-unit="3"]{--c:var(--u3)} body[data-unit="4"]{--c:var(--u4)}
+body[data-unit]{--cbg:color-mix(in srgb,var(--c) 12%,var(--surface))}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+a{color:var(--c)}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px;border-radius:6px}
+.app{display:grid;grid-template-columns:268px minmax(0,1fr);min-height:100%}
+/* rail */
+.rail{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:20px 14px;border-right:1px solid var(--line);background:var(--surface)}
+.brand{padding:4px 10px 14px}
+.brand b{font-family:var(--f-display);font-size:19px;display:block;letter-spacing:-.01em}
+.brand span{font-size:12.5px;color:var(--muted)}
+.grp{margin:14px 10px 6px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.rail a.tab{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;color:var(--ink);text-decoration:none;font-size:14.5px}
+.rail a.tab:hover{background:var(--surface2)}
+.rail a.tab[aria-current="page"]{background:var(--cbg);font-weight:600}
+.dot{width:10px;height:10px;border-radius:3px;background:var(--tc,var(--muted));flex:none}
+.rail .done{margin-left:auto;font-size:11px;color:var(--good)}
+.themebtn{margin:16px 10px 0;font:inherit;font-size:13px;background:var(--surface2);border:1px solid var(--line);color:var(--ink);padding:6px 10px;border-radius:8px;cursor:pointer}
+/* main */
+main{padding:28px clamp(16px,4vw,48px) 80px;max-width:1120px;width:100%}
+.topbar{display:flex;gap:12px;align-items:center;margin-bottom:22px}
+.search{flex:1;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;max-width:420px}
+.search input{border:0;background:transparent;font:inherit;color:var(--ink);width:100%;outline:none}
+.hero{padding:6px 0 18px}
+.hero .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--c);font-weight:600}
+.hero h1{font-size:clamp(28px,4.2vw,44px);margin:6px 0 8px;letter-spacing:-.02em}
+.hero p{margin:0;color:var(--muted);max-width:68ch}
+section.sec{margin:34px 0}
+section.sec>h2{font-size:24px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+section.sec>h2::before{content:"";width:6px;height:22px;border-radius:3px;background:var(--c)}
+h3{font-size:18px;margin:0 0 8px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);min-width:0}
+.card h3{color:var(--ink)}
+.card p{margin:6px 0}
+.card ul,.card ol{margin:6px 0 6px 18px;padding:0}
+.card li{margin:3px 0}
+.card.wide{grid-column:1/-1}
+.kw{background:var(--hl);color:var(--hlink);padding:0 4px;border-radius:4px;font-weight:600;white-space:nowrap}
+b.k{background:var(--hl);color:var(--hlink);padding:0 4px;border-radius:4px;font-weight:600}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--cbg);color:var(--c);vertical-align:middle}
+.callout{border-left:4px solid var(--c);background:var(--cbg);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.callout.trap{--c:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--surface))}
+.callout.tip{--c:var(--good);background:color-mix(in srgb,var(--good) 10%,var(--surface))}
+.callout b.t{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--c);margin-bottom:2px}
+.formula{font-family:var(--f-mono);font-size:13.5px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0;overflow-x:auto;white-space:pre}
+.tablewrap{overflow-x:auto;margin:10px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:7px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--surface2);font-family:var(--f-display);font-size:13px;letter-spacing:.02em}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+code,.m{font-family:var(--f-mono);font-size:.9em;background:var(--surface2);padding:1px 5px;border-radius:5px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:10px 0;box-shadow:var(--shadow)}
+details>summary{cursor:pointer;padding:11px 16px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸";color:var(--c);transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+details>.body{padding:2px 18px 16px}
+details.ans>summary{color:var(--c)}
+.ansbox{background:var(--cbg);border-left:4px solid var(--c);padding:10px 14px;border-radius:0 8px 8px 0;margin:8px 0;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--surface2);border:1px solid var(--line)}
+.chip.hot{background:var(--hl);color:var(--hlink);border-color:transparent;font-weight:600}
+figure.diagram{margin:14px 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+figure.diagram figcaption{font-size:13.5px;color:var(--muted);margin-top:6px}
+figure.diagram h4{font-size:15px;margin-bottom:8px}
+figure.diagram .svgwrap{overflow-x:auto}
+figure.diagram svg{display:block;min-width:560px;width:100%;height:auto}
+svg text{font-family:var(--f-body);fill:var(--ink)}
+.nodebox{fill:var(--surface2);stroke:var(--c);stroke-width:1.6}
+.nodebox.alt{fill:var(--cbg)}
+.arrow{stroke:var(--muted);stroke-width:1.6;fill:none}
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.stat div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:120px}
+.stat b{display:block;font-family:var(--f-display);font-size:22px;color:var(--c)}
+.stat span{font-size:12.5px;color:var(--muted)}
+.unitcards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.ucard{display:block;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--tc);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.ucard:hover{transform:translateY(-2px)}
+.ucard h3{font-size:18px}
+.ucard small{color:var(--muted)}
+.calc{display:grid;gap:12px;grid-template-columns:minmax(0,320px) minmax(0,1fr)}
+.calc label{display:block;font-size:13px;color:var(--muted);margin:8px 0 3px}
+.calc input[type=text],.calc input[type=number]{width:100%;font:inherit;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.calc input[type=range]{width:100%;accent-color:var(--c)}
+.out{font-family:var(--f-mono);font-size:13.5px}
+.btn{font:inherit;font-size:14px;background:var(--c);color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer}
+.btn.ghost{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.filters button{font:inherit;font-size:13.5px;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--c);color:#fff;border-color:var(--c)}
+.gl{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.gl .term{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--tc);border-radius:10px;padding:10px 14px}
+.gl .term b{font-family:var(--f-display)}
+.gl .term p{margin:3px 0 0;font-size:14.5px;color:var(--ink)}
+.flash{max-width:560px;margin:14px auto;perspective:900px}
+.flash .face{min-height:200px;background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--tc,var(--c));border-radius:16px;padding:26px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-shadow:var(--shadow);cursor:pointer;font-size:19px}
+.flash .face small{color:var(--muted);margin-top:14px;font-size:12.5px}
+.bar{height:8px;border-radius:5px;background:var(--surface2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c)}
+.mini{font-size:13px;color:var(--muted)}
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+.toc a{font-size:13px;text-decoration:none;padding:3px 10px;border-radius:99px;background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.toc a:hover{border-color:var(--c)}
+.revbtn{margin-left:auto}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .rail{position:static;height:auto;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;padding:10px;border-right:0;border-bottom:1px solid var(--line);align-items:center}
+  .rail .brand,.rail .grp,.themebtn{display:none}
+  .rail a.tab{white-space:nowrap;flex:none}
+  .calc{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{.rail,.topbar{display:none}.app{display:block}details{break-inside:avoid}details>.body{display:block}}
+</style></head><body>
+<div class="app"><nav class="rail" id="rail" aria-label="Sections"></nav><main>
+<div class="topbar"><label class="search"><input id="gsearch" type="search" placeholder="Search keywords, press Enter" aria-label="Search keywords"></label></div>
+<section class="tabpage" id="tab-home" hidden><div class="hero"><div class="eyebrow">Prompt Engineering and Optimization for GenAI · UE24AM343AB5</div>
+<h1>Master revision guide</h1>
+<p>Everything from Arti ma'am's and Chetana ma'am's four unit decks and your two case-study assignments in one place: notes, diagrams, formulas, worked numericals, case studies, keywords, flashcards and practice papers.</p></div>
+
+<section class="sec"><h2>The ESA in one look</h2>
+<div class="stat"><div><b>4</b><span>questions, one per unit</span></div><div><b>25</b><span>marks each</span></div><div><b>7·7·6·5</b><span>marks per part</span></div><div><b>0</b><span>coding questions</span></div></div>
+<p>Each question mixes <b class="k">numerical problems</b> with <b class="k">conceptual reasoning</b>. Your Assignment 2 was written as a case study: a scenario, a small data table of "what went wrong", then questions that ask you to pick, compute, trace or fix. Expect the ESA to lean the same way.</p>
+<div class="callout tip"><b class="t">How to answer</b>State the formula, plug in numbers, give the result with units, then add one line of reasoning (why it matters). For scenario parts, name the technique, say why it fits the data in the table, and give the fix.</div></section>
+
+<section class="sec"><h2>Pick a unit</h2>
+<div class="unitcards">
+<a class="ucard" href="#unit-1" style="--tc:var(--u1)"><h3>Unit 1</h3><small>GenAI basics, tokens, embeddings, Transformers, prompting, CoT/ToT/GoT</small><div class="chips"><span class="chip hot">softmax + T</span><span class="chip hot">attention</span><span class="chip">PE</span></div></a>
+<a class="ucard" href="#unit-2" style="--tc:var(--u2)"><h3>Unit 2</h3><small>Structured output, chunking, sentiment, tactics, LangChain, chaining</small><div class="chips"><span class="chip hot">chunk maths</span><span class="chip hot">map-reduce</span><span class="chip">LCEL</span></div></a>
+<a class="ucard" href="#unit-3" style="--tc:var(--u3)"><h3>Unit 3</h3><small>Vector DBs, RAG, BM25, agents, memory, DSPy, TextGrad</small><div class="chips"><span class="chip hot">IVF / HNSW</span><span class="chip hot">BM25</span><span class="chip">ReAct</span></div></a>
+<a class="ucard" href="#unit-4" style="--tc:var(--u4)"><h3>Unit 4</h3><small>Diffusion, Midjourney, text-to-video, GANs, AI apps</small><div class="chips"><span class="chip hot">GAN loss</span><span class="chip hot">CFG + seed</span><span class="chip">ControlNet</span></div></a>
+</div></section>
+
+<section class="sec"><h2>Revision order that works</h2>
+<div class="grid">
+<div class="card"><h3>1. Read a unit once</h3><p>Open the unit tab, read the cards and look at each diagram. Tick <b>Mark unit as revised</b> at the bottom.</p></div>
+<div class="card"><h3>2. Drill the numbers</h3><p>Go to <a href="#numericals">Numericals</a>. Cover the answer, solve, then reveal. The calculators check your arithmetic.</p></div>
+<div class="card"><h3>3. Do the case studies</h3><p><a href="#cases">Case studies</a> has both real Assignment 2 case studies solved, plus the case-study paper.</p></div>
+<div class="card"><h3>4. Test recall</h3><p>Use <a href="#flashcards">Flashcards</a> and the <a href="#keywords">Keywords</a> search the night before.</p></div>
+<div class="card"><h3>5. Timed practice</h3><p><a href="#papers">Practice papers</a> follow the 7·7·6·5 pattern with full answers.</p></div>
+<div class="card"><h3>6. Last hour</h3><p>Reread the <a href="#formulas">Formula sheet</a> and each unit's red <b>Exam traps</b> boxes.</p></div>
+</div></section>
+
+<section class="sec"><h2>Where marks usually come from</h2>
+<div class="tablewrap"><table><tr><th>Unit</th><th>Likely numerical parts</th><th>Likely reasoning parts</th></tr>
+<tr><td><span class="pill" style="--c:var(--u1)">Unit 1</span></td><td>Softmax with T, Top-K / Top-P, 2-3 token attention, positional encoding, layer norm, PMI, BPE merges</td><td>Why scale by √d<sub>k</sub>, masking, BERT vs GPT vs T5, CoT vs ToT vs GoT, hard vs soft prompt</td></tr>
+<tr><td><span class="pill" style="--c:var(--u2)">Unit 2</span></td><td>Sliding window overlap and chunk count, map-reduce call count, majority vote probability, compression ratio</td><td>Chunking trade-offs, parser failure fix, hallucination tactics, chain type choice</td></tr>
+<tr><td><span class="pill" style="--c:var(--u3)">Unit 3</span></td><td>Cosine and Euclidean ranking, IVF with nprobe, HNSW layers and traces, BM25, memory token limit, FLAT memory</td><td>Index choice, BM25 vs dense, ReAct trace, memory choice, DSPy / AdalFlow / TextGrad</td></tr>
+<tr><td><span class="pill" style="--c:var(--u4)">Unit 4</span></td><td>GAN D and G loss, weighted prompt shares, DreamBooth steps per image</td><td>Seed and CFG, latent diffusion steps, ControlNet pick, video workflow, Midjourney fixes</td></tr></table></div>
+<p class="mini">Based on the slides' own worked examples and recap questions, and the style of Assignment 2. It is a prediction, not the paper.</p></section>
+
+<section class="sec"><h2>Sources</h2><p class="mini">Arti Arya's final unit decks (Units 1-4), the combined decks of Arti Arya and Chetana Srinivas, the Unit 1+2 and Unit 3+4 numerical workings, and photos of Assignment 2 (19 Nov 2026). Worked answers marked "derived" are computed here, not copied from a marking scheme.</p></section>
+</section><section class="tabpage" id="tab-unit-1" hidden><div class="hero"><div class="eyebrow">Unit 1 · Lectures 1-6</div><h1>Generative AI, LLMs and prompting basics</h1>
+<p>From what an LLM is, through tokens, embeddings and the Transformer, to prompting techniques and alignment.</p>
+<div class="toc"><a href="#unit-1" data-jump="u1-a">GenAI + LLMs</a><a href="#unit-1" data-jump="u1-b">Tokens + sampling</a><a href="#unit-1" data-jump="u1-c">Embeddings</a><a href="#unit-1" data-jump="u1-d">Transformer</a><a href="#unit-1" data-jump="u1-e">Architectures</a><a href="#unit-1" data-jump="u1-f">Prompting</a><a href="#unit-1" data-jump="u1-g">CoT / ToT / GoT</a></div></div>
+
+<section class="sec" id="u1-a"><h2>1 · GenAI and LLMs</h2>
+<figure class="diagram" data-dg="nested"></figure>
+<div class="grid">
+<div class="card"><h3><b class="k">Generative AI</b></h3><ul><li>Creates new, original content: text, images, music, code.</li><li>Model families: <b>GANs</b>, <b>VAEs</b>, <b>Transformer</b>-based (GPT).</li><li>Analogy: an artist who learns styles and paints something new.</li></ul></div>
+<div class="card"><h3><b class="k">LLM</b> types</h3><ul><li><b>Multimodal</b>: text + image + audio + video (GPT-4, Flamingo, PaLM-E, CLIP).</li><li><b>Small LLMs</b> for edge devices.</li><li><b>Open</b> (Llama) vs <b>closed</b> (GPT, Gemini).</li><li>Context windows differ a lot; effective use is below the advertised size.</li></ul></div>
+<div class="card"><h3>Why LLMs matter</h3><ul><li>Plain-language interaction instead of code.</li><li>One model for generation, summarisation, translation, Q&amp;A.</li><li>Productivity boost for writing, analysis, coding.</li></ul></div>
+<div class="card"><h3>Training story</h3><ul><li><b class="k">Pre-training</b> on huge general text.</li><li><b class="k">Fine-tuning</b> on a smaller domain set (e.g. legal text).</li><li>Prompting needs no weight updates.</li></ul></div>
+</div></section>
+
+<section class="sec" id="u1-b"><h2>2 · Tokens and text generation</h2>
+<figure class="diagram" data-dg="textpipe"></figure>
+<div class="grid">
+<div class="card"><h3><b class="k">Tokenization</b> and <b class="k">BPE</b></h3><ol><li>Start with characters.</li><li>Count adjacent pairs.</li><li>Merge the most frequent pair into a new token.</li><li>Repeat; the merged units form the subword vocabulary.</li></ol><p><code>lowering → l o w e r i n g → low | er | ing</code></p><p>Pros: handles rare/unseen words, small vocabulary, keeps prefixes and suffixes. Used in GPT.</p></div>
+<div class="card"><h3>Choosing the next token</h3><ul><li><b class="k">Autoregressive</b>: one token at a time.</li><li><b>Greedy</b>: highest probability always.</li><li><b>Random</b> weighted sampling.</li><li><b class="k">Top-K</b>: sample only from the K best.</li><li><b class="k">Top-P</b>: smallest set whose cumulative probability reaches P.</li></ul></div>
+<div class="card"><h3><b class="k">Temperature</b></h3><div class="formula">P_i = exp(z_i / T) / Σ_j exp(z_j / T)</div><ul><li>T &lt; 1: sharper, deterministic (factual Q&amp;A).</li><li>T = 1: unchanged.</li><li>T &gt; 1: flatter, creative (poetry).</li></ul></div>
+<div class="card"><h3>Settings outside the prompt</h3><ul><li><b>Context window</b>: max tokens processed at once.</li><li><b>Max new tokens</b>: cap on generated length.</li><li>Temperature, Top-K, Top-P control randomness.</li></ul><p class="mini">A 2,048-token window with a longer story: only the latest 2,048 tokens are used.</p></div>
+</div>
+<figure class="diagram" data-dg="tempbars"></figure>
+<div class="callout trap"><b class="t">Exam trap</b>Top-P keeps tokens until the cumulative sum <b>reaches</b> P, so the token that crosses the threshold is included. Probabilities are renormalised after Top-K or Top-P filtering.</div></section>
+
+<section class="sec" id="u1-c"><h2>3 · Word embeddings</h2>
+<div class="grid">
+<div class="card"><h3>Why embeddings?</h3><ul><li>Networks cannot read raw text.</li><li><b class="k">One-hot</b>: huge, sparse, every pair orthogonal, no similarity.</li><li><b>Encoding</b> = rule-based, no meaning. <b>Embedding</b> = learned, captures meaning.</li><li>Dense vectors: about 50-1000 dims (GPT-2 small 768; GPT-3 large 12,288).</li></ul></div>
+<div class="card"><h3>Sparse vs dense</h3><div class="tablewrap"><table><tr><th></th><th>Sparse</th><th>Dense</th></tr><tr><td>Length</td><td>20,000-50,000</td><td>50-1000</td></tr><tr><td>Values</td><td>mostly 0</td><td>mostly non-zero</td></tr><tr><td>Example</td><td>counts, TF-IDF</td><td>Word2Vec, GloVe</td></tr></table></div><p class="mini"><b>TF-IDF</b> = frequency × rarity; ignores meaning, order, context.</p></div>
+<div class="card"><h3><b class="k">Word2Vec</b></h3><ul><li><b>Skip-gram</b>: centre word → predict context.</li><li><b>CBOW</b>: context → predict centre word.</li><li>Hyper-parameters: corpus, context window, vector size.</li><li>Static: one vector per word.</li></ul></div>
+<div class="card"><h3><b class="k">GloVe</b>, PMI, PPMI</h3><div class="formula">PMI(w,c) = log [ P(w,c) / (P(w) P(c)) ]
+PPMI = max(PMI, 0)</div><ul><li>Built from a corpus-wide co-occurrence matrix; window size matters most.</li><li>Negative PMI = co-occur less than chance; unreliable, so PPMI zeroes it.</li></ul></div>
+</div></section>
+
+<section class="sec" id="u1-d"><h2>4 · The Transformer</h2>
+<figure class="diagram" data-dg="attention"></figure>
+<figure class="diagram" data-dg="transformer"></figure>
+<div class="grid">
+<div class="card"><h3><b class="k">Self-attention</b></h3><div class="formula">A = softmax( Q Kᵀ / √d_k )      Z = A V</div><ol><li>Multiply Q by Kᵀ.</li><li>Divide by √d<sub>k</sub> (prevents exploding scores and gradients).</li><li>Softmax across each row.</li><li>Multiply by V.</li></ol></div>
+<div class="card"><h3><b class="k">Multi-head</b> attention</h3><ul><li>Each head has its own Wq, Wk, Wv.</li><li>Concatenate heads: n × (h·d<sub>v</sub>), then × W<sub>O</sub>.</li><li>Original paper: d<sub>model</sub> 512, 8 heads, d<sub>k</sub> = 64, d<sub>ff</sub> 2048, 6 + 6 layers, 37,000-token vocabulary.</li></ul></div>
+<div class="card"><h3><b class="k">Positional encoding</b></h3><div class="formula">PE(pos, 2i)   = sin( pos / 10000^(2i/d) )
+PE(pos, 2i+1) = cos( pos / 10000^(2i/d) )</div><p>It is <b>added</b> to the embedding. Without it, word order is lost ("he" changes referent when order changes).</p></div>
+<div class="card"><h3>Residual, <b class="k">LayerNorm</b>, FFN</h3><ul><li>Residual: x + sublayer(x).</li><li>LayerNorm: per token, mean 0 and std 1 (then γ, β).</li><li>FFN: ReLU(xW₁ + b₁)W₂ + b₂ at each position.</li></ul></div>
+<div class="card"><h3><b class="k">Masked</b> self-attention</h3><ul><li>Decoder sets future scores to −∞ <b>after scaling, before softmax</b>.</li><li>exp(−∞) = 0, so future tokens get probability 0.</li><li><b>Teacher forcing</b>: ground-truth previous tokens are fed in training.</li></ul></div>
+<div class="card"><h3>Why Transformers beat RNNs</h3><ul><li>Parallel over all tokens, so faster to train.</li><li>Direct long-range links, not passed step by step.</li></ul></div>
+</div>
+<div class="callout trap"><b class="t">Exam traps</b>Positional encoding is added, not concatenated. The mask is applied after scaling and before softmax. Cross-attention takes K and V from the <b>encoder</b>. Final decoder layer is Linear + Softmax.</div></section>
+
+<section class="sec" id="u1-e"><h2>5 · LLM architectures</h2>
+<figure class="diagram" data-dg="archs"></figure>
+<div class="grid">
+<div class="card"><h3><b class="k">BERT</b> (encoder-only)</h3><ul><li>Bidirectional: sees left and right context (no causal mask).</li><li>[CLS] token summarises a sequence.</li><li>Fine-tune for downstream tasks: classification, NER, QA.</li></ul></div>
+<div class="card"><h3><b class="k">GPT</b> (decoder-only)</h3><ul><li>Causal masked attention; predicts the next token.</li><li>Generative: chat, writing, code.</li></ul></div>
+<div class="card"><h3><b class="k">BART / T5</b> (encoder-decoder)</h3><ul><li>Encoder reads, decoder writes.</li><li>BART pre-training: corrupt text (masking, deletion, infilling, sentence permutation, <b>document rotation</b>), then rebuild.</li><li>Translation, summarisation.</li></ul></div>
+<div class="card"><h3>Pick the model</h3><div class="tablewrap"><table><tr><th>Task</th><th>Use</th></tr><tr><td>Classify tickets</td><td>BERT</td></tr><tr><td>Chatbot replies</td><td>GPT</td></tr><tr><td>Translate</td><td>Encoder-decoder</td></tr><tr><td>Summarise</td><td>BART / T5</td></tr></table></div></div>
+</div></section>
+
+<section class="sec" id="u1-f"><h2>6 · Basic prompting</h2>
+<figure class="diagram" data-dg="ladder"></figure>
+<div class="grid">
+<div class="card"><h3>Anatomy of a <b class="k">prompt</b></h3><ul><li><b>Instruction</b> (task), <b>context</b>, <b>input data</b>, <b>output format</b>.</li><li><b>Prompt engineering</b> = crafting and refining prompts for accurate, relevant responses.</li><li><b class="k">In-context learning</b>: the model completes the task from the prompt alone.</li></ul></div>
+<div class="card"><h3>Shot styles</h3><ul><li><b>Zero-shot</b>: instruction only.</li><li><b>One-shot</b>: one example.</li><li><b>Few-shot</b>: several examples.</li><li><b>Instruction-based</b>: clear verbs (explain, list, summarise).</li><li><b>Role-based</b>: persona; risk of bias and stereotypes.</li></ul></div>
+<div class="card"><h3>Open / closed, hard / soft</h3><ul><li><b>Open</b> prompt: free-form. <b>Closed</b>: restricted answers.</li><li><b>Hard prompt</b>: human-written text.</li><li><b>Soft prompt</b>: learnable embeddings.</li><li><b class="k">Prompt tuning</b>: train only the soft prompt, model frozen.</li></ul></div>
+<div class="card"><h3>Best practices</h3><ul><li>Start zero-shot, then few-shot, then fine-tune if needed.</li><li>Be specific and put instructions first.</li><li>Give the format you want; state what to do, not only what not to do.</li></ul></div>
+</div></section>
+
+<section class="sec" id="u1-g"><h2>7 · Advanced prompting and alignment</h2>
+<div class="grid">
+<div class="card"><h3><b class="k">Chain of Thought</b></h3><ul><li>Step-by-step reasoning improves logic and arithmetic.</li><li>Zero-shot CoT: add "Let's think step by step".</li><li>Few-shot CoT: show worked examples.</li></ul><p class="mini">Pizza: 8 − 3 − 2 = 3 slices. Ratio 2:3 of 30 chairs → blue = 12.</p></div>
+<div class="card"><h3><b class="k">Tree of Thoughts</b></h3><ul><li>Branch several thoughts, evaluate, <b>backtrack</b>.</li><li>Game of 24 (4, 9, 10, 13): (10 − 4) × (13 − 9) = 24.</li><li>Use for search, planning, multi-constraint tasks.</li></ul></div>
+<div class="card"><h3><b class="k">Graph of Thoughts</b></h3><ul><li>Thoughts form a graph: merge, loop, refine.</li><li>An external controller orchestrates.</li></ul></div>
+</div>
+<figure class="diagram" data-dg="rlhf"></figure>
+<div class="callout"><b class="t">Alignment</b><b>RLHF</b> (OpenAI): human rankings train a reward model, then PPO. <b>RLAIF / Constitutional AI</b> (Anthropic): AI feedback guided by a constitution. Benefit: safer, more helpful, more honest behaviour.</div>
+<p><button class="btn" data-done="unit-1" type="button">Mark unit as revised</button></p></section>
+</section><section class="tabpage" id="tab-unit-2" hidden><div class="hero"><div class="eyebrow">Unit 2</div><h1>Structured output, chunking, LangChain and chaining</h1>
+<p>Getting reliable, machine-readable output from LLMs and handling documents longer than the context window.</p></div>
+
+<section class="sec"><h2>1 · Structured output and summarisation</h2>
+<div class="grid">
+<div class="card"><h3><b class="k">Structured output</b></h3><ul><li>Lists, <b>hierarchical lists</b>, JSON, CSV (mock data generation).</li><li>State the format and give a template or example row.</li><li>Always validate before use; parsers fix or retry.</li></ul></div>
+<div class="card"><h3><b class="k">Text summarisation</b></h3><ul><li><b>Extractive</b>: copy key sentences. <b>Abstractive</b>: rewrite.</li><li>Models: BART, T5, LLMs.</li><li>Compression ratio = original : summary (20 pages to 1 = 20:1, 95% reduction).</li></ul></div>
+</div></section>
+
+<section class="sec"><h2>2 · <b class="k">Chunking</b></h2>
+<figure class="diagram" data-dg="slide"></figure>
+<figure class="diagram" data-dg="chunktypes"></figure>
+<div class="grid">
+<div class="card"><h3>Why chunk</h3><ul><li>Document exceeds context window or embedding limit.</li><li>Small chunks keep retrieval precise.</li><li><b>Granularity trade-off</b>: too large dilutes relevance; too small loses context.</li></ul></div>
+<div class="card"><h3>Sliding window maths</h3><div class="formula">overlap = W − S
+chunks   = ⌈(L − W) / S⌉ + 1
+last chunk starts at (n−1)·S</div><p>Worked: L = 2000, W = 400, S = 300 → overlap 100, chunks = ⌈1600/300⌉ + 1 = 7, last chunk = 200 tokens.</p></div>
+</div>
+<div class="callout trap"><b class="t">Exam trap</b>Check whether the question wants full chunks only (⌊(L−W)/S⌋+1) or counts the final partial chunk. Say which you use.</div></section>
+
+<section class="sec"><h2>3 · Sentiment, tactics, reliability</h2>
+<div class="grid">
+<div class="card"><h3><b class="k">Sentiment analysis</b></h3><ul><li>Positive / negative / neutral. DistilBERT or an LLM prompt.</li><li><b>Aspect-based</b>: sentiment per aspect (battery, screen).</li><li><b>Domain dependency</b>: "unpredictable" is good for a thriller, bad for a car.</li></ul></div>
+<div class="card"><h3>Prompting <b class="k">tactics</b></h3><ul><li>Give <b>reference text</b> and require answers only from it, with quotes.</li><li>Allow <b>thinking time</b>: reason before the answer.</li><li>Split complex tasks into subtasks.</li><li><b>Self-evaluation</b> pass to check answers.</li></ul></div>
+<div class="card"><h3><b class="k">Majority vote</b></h3><p>Run n times, take the most frequent answer (self-consistency).</p><div class="formula">P(majority of 3 correct) = 3p²(1−p) + p³
+p = 0.7 → 0.441 + 0.343 = 0.784</div><p class="mini">Assumes independent runs; real runs correlate, so the gain is smaller.</p></div>
+<div class="card"><h3><b class="k">Hallucination</b> controls</h3><ul><li>Low temperature, grounded reference text, citations, refusal option ("say I don't know"), verification step.</li></ul></div>
+</div></section>
+
+<section class="sec"><h2>4 · LangChain</h2>
+<figure class="diagram" data-dg="lcel"></figure>
+<div class="grid">
+<div class="card"><h3>Models and messages</h3><ul><li><b>SystemMessage</b> sets behaviour, <b>HumanMessage</b> is the user, <b>AIMessage</b> is the reply.</li><li>Local open models via <b>Ollama</b>.</li></ul></div>
+<div class="card"><h3><b class="k">Prompt templates</b></h3><ul><li>Reusable text with <code>{placeholders}</code>.</li><li><code>ChatPromptTemplate</code> builds role-based messages.</li></ul></div>
+<div class="card"><h3><b class="k">LCEL</b></h3><div class="formula">chain = prompt | model | parser</div><p>Supports streaming, batching, async.</p></div>
+<div class="card"><h3><b class="k">Output parsers</b></h3><ul><li>List, JSON, <b>Pydantic</b> (typed schema).</li><li><code>get_format_instructions()</code> text goes into the prompt.</li><li>If the model adds chatter or breaks JSON, the parser raises an error: add stricter instructions, lower T, or use a retry/fixing parser.</li></ul></div>
+<div class="card"><h3><b class="k">Query planning</b></h3><ul><li>Break a complex question into sub-queries, answer each, then combine.</li></ul></div>
+<div class="card"><h3>Loaders and splitters</h3><ul><li><b>Document loaders</b> (PDF via PyMuPDF, web, JSON) return Documents with text + metadata.</li><li><b>Splitters</b>: Token, Recursive character, etc.</li></ul></div>
+</div></section>
+
+<section class="sec"><h2>5 · Prompt chaining and document chains</h2>
+<figure class="diagram" data-dg="chains"></figure>
+<div class="tablewrap"><table><tr><th>Chain</th><th>How</th><th>LLM calls (n chunks)</th><th>Good for</th><th>Weak point</th></tr>
+<tr><td><b>Stuff</b></td><td>All docs in one prompt</td><td>1</td><td>Short inputs</td><td>Exceeds context</td></tr>
+<tr><td><b>Map-reduce</b></td><td>Summarise each, then merge</td><td>n + 1 (more if reduce overflows)</td><td>Large, parallel</td><td>Loses cross-chunk detail</td></tr>
+<tr><td><b>Refine</b></td><td>Update running answer per chunk</td><td>n (sequential)</td><td>Detail, order matters</td><td>Slow, no parallelism</td></tr>
+<tr><td><b>Map re-rank</b></td><td>Answer each with a score, pick best</td><td>n</td><td>Q&amp;A with one best passage</td><td>Cannot combine chunks</td></tr></table></div>
+<ul><li>Chaining styles: <b>sequential</b>, <b>router/branching</b>, <b>parallel</b>.</li><li>Worked: 200 pages, 12 pages per call → 17 map calls + 1 reduce = 18.</li></ul>
+<p><button class="btn" data-done="unit-2" type="button">Mark unit as revised</button></p></section>
+</section><section class="tabpage" id="tab-unit-3" hidden><div class="hero"><div class="eyebrow">Unit 3</div><h1>Vector databases, RAG, agents, memory and optimisation</h1>
+<p>The most numerical unit. Know FLAT / IVF / HNSW, BM25 vs dense, the ReAct trace and the memory classes.</p></div>
+
+<section class="sec"><h2>1 · Vector search and indexes</h2>
+<figure class="diagram" data-dg="indexchoice"></figure>
+<div class="grid">
+<div class="card"><h3><b class="k">Vector database</b></h3><ul><li>Stores embeddings plus metadata; fast similarity search.</li><li>Tools: <b>FAISS</b> (library), <b>Chroma</b> (simple), <b>Milvus</b> (distributed, self-managed), <b>Pinecone</b> (managed, HNSW).</li></ul></div>
+<div class="card"><h3>Similarity measures</h3><div class="formula">cos(q,d) = q·d / (‖q‖ ‖d‖)
+L2(q,d)  = √ Σ (q_i − d_i)²</div><p>Cosine compares direction; L2 compares position. Higher cosine = closer; lower L2 = closer.</p></div>
+<div class="card"><h3><b class="k">FLAT</b></h3><ul><li>Brute force, exact, 100% recall, O(N·d).</li><li>Use when N &lt; ~50K or exactness is required.</li><li>Memory = N × d × 4 bytes (1M × 1536 ≈ 6 GB).</li></ul></div>
+<div class="card"><h3><b class="k">IVF</b></h3><ul><li>k-means into k clusters; search the <b>nprobe</b> nearest centroids only.</li><li>k ≈ √N. Cost ≈ k + nprobe·(N/k).</li><li>Recall drops if the true neighbour sits in an unprobed cluster (near a boundary).</li></ul></div>
+<div class="card"><h3><b class="k">HNSW</b></h3><ul><li>Multi-layer graph, greedy descent, O(log N), 95-99% recall.</li><li>Params: <b>M</b>, <b>ef_construct</b> (build) and <b>ef_search</b> (query; raise for recall).</li><li>Costs: memory and build time.</li></ul></div>
+</div>
+<figure class="diagram" data-dg="ivf"></figure>
+<figure class="diagram" data-dg="hnsw"></figure>
+<div class="callout trap"><b class="t">Exam traps</b>nprobe = k is the same as FLAT. ef_search can be changed at query time; M and ef_construct need a rebuild. Post-filtering by metadata can return fewer than k results: over-fetch ≈ k / fraction matching.</div></section>
+
+<section class="sec"><h2>2 · RAG and retrieval</h2>
+<figure class="diagram" data-dg="rag"></figure>
+<div class="grid">
+<div class="card"><h3><b class="k">RAG</b> why</h3><ul><li>LLM knowledge cut-off, no private data, hallucination.</li><li>RAG injects retrieved chunks into the prompt.</li><li>The same embedding model must embed docs and queries.</li></ul></div>
+<div class="card"><h3><b class="k">BM25</b></h3><div class="formula">score = Σ IDF(t) · f(k1+1) / ( f + k1(1 − b + b·|d|/avgdl) )
+IDF = ln( (N − n + 0.5)/(n + 0.5) + 1 )</div><ul><li>Sparse keyword ranking. Rare words weigh more; TF saturates; b normalises length.</li><li>Typical k1 = 1.2, b = 0.75.</li></ul></div>
+<div class="card"><h3>BM25 vs <b class="k">dense</b></h3><div class="tablewrap"><table><tr><th></th><th>BM25</th><th>Dense</th></tr><tr><td>Matches</td><td>exact words</td><td>meaning</td></tr><tr><td>Strong at</td><td>codes, names, rules</td><td>paraphrase, synonyms</td></tr><tr><td>Fails on</td><td>synonyms</td><td>exact IDs, numbers</td></tr></table></div><p class="mini">Use <b>hybrid</b> retrieval (rank fusion). <b>ColBERT</b> = late-interaction dense.</p></div>
+<div class="card"><h3><b class="k">Self-querying</b></h3><ul><li>LLM converts the question into semantic query + metadata filter using a schema.</li><li>"Papers after 2022 on RAG" → query "RAG", filter year &gt; 2022.</li></ul></div>
+</div></section>
+
+<section class="sec"><h2>3 · Agents</h2>
+<figure class="diagram" data-dg="react"></figure>
+<figure class="diagram" data-dg="plan"></figure>
+<div class="grid">
+<div class="card"><h3><b class="k">ReAct</b> format</h3><div class="formula">Thought: ...
+Action: tool name
+Action Input: ...
+Observation: ...
+... repeat ...
+Final Answer: ...</div></div>
+<div class="card"><h3>Agent pieces</h3><ul><li><b>Tools</b>: search, calculator, DB, CSV.</li><li><b>AgentExecutor</b> runs the loop.</li><li><b>OpenAI functions</b>: structured tool calls.</li><li><b>Callbacks</b> (BaseCallbackHandler) observe events; <code>get_openai_callback()</code> counts tokens and cost.</li></ul></div>
+<div class="card"><h3>Plan-and-Execute</h3><ul><li>Planner makes tasks, executor runs them, shared state.</li><li><b>BabyAGI</b>: execution + task-creation + prioritisation agents + vector DB. <b>AutoGPT</b> similar. Both experimental.</li></ul></div>
+</div></section>
+
+<section class="sec"><h2>4 · Memory</h2>
+<figure class="diagram" data-dg="memory"></figure>
+<div class="callout"><b class="t">Rule</b>Window memory forgets anything older than K turns, so facts like a roll number can vanish. Fix with <b>summary</b> / <b>summary-buffer</b> memory or a persistent store (chat history in MongoDB) and key facts kept in the prompt.</div></section>
+
+<section class="sec"><h2>5 · Programmatic prompt optimisation</h2>
+<figure class="diagram" data-dg="optloop"></figure>
+<div class="grid">
+<div class="card"><h3>Data splits</h3><ul><li><b>Train</b>: source of few-shot demos. <b>Dev</b>: compare prompts. <b>Test</b>: final score, used once.</li><li>Define a metric first.</li></ul></div>
+<div class="card"><h3><b class="k">DSPy</b></h3><p>Declare a <b>Signature</b> (inputs → outputs) and a module; an optimiser compiles prompts and demos to maximise the metric.</p></div>
+<div class="card"><h3><b class="k">AdalFlow</b></h3><p>Template with <code>{{blanks}}</code>, <b>Generator</b>, <b>Component</b>; prompt trained through a loss.</p></div>
+<div class="card"><h3><b class="k">TextGrad</b></h3><p>Textual gradient descent: an LLM's critique is the "gradient" used to rewrite a text <b>Variable</b>.</p></div>
+</div>
+<p><button class="btn" data-done="unit-3" type="button">Mark unit as revised</button></p></section>
+</section><section class="tabpage" id="tab-unit-4" hidden><div class="hero"><div class="eyebrow">Unit 4</div><h1>Image, video and GAN generation</h1>
+<p>Diffusion and Stable Diffusion controls, Midjourney techniques, text-to-video, GAN maths and the AI blog pipeline.</p></div>
+
+<section class="sec"><h2>1 · Diffusion and Stable Diffusion</h2>
+<figure class="diagram" data-dg="diffusion"></figure>
+<figure class="diagram" data-dg="sd"></figure>
+<div class="grid">
+<div class="card"><h3><b class="k">Diffusion</b></h3><ul><li>Forward: add noise. Reverse: learned denoising, step by step.</li><li><b>Latent diffusion</b>: done in compressed latent space, cheaper than pixels.</li><li>U-Net predicts noise; VAE decoder makes the image; text encoder (CLIP, T5) conditions it.</li></ul></div>
+<div class="card"><h3><b class="k">Seed</b> and reproducibility</h3><p>Same <b>seed + prompt + model + sampler + steps + CFG + size</b> gives the same image. Change any one and the output changes. Ancestral ("a") samplers add noise each step, so they are less reproducible.</p></div>
+<div class="card"><h3><b class="k">CFG scale</b></h3><div class="tablewrap"><table><tr><th>CFG</th><th>Effect</th></tr><tr><td>1</td><td>ignores prompt</td></tr><tr><td>3</td><td>creative</td></tr><tr><td>7</td><td>balanced default</td></tr><tr><td>15</td><td>adheres, risk of artefacts</td></tr><tr><td>30</td><td>very strict, burnt colours</td></tr></table></div></div>
+<div class="card"><h3>Other controls</h3><ul><li><b>Steps</b>: more is slower, with diminishing returns.</li><li><b>Sampler</b>: Euler, DDIM, DPM++ 2M Karras, UniPC.</li><li><b>Denoising strength</b> (img2img): 0 = identical, 1 = replaced.</li><li><b>Inpainting / outpainting</b>, <b>X/Y/Z plot</b> to sweep settings, <b>SD Upscale</b> (low denoise 0.1-0.2).</li></ul></div>
+<div class="card"><h3><b class="k">ControlNet</b></h3><ul><li><b>OpenPose</b>: body pose. <b>Depth</b>: 3D layout. <b>M-LSD</b>: straight lines, architecture. <b>Scribble</b>: rough sketch.</li><li>Keeps structure while the prompt sets style.</li></ul></div>
+<div class="card"><h3>Text encoders</h3><ul><li>SD 1.5: CLIP, 77-token limit; long prompts truncated.</li><li>SD 3 / FLUX add T5-XXL to follow long sentences.</li></ul></div>
+</div>
+<figure class="diagram" data-dg="ft"></figure>
+<div class="callout"><b class="t">DreamBooth recipe</b>5-30 images of the subject, rare trigger token (e.g. <code>zwx</code>), instance + class prompts, prior preservation, ~800 steps. Steps ≈ 100 per image is a common rule in the slides' numericals.</div>
+<div class="callout trap"><b class="t">Exam trap</b>.safetensors cannot run code; .ckpt can. Textual Inversion does not change weights; DreamBooth does.</div></section>
+
+<section class="sec"><h2>2 · Midjourney and commercial tools</h2>
+<figure class="diagram" data-dg="mj"></figure>
+<div class="grid">
+<div class="card"><h3>Prompt modifiers</h3><ul><li><b>Format</b> (oil painting, stock photo) changes style and objects.</li><li><b>Art style</b>: avoid naming living artists.</li><li><b>Quality boosters</b> go last.</li></ul></div>
+<div class="card"><h3>Parameters</h3><ul><li><code>--no frame</code> negative prompt = <code>frame::-0.5</code>.</li><li><code>::</code> weights: <code>Van Gogh::0.8 Dali::0.2</code> gives an 80/20 blend.</li><li><code>--seed</code>, <code>--ar</code>, <code>--stylize</code>, <code>--chaos</code>.</li></ul></div>
+<div class="card"><h3>Reverse and image prompting</h3><ul><li><b>/describe</b>: image → 4 prompt options.</li><li>Image URL in prompt guides content; <b>--iw</b> sets its weight.</li></ul></div>
+<div class="card"><h3>Edit tools</h3><ul><li><b>Inpainting</b> (Vary Region), <b>outpainting</b> (Zoom Out).</li><li>Consistent characters: reuse reference, seed, and side-by-side trick.</li></ul></div>
+<div class="card"><h3>LLM-native images</h3><ul><li>DALL·E 3 in ChatGPT rewrites your prompt.</li><li>GPT-4o and Gemini generate inside the LLM: multi-turn consistency, but no seed or LoRA.</li></ul></div>
+</div></section>
+
+<section class="sec"><h2>3 · Text-to-video</h2>
+<figure class="diagram" data-dg="video"></figure>
+<div class="grid">
+<div class="card"><h3>Core ideas</h3><ul><li><b>Space-time patches</b>: 3D cubes of video as tokens.</li><li><b>Temporal attention</b> keeps frames consistent.</li><li><b>3D VAE</b> compresses space and time.</li></ul></div>
+<div class="card"><h3>Consistent face workflow</h3><ol><li>Make and fix a reference still (seed, LoRA).</li><li>Use <b>image-to-video</b> from that still.</li><li>Short clips, repeat prompt wording, reuse seed.</li><li>Stitch and fix faces in post.</li></ol></div>
+</div></section>
+
+<section class="sec"><h2>4 · GANs</h2>
+<figure class="diagram" data-dg="gan"></figure>
+<div class="grid">
+<div class="card"><h3>Players</h3><ul><li><b class="k">Generator</b>: noise z → fake G(z).</li><li><b class="k">Discriminator</b>: binary classifier, real 1, fake 0.</li><li>Trained alternately.</li></ul></div>
+<div class="card"><h3>Losses</h3><div class="formula">V    = ln D(x) + ln(1 − D(G(z)))
+L_D  = −[ ln D(x) + ln(1 − D(G(z))) ]
+L_G  = −ln D(G(z))        (non-saturating)</div><p>Equilibrium D = 0.5, V = 2 ln 0.5 = −1.386.</p></div>
+<div class="card"><h3>Worked</h3><p>D(x) = 0.8, D(G(z)) = 0.3 → L_D = 0.223 + 0.357 = <b>0.580</b>, L_G = <b>1.204</b>.</p><p class="mini">ln 0.8 = −0.223, ln 0.7 = −0.357, ln 0.3 = −1.204.</p></div>
+<div class="card"><h3>GAN vs diffusion</h3><div class="tablewrap"><table><tr><th></th><th>GAN</th><th>Diffusion</th></tr><tr><td>Sampling</td><td>one pass</td><td>many steps</td></tr><tr><td>Training</td><td>unstable, mode collapse</td><td>stable</td></tr><tr><td>Text control</td><td>weak</td><td>strong</td></tr></table></div></div>
+</div></section>
+
+<section class="sec"><h2>5 · AI blog-writing pipeline</h2>
+<figure class="diagram" data-dg="blog"></figure>
+<p>One huge prompt gives generic output. Splitting into interview, research, outline, per-section writing, style variants and image prompts gives control and grounding. <b class="k">Meta-prompting</b> lets an LLM write the image prompt; <b>Corporate Memphis</b> style can be requested by name.</p>
+<p><button class="btn" data-done="unit-4" type="button">Mark unit as revised</button></p></section>
+</section><section class="tabpage" id="tab-formulas" hidden><div class="hero"><div class="eyebrow">Exam tools</div><h1>Formula sheet</h1><p>Every formula from the four units on one page. Write the formula first in the exam; marks follow the method.</p></div>
+<section class="sec" style="--c:var(--u1)"><h2>Unit 1</h2><div class="grid">
+<div class="card"><h3>Softmax with temperature</h3><div class="formula">P_i = exp(z_i/T) / Σ_j exp(z_j/T)</div></div>
+<div class="card"><h3>Attention</h3><div class="formula">Attention(Q,K,V) = softmax(QKᵀ/√d_k) V
+Q = XWq, K = XWk, V = XWv</div></div>
+<div class="card"><h3>Positional encoding</h3><div class="formula">PE(pos,2i)   = sin(pos/10000^(2i/d))
+PE(pos,2i+1) = cos(pos/10000^(2i/d))</div></div>
+<div class="card"><h3>Layer norm</h3><div class="formula">μ = mean(x), σ² = mean((x−μ)²)
+x̂ = (x − μ)/√(σ² + ε)
+y = γ x̂ + β</div></div>
+<div class="card"><h3>Multi-head</h3><div class="formula">head_i = Attention(QWq_i, KWk_i, VWv_i)
+MHA = Concat(head_1..h) W_O
+d_k = d_model / h</div></div>
+<div class="card"><h3>FFN</h3><div class="formula">FFN(x) = max(0, xW1 + b1) W2 + b2</div></div>
+<div class="card"><h3>PMI / PPMI</h3><div class="formula">PMI(w,c) = log2 [P(w,c)/(P(w)P(c))]
+PPMI = max(PMI, 0)</div></div>
+<div class="card"><h3>Top-P</h3><div class="formula">sort probs desc; add until cumsum ≥ P;
+renormalise kept tokens</div></div>
+</div></section>
+<section class="sec" style="--c:var(--u2)"><h2>Unit 2</h2><div class="grid">
+<div class="card"><h3>Sliding window</h3><div class="formula">overlap = W − S
+chunks  = ⌈(L − W)/S⌉ + 1
+full chunks = ⌊(L − W)/S⌋ + 1</div></div>
+<div class="card"><h3>Majority vote (3 runs)</h3><div class="formula">P = 3p²(1−p) + p³</div></div>
+<div class="card"><h3>Chain call counts</h3><div class="formula">stuff = 1
+map-reduce = n + (reduce calls)
+refine = n
+map re-rank = n</div></div>
+<div class="card"><h3>Compression</h3><div class="formula">ratio = original / summary
+reduction % = (1 − summary/original)×100</div></div>
+</div></section>
+<section class="sec" style="--c:var(--u3)"><h2>Unit 3</h2><div class="grid">
+<div class="card"><h3>Similarity</h3><div class="formula">cos = q·d / (‖q‖‖d‖)
+L2 = √Σ(q_i − d_i)²</div></div>
+<div class="card"><h3>FLAT memory and cost</h3><div class="formula">bytes = N × d × 4
+cost = O(N·d)</div></div>
+<div class="card"><h3>IVF</h3><div class="formula">k ≈ √N
+comparisons ≈ k + nprobe × (N/k)</div></div>
+<div class="card"><h3>HNSW level</h3><div class="formula">mL = 1 / ln M
+ℓ = ⌊ −ln(u) × mL ⌋</div></div>
+<div class="card"><h3>BM25</h3><div class="formula">IDF = ln((N−n+0.5)/(n+0.5) + 1)
+score = Σ IDF · f(k1+1)/(f + k1(1−b+b|d|/avgdl))</div></div>
+<div class="card"><h3>Metadata over-fetch</h3><div class="formula">fetch ≈ k / fraction_matching</div></div>
+<div class="card"><h3>Recall@k</h3><div class="formula">recall = true neighbours found / k</div></div>
+</div></section>
+<section class="sec" style="--c:var(--u4)"><h2>Unit 4</h2><div class="grid">
+<div class="card"><h3>GAN value</h3><div class="formula">V = ln D(x) + ln(1 − D(G(z)))
+min_G max_D V</div></div>
+<div class="card"><h3>Losses</h3><div class="formula">L_D = −[ln D(x) + ln(1−D(G(z)))]
+L_G = −ln D(G(z))</div></div>
+<div class="card"><h3>Equilibrium</h3><div class="formula">D* = 0.5 → V = 2 ln 0.5 = −1.386</div></div>
+<div class="card"><h3>Midjourney weights</h3><div class="formula">share = weight / Σ weights
+--no x  ≡  x::-0.5</div></div>
+<div class="card"><h3>Denoising strength</h3><div class="formula">effective steps ≈ steps × strength</div></div>
+</div></section>
+</section><section class="tabpage" id="tab-numericals" hidden><div class="hero"><div class="eyebrow">Exam tools</div><h1>Numericals</h1><p>Worked examples from the slides and recap questions, then live calculators. Cover the answer, solve, then open it.</p></div>
+
+<section class="sec" style="--c:var(--u1)"><h2>Unit 1</h2>
+<details class="ans"><summary>Softmax with temperature: logits [3, 2, 1, 0.5]</summary><div class="body"><div class="ansbox">T = 1: exp = 20.09, 7.389, 2.718, 1.649, sum 31.85 → <b>[0.6308, 0.2321, 0.0854, 0.0518]</b><br>T = 0.5 (logits ×2 = 6,4,2,1): → <b>[0.8618, 0.1166, 0.0158, 0.0058]</b><br>Lower T sharpens: the top token goes from 63% to 86%.</div></div></details>
+<details class="ans"><summary>Top-K / Top-P on the T = 1 distribution (P = 0.85)</summary><div class="body"><div class="ansbox">Top-K = 2 keeps A, B: renormalise 0.6308/0.8629 = <b>0.731</b>, 0.2321/0.8629 = <b>0.269</b>.<br>Top-P 0.85: cumulative 0.6308, 0.8629 ≥ 0.85 → keep A, B (same set). With P = 0.95 keep A, B, C.</div></div></details>
+<details class="ans"><summary>Self-attention: Q = [[1,0],[1,1]], K = [[1,0],[0,2]], V = [[2,0],[0,4]]</summary><div class="body"><div class="ansbox">QKᵀ = [[1,0],[1,2]]; d<sub>k</sub> = 2 so divide by 1.414: [[0.707,0],[0.707,1.414]]<br>Softmax rows: <b>A = [[0.6698,0.3302],[0.3302,0.6698]]</b><br>Z = A·V = <b>[[1.3395,1.3210],[0.6605,2.6790]]</b></div></div></details>
+<details class="ans"><summary>Positional encoding, pos = 2, d = 4</summary><div class="body"><div class="ansbox">i = 0: sin(2) = <b>0.9093</b>, cos(2) = <b>−0.4161</b><br>i = 1: divisor 10000^(2/4) = 100 → sin(0.02) = <b>0.0200</b>, cos(0.02) = <b>0.9998</b><br>PE = [0.9093, −0.4161, 0.0200, 0.9998]</div></div></details>
+<details class="ans"><summary>Layer norm of [2, 4, 6] (ε ignored, γ=1, β=0)</summary><div class="body"><div class="ansbox">μ = 4; σ² = (4+0+4)/3 = 2.667; σ = 1.633<br>Output = [−1.225, 0, 1.225]</div></div></details>
+<details class="ans"><summary>BPE merges</summary><div class="body"><div class="ansbox">Corpus "low low low lower lowest": pairs (l,o) and (o,w) tie highest → merge l o → "lo", then "lo w" → "low". Repeat for the next most frequent pair (e,r or e,s). Always state the pair counts at each step.</div></div></details>
+
+<div class="card wide" style="--c:var(--u1)"><h3>Softmax / Top-K / Top-P calculator</h3><div class="calc"><div>
+<label for="cs-z">Logits (comma-separated)</label><input id="cs-z" type="text" value="3,2,1,0.5">
+<label for="cs-t">Temperature <span id="cs-tv" class="m">1.00</span></label><input id="cs-t" type="range" min="0.1" max="3" step="0.05" value="1">
+<label for="cs-p">Top-P <span id="cs-pv" class="m">0.85</span></label><input id="cs-p" type="range" min="0.1" max="1" step="0.01" value="0.85">
+<label for="cs-k">Top-K</label><input id="cs-k" type="number" min="1" max="8" value="2"></div><div id="cs-out"></div></div></div></section>
+
+<section class="sec" style="--c:var(--u2)"><h2>Unit 2</h2>
+<details class="ans"><summary>Sliding window: L = 2000, W = 400, S = 300</summary><div class="body"><div class="ansbox">Overlap = 100 tokens (25%). Chunks = ⌈1600/300⌉ + 1 = 6 + 1 = <b>7</b>. Last chunk starts at 1800, size 200.</div></div></details>
+<details class="ans"><summary>Map-reduce: 200 pages, 12 pages per call</summary><div class="body"><div class="ansbox">⌈200/12⌉ = 17 map calls + 1 reduce = <b>18</b> LLM calls. Refine would be 17 sequential calls; stuff is impossible if 200 pages exceed the window.</div></div></details>
+<details class="ans"><summary>Majority vote, p = 0.7, 3 runs</summary><div class="body"><div class="ansbox">3(0.49)(0.3) + 0.343 = 0.441 + 0.343 = <b>0.784</b></div></div></details>
+<details class="ans"><summary>Compression ratio: 20 pages → 1 page</summary><div class="body"><div class="ansbox">20 : 1, which is a 95% reduction.</div></div></details>
+<div class="card wide" style="--c:var(--u2)"><h3>Chunking calculator</h3><div class="calc"><div>
+<label for="cc-l">Document length L (tokens)</label><input id="cc-l" type="number" value="2000">
+<label for="cc-w">Window W</label><input id="cc-w" type="number" value="400">
+<label for="cc-s">Step S</label><input id="cc-s" type="number" value="300"></div><div id="cc-out"></div></div></div></section>
+
+<section class="sec" style="--c:var(--u3)"><h2>Unit 3</h2>
+<details class="ans"><summary>Cosine ranking of four documents</summary><div class="body"><div class="ansbox">Slide example result: <b>D1 0.996 &gt; D2 0.980 &gt; D4 0.936 &gt; D3 0.622</b>. Method: dot product ÷ (‖q‖‖d‖) for each, then sort descending.</div></div></details>
+<details class="ans"><summary>IVF: centroids A(1.667, 1.667), B(8, 8.333), query (3, 2)</summary><div class="body"><div class="ansbox">Nearest centroid is A (distance ≈ 1.36 vs ≈ 8.9). With nprobe = 1 search only A's members → top-2 <b>D5, D2</b>. Risk: a closer vector in B would be missed (recall &lt; 100%).</div></div></details>
+<details class="ans"><summary>HNSW layer assignment: M = 4, u = 0.02</summary><div class="body"><div class="ansbox">mL = 1/ln 4 = 0.7213. ℓ = ⌊−ln(0.02) × 0.7213⌋ = ⌊3.912 × 0.7213⌋ = ⌊2.82⌋ = <b>2</b>. The node appears in layers 0, 1, 2.</div></div></details>
+<details class="ans"><summary>HNSW trace, ef_search = 2</summary><div class="body"><div class="ansbox">Start at the entry point of the top layer, move greedily to the neighbour closest to the query, drop a layer and repeat. At layer 0 keep the best ef candidates; final result {N5, N3}. State every hop and its distance.</div></div></details>
+<details class="ans"><summary>Memory and k: 1M vectors × 1536 dims; choose k</summary><div class="body"><div class="ansbox">1,000,000 × 1536 × 4 B = 6.14 GB (≈ 6 GB). k ≈ √1M = <b>1000</b> clusters, about 1000 vectors each. nprobe = 10 → 1000 + 10×1000 = 11,000 comparisons (≈ 91× fewer than FLAT).</div></div></details>
+<details class="ans"><summary>BM25 for "vector database" (k1 = 1.2, b = 0.75)</summary><div class="body"><div class="ansbox">Slide corpus: <b>D1 1.779, D2 0.499, D3 0</b>. D3 has neither term so it scores 0. Another practice set (|D| = 100, 50, 50): D1 1.445, D2 0.831, D3 0.524.</div></div></details>
+<details class="ans"><summary>Real case: late fine, ReAct arithmetic</summary><div class="body"><div class="ansbox">Policy: ₹150/day capped at ₹3,000; fee due ₹42,000. If the fine would exceed the cap it equals <b>₹3,000</b>, so total = 42,000 + 3,000 = <b>₹45,000</b>.</div></div></details>
+
+<div class="card wide" style="--c:var(--u3)"><h3>Index sizing calculator</h3><div class="calc"><div>
+<label for="ci-n">Vectors N</label><input id="ci-n" type="number" value="1200000">
+<label for="ci-d">Dimension d</label><input id="ci-d" type="number" value="1536">
+<label for="ci-np">nprobe</label><input id="ci-np" type="number" value="10"></div><div id="ci-out"></div></div></div>
+<div class="card wide" style="--c:var(--u3)"><h3>Cosine and Euclidean calculator</h3><div class="calc"><div>
+<label for="cv-a">Query vector</label><input id="cv-a" type="text" value="0.8,0.4">
+<label for="cv-b">Document vector</label><input id="cv-b" type="text" value="0.7,0.5"></div><div id="cv-out"></div></div></div>
+<div class="card wide" style="--c:var(--u3)"><h3>BM25 term calculator</h3><div class="calc"><div>
+<label for="cb-n">Corpus size N</label><input id="cb-n" type="number" value="3">
+<label for="cb-nt">Docs containing term n</label><input id="cb-nt" type="number" value="1">
+<label for="cb-f">Term frequency f</label><input id="cb-f" type="number" value="2">
+<label for="cb-dl">Doc length |d|</label><input id="cb-dl" type="number" value="10">
+<label for="cb-av">avgdl</label><input id="cb-av" type="number" value="10">
+<label for="cb-k">k1</label><input id="cb-k" type="number" step="0.1" value="1.2">
+<label for="cb-b">b</label><input id="cb-b" type="number" step="0.05" value="0.75"></div><div id="cb-out"></div></div></div></section>
+
+<section class="sec" style="--c:var(--u4)"><h2>Unit 4</h2>
+<details class="ans"><summary>GAN: D(x) = 0.9, D(G(z)) = 0.2</summary><div class="body"><div class="ansbox">V = ln 0.9 + ln 0.8 = −0.1054 − 0.2231 = <b>−0.3285</b>. L_G = −ln 0.2 = <b>1.609</b>. Equilibrium V = −1.386.</div></div></details>
+<details class="ans"><summary>GAN: D(x) = 0.8, D(G(z)) = 0.3 (Assignment 2)</summary><div class="body"><div class="ansbox">L_D = −(ln 0.8 + ln 0.7) = 0.223 + 0.357 = <b>0.580</b>. L_G = −ln 0.3 = <b>1.204</b>. D is winning, so the generator needs to improve.</div></div></details>
+<details class="ans"><summary>Midjourney weights: Van Gogh::0.8 Dali::0.2</summary><div class="body"><div class="ansbox">Shares = 0.8/1.0 and 0.2/1.0 → <b>80% / 20%</b>. <code>--no frame</code> ≡ <code>frame::-0.5</code>.</div></div></details>
+<details class="ans"><summary>DreamBooth: 12 training images</summary><div class="body"><div class="ansbox">Rule ≈ 100 steps per image → 1,200 steps. With the slides' ~800 steps for a small set, say which rule you use and keep the trigger token rare (zwx).</div></div></details>
+<div class="card wide" style="--c:var(--u4)"><h3>GAN loss calculator</h3><div class="calc"><div>
+<label for="cg-x">D(x) on a real sample</label><input id="cg-x" type="number" step="0.01" value="0.8">
+<label for="cg-g">D(G(z)) on a fake sample</label><input id="cg-g" type="number" step="0.01" value="0.3"></div><div id="cg-out"></div></div></div></section>
+</section><section class="tabpage" id="tab-cases" hidden><div class="hero"><div class="eyebrow">Exam tools</div><h1>Case studies</h1><p>The real Assignment 2 (19 Nov 2026) solved, how to answer, and a ready case-study paper. Unit 1 and 2 case studies from Assignment 1 are not added yet.</p></div>
+
+<section class="sec"><h2>Answering template</h2><div class="grid">
+<div class="card"><h3>1 · Read the data table</h3><p>Every table row is a clue: a failed query, a wrong answer, a setting. Quote the row you use.</p></div>
+<div class="card"><h3>2 · Name the technique</h3><p>Index type, retrieval type, memory type, sampler or loss. One phrase.</p></div>
+<div class="card"><h3>3 · Compute</h3><p>Formula, numbers, result with units.</p></div>
+<div class="card"><h3>4 · Fix + reason</h3><p>One concrete fix and why it solves that row's failure.</p></div></div></section>
+
+<section class="sec" style="--c:var(--u3)"><h2>Case study 1 · CampusMitra <span class="pill">Unit 3</span></h2>
+<div class="callout"><b class="t">Scenario</b>A university assistant answers student questions over about 1.2M chunks (1536-d vectors) with RAG and an agent. Logs show missed matches on exact phrases, wrong policy numbers and forgotten student IDs.</div>
+<details class="ans"><summary>Q1 · Which vector index for 1.2M × 1536?</summary><div class="body"><div class="ansbox">Raw size = 1.2M × 1536 × 4 B ≈ <b>7.4 GB</b>. FLAT is exact but scans all 1.2M per query. <b>HNSW</b> (high recall, O(log N)) if RAM allows, tune ef_search; <b>IVF</b> with k ≈ √N ≈ 1,095 and nprobe 10-20 if memory-limited. Not FLAT for production latency.</div></div></details>
+<details class="ans"><summary>Q2 · BM25 vs dense on S3 ("pass criteria for UE24AM343AB5") and S4 ("re-evaluation charges" vs chunk "revaluation fee ₹500")</summary><div class="body"><div class="ansbox"><b>S3</b>: the course code is an exact token. <b>BM25</b> wins because dense embeddings blur codes. <b>S4</b>: "re-evaluation charges" and "revaluation fee" share no words, so BM25 misses it; <b>dense</b> retrieval matches the meaning. Use <b>hybrid</b> retrieval (BM25 + dense with rank fusion) to cover both.</div></div></details>
+<details class="ans"><summary>Q3 · ReAct trace for S5 with P1 (late fine ₹150/day, max ₹3,000) and R1 (fee due ₹42,000 unpaid)</summary><div class="body"><div class="ansbox"><b>Thought</b>: need the policy and the student's balance.<br><b>Action</b>: policy_search("late fee fine") → <b>Observation</b>: ₹150/day, cap ₹3,000.<br><b>Action</b>: records_lookup(SRN) → <b>Observation</b>: ₹42,000 unpaid.<br><b>Thought</b>: fine = min(150 × days, 3000) = ₹3,000 (cap reached); total = 42,000 + 3,000.<br><b>Final Answer</b>: <b>₹45,000</b>.</div></div></details>
+<details class="ans"><summary>Q4 · ConversationBufferWindowMemory(k = 2) forgot the SRN at T5. Why and what to use?</summary><div class="body"><div class="ansbox">Window memory keeps only the last 2 exchanges; the SRN was given in an earlier turn, so it was dropped. Use <b>ConversationSummaryBufferMemory</b> (recent turns exact + summary of older ones) or store the SRN in persistent memory / chat history (e.g. MongoDB) and inject it into the prompt each turn.</div></div></details></section>
+
+<section class="sec" style="--c:var(--u4)"><h2>Case study 2 · Kaveri Silks <span class="pill">Unit 4</span></h2>
+<div class="callout"><b class="t">Scenario</b>A saree brand generates product images and a short ad video with Stable Diffusion, Midjourney and a GAN prototype.</div>
+<details class="ans"><summary>Q1 · SD settings for reproducible catalogue images</summary><div class="body"><div class="ansbox">Fix the <b>seed</b>, prompt, model checkpoint, sampler (non-ancestral such as DDIM / DPM++ 2M Karras), steps, <b>CFG</b> (about 7-9 for adherence without artefacts) and image size. Log all of them. Change one at a time (use an X/Y/Z plot).</div></div></details>
+<details class="ans"><summary>Q2 · Explain the SD pipeline and why it is "latent" diffusion</summary><div class="body"><div class="ansbox">Prompt → <b>CLIP/T5 text encoder</b> → embeddings. Random <b>latent noise</b> from the seed → <b>U-Net</b> denoises over N steps guided by the embeddings and CFG → <b>VAE decoder</b> converts the latent to pixels. It works in a compressed latent space, so it needs far less compute than pixel-space diffusion.</div></div></details>
+<details class="ans"><summary>Q3 · Video workflow with a consistent model's face</summary><div class="body"><div class="ansbox">Create and lock a reference still (fixed seed, or LoRA/DreamBooth of the model). Use <b>image-to-video</b> from that still, keep clips short, repeat the same character description and seed, rely on temporal attention in the video model, then stitch and fix faces in post.</div></div></details>
+<details class="ans"><summary>Q4 · GAN loss with D(x) = 0.8, D(G(z)) = 0.3, and Midjourney gold frame fix</summary><div class="body"><div class="ansbox">L_D = −(ln 0.8 + ln 0.7) = 0.223 + 0.357 = <b>0.580</b>. L_G = −ln 0.3 = <b>1.204</b>. The discriminator is ahead, so G has room to improve. For the unwanted gold frame use the negative prompt <code>--no frame</code> (≡ <code>frame::-0.5</code>).</div></div></details></section>
+
+<section class="sec"><h2>More case studies to practise</h2><p>The <a href="#papers">Practice papers</a> tab has Case-study paper 5 with four full scenarios (one per unit) and worked answers, in the same style.</p></section>
+</section><section class="tabpage" id="tab-diagrams" hidden>
+<div class="hero"><div class="eyebrow">Exam tools</div><h1>All diagrams</h1><p>Every diagram in one gallery. Redraw these from memory; labelled boxes and arrows earn marks.</p></div>
+<div class="filters" id="gal-filters"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="1" aria-pressed="false">Unit 1</button><button type="button" data-f="2" aria-pressed="false">Unit 2</button><button type="button" data-f="3" aria-pressed="false">Unit 3</button><button type="button" data-f="4" aria-pressed="false">Unit 4</button></div>
+<div id="gallery" data-f="all"></div></section>
+
+<section class="tabpage" id="tab-keywords" hidden>
+<div class="hero"><div class="eyebrow">Revise</div><h1>Keywords</h1><p>Search or filter every term from the four units.</p></div>
+<div class="search" style="max-width:none"><input id="gl-q" type="search" placeholder="Search a term or definition" aria-label="Search keywords"></div>
+<div class="filters" id="gl-filters"><button type="button" data-u="all" aria-pressed="true">All</button><button type="button" data-u="1" aria-pressed="false">Unit 1</button><button type="button" data-u="2" aria-pressed="false">Unit 2</button><button type="button" data-u="3" aria-pressed="false">Unit 3</button><button type="button" data-u="4" aria-pressed="false">Unit 4</button></div>
+<p class="mini" id="gl-count"></p><div class="gl" id="gl"></div></section>
+
+<section class="tabpage" id="tab-flashcards" hidden>
+<div class="hero"><div class="eyebrow">Revise</div><h1>Flashcards</h1><p>Click the card to flip. Arrow keys move, Space flips.</p></div>
+<div class="filters" id="fc-filters"><button type="button" data-u="all" aria-pressed="true">All units</button><button type="button" data-u="1" aria-pressed="false">Unit 1</button><button type="button" data-u="2" aria-pressed="false">Unit 2</button><button type="button" data-u="3" aria-pressed="false">Unit 3</button><button type="button" data-u="4" aria-pressed="false">Unit 4</button></div>
+<div class="flash"><div class="face" id="fc-face" tabindex="0" role="button" aria-label="Flip card"></div></div>
+<p style="text-align:center" class="mini" id="fc-pos"></p>
+<p style="text-align:center"><button class="btn ghost" id="fc-prev" type="button">Previous</button> <button class="btn" id="fc-know" type="button">I know this</button> <button class="btn ghost" id="fc-next" type="button">Next</button> <button class="btn ghost" id="fc-shuf" type="button">Shuffle</button> <button class="btn ghost" id="fc-reset" type="button">Reset known</button></p></section>
+
+<section class="tabpage" id="tab-papers" hidden>
+<div class="hero"><div class="eyebrow">Revise</div><h1>Practice papers</h1><p>Same pattern as the ESA: four questions, 25 marks each, split 7 + 7 + 6 + 5.</p></div>
+<div class="filters" id="pp-filters"><button type="button" data-k="B" aria-pressed="true">Paper 2</button><button type="button" data-k="C" aria-pressed="false">Paper 3</button><button type="button" data-k="D" aria-pressed="false">Paper 4</button><button type="button" data-k="A" aria-pressed="false">Case-study paper 5</button></div>
+<div id="paperlist"></div></section>
+</main></div>
+<script>const PAPERS={"B": [{"parts": [{"m": 7, "q": "The corpus has word frequencies hug = 10, pug = 5, pun = 12, bun = 4, hugs = 5. Starting from characters, run <b>three</b> Byte-Pair-Encoding merges (merge the most frequent adjacent pair; break ties by first occurrence). Show the pair counts at each step and the final split of every word. State two advantages of BPE over word-level tokenization.", "a": "Merge 1: most frequent pair counts (u,g)=20, (p,u)=17, (u,n)=16, (h,u)=15 → merge <b>u+g</b> (count 20).<br>Merge 2: most frequent pair counts (u,n)=16, (h,ug)=15, (p,u)=12, (p,ug)=5 → merge <b>u+n</b> (count 16).<br>Merge 3: most frequent pair counts (h,ug)=15, (p,un)=12, (p,ug)=5, (ug,s)=5 → merge <b>h+ug</b> (count 15).<br>Final splits: hug → hug; pug → p | ug; pun → p | un; bun → b | un; hugs → hug | s.<br><b>Advantages:</b> handles rare and unseen words by composing subwords; keeps the vocabulary small; captures meaningful parts (prefixes, suffixes). Marking: pair counts (3), merges (2), final splits (1), advantages (1). Accept different tie-breaks if consistent."}, {"m": 7, "q": "In a corpus of N = 1000 word–context pairs, count(w, c) = 40, count(w) = 100, count(c) = 80. Another context c′ has count(c′) = 500 and co-occurs with w only 3 times. Compute PMI (log base 2) and PPMI for both pairs. Interpret the signs and say why PPMI is preferred in practice.", "a": "PMI = log₂[P(w,c) / (P(w)P(c))]. Pair 1: P(w,c) = 0.04, P(w)P(c) = 0.1×0.08 = 0.008 → ratio 5.0 → PMI = <b>2.322</b>, PPMI = 2.322 (co-occur more than chance) (3).<br>Pair 2: P(w,c′) = 0.003, P(w)P(c′) = 0.1×0.5 = 0.05 → ratio 0.06 → PMI = <b>-4.059</b> (negative: co-occur less than chance), PPMI = <b>0</b> (2).<br>Negative PMI is unreliable unless corpora are huge, so PPMI replaces negatives by 0 (2)."}, {"m": 6, "q": "A Transformer has d<sub>model</sub> = 512, h = 8 heads, d<sub>ff</sub> = 2048. (i) Find d<sub>k</sub> = d<sub>v</sub>. (ii) For a 10-token input, give the shape of the concatenated head output and of each head's score matrix. (iii) Count the weights in the four attention projections (W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub>, W<sub>O</sub>, each d<sub>model</sub> × d<sub>model</sub>) and in the feed-forward block (ignore biases).", "a": "(i) d<sub>k</sub> = 512/8 = <b>64</b> (1.5). (ii) Concatenation: 10 × (8·64) = <b>10 × 512</b>; scores per head: <b>10 × 10</b> (1.5). (iii) Attention: 4 × 512² = <b>1,048,576</b>; FFN: 2 × 512 × 2048 = <b>2,097,152</b> (3)."}, {"m": 5, "q": "Choose the best architecture (encoder-only BERT, decoder-only GPT, encoder-decoder T5/BART) for: (i) classifying support tickets, (ii) a chatbot that writes open-ended replies, (iii) English-to-Hindi translation, (iv) document summarisation. Justify each in one line.", "a": "(i) <b>BERT</b>: bidirectional context, strong for understanding/classification. (ii) <b>GPT</b>: decoder-only, autoregressive next-token generation. (iii) <b>Encoder-decoder</b>: encoder reads the source, decoder generates the target. (iv) <b>Encoder-decoder (BART/T5)</b>: reads the whole text, writes a shorter one. 1 mark each for the model + reason, 1 mark for noting masked LM vs causal LM."}]}, {"parts": [{"m": 7, "q": "A RAG prompt must fit a 4096-token context window. The instructions and question take 500 tokens and 400 tokens are reserved for the answer. Each retrieved chunk is 600 tokens. (i) What is the maximum number of chunks you can include? (ii) How many tokens are left over? (iii) Explain two ways chunk size affects answer quality (the context/granularity constraint).", "a": "Available = 4096 − 500 − 400 = <b>3196</b> tokens. (i) ⌊3196/600⌋ = <b>5</b> chunks (3). (ii) 3196 − 3000 = <b>196</b> tokens left (2). (iii) Too large: dilutes relevance and wastes the window; too small: loses context and meaning across boundaries; overlap/semantic or recursive chunking helps (2)."}, {"m": 7, "q": "A document has 12 chunks of 600 tokens; the usable window is 3,196 tokens, and each LLM call takes 2 s. For <b>stuff</b>, <b>map-reduce</b>, <b>refine</b> and <b>map re-rank</b>: how many LLM calls are needed, can the calls run in parallel, and what is the minimum wall-clock time (assume 150-token chunk summaries in map-reduce)?", "a": "<table><tr><th>Chain</th><th>Calls</th><th>Parallel?</th><th>Time</th></tr><tr><td>Stuff</td><td>1</td><td>n/a</td><td>does NOT fit (12×600 = 7,200 &gt; 3,196)</td></tr><tr><td>Map-reduce</td><td>12 map + 1 reduce = 13</td><td>map step yes</td><td>2 + 2 = 4 s (reduce input 12×150 = 1,800 fits)</td></tr><tr><td>Refine</td><td>1 + 11 = 12</td><td>no (sequential)</td><td>12 × 2 = 24 s</td></tr><tr><td>Map re-rank</td><td>12 (+ pick best by score)</td><td>yes</td><td>2 s</td></tr></table>Marking: each row 1.5 (calls 1, parallel/time 0.5); stuff failing to fit noted (1)."}, {"m": 6, "q": "A company must load PDFs, JSON logs and web pages, split them and feed an LLM. Describe the loader category for each source, the relationship between loader and splitter, and when you would use <i>RecursiveCharacterTextSplitter</i> versus <i>TokenTextSplitter</i>.", "a": "File-based loaders (PyMuPDF for PDF, JSON loader), web loaders for pages; each returns Document objects (text + metadata) (2.5). The loader loads, the splitter then cuts Documents into chunks, preserving metadata (1.5). Recursive: splits on paragraph, sentence, word to keep structure; Token: splits by token count when the model's token limit is the hard constraint (2)."}, {"m": 5, "q": "A review says: \"The battery is great but the screen is too dim.\" Show how aspect-based sentiment analysis treats it, name two challenges for sentiment analysis, and say when you would use a small model like DistilBERT instead of a large LLM.", "a": "Aspects: battery → positive; screen → negative; overall → mixed (2). Challenges: domain dependency, sarcasm/negation, context (2). DistilBERT: fixed-label task, low latency and cost, local deployment (1)."}]}, {"parts": [{"m": 7, "q": "Query q = (0.6, 0.8). Documents: D1 = (0.5, 0.9), D2 = (0.9, 0.1), D3 = (0.7, 0.7). (i) Rank them by cosine similarity. (ii) Which one would rank first by Euclidean distance? (iii) State why vector databases use approximate indexes instead of comparing against every vector.", "a": "cos = q·d / (‖q‖‖d‖), ‖q‖ = 1. D1: q·d = 1.02, ‖d‖ = 1.030, cos = <b>0.9907</b>; D2: q·d = 0.62, ‖d‖ = 0.906, cos = <b>0.6847</b>; D3: q·d = 0.98, ‖d‖ = 0.990, cos = <b>0.9899</b>. Ranking: <b>D1 > D3 > D2</b> (4).<br>Euclidean: d(q,D1) = 0.141, d(q,D2) = 0.762, d(q,D3) = 0.141 → nearest by distance is <b>D1</b> (2).<br>Brute force costs O(N·d) per query; at N = 10⁶, d = 1536 that is ~6 GB and ~5 s per query, so ANN (IVF, HNSW) trades ~3% recall for 10–1000× speed (1)."}, {"m": 7, "q": "An HNSW index uses M = 4, m<sub>L</sub> = 1/ln M, layer ℓ = ⌊−ln(u)·m<sub>L</sub>⌋. Four nodes draw u = 0.02, 0.3, 0.55, 0.08. (i) Compute m<sub>L</sub> and each node's top layer; list the nodes present in layers 0, 1, 2. (ii) What does <i>ef_search</i> control and can it be changed without rebuilding? (iii) If the true top-10 neighbours are known and the index returns 9 of them, what is recall@10?", "a": "m<sub>L</sub> = 1/ln 4 = <b>0.7213</b> (1). u = 0.02: −ln u = 3.912, ×m<sub>L</sub> = 2.822 → ℓ = <b>2</b>; u = 0.3: −ln u = 1.204, ×m<sub>L</sub> = 0.868 → ℓ = <b>0</b>; u = 0.55: −ln u = 0.598, ×m<sub>L</sub> = 0.431 → ℓ = <b>0</b>; u = 0.08: −ln u = 2.526, ×m<sub>L</sub> = 1.822 → ℓ = <b>1</b>. Layer 2: {N1}; Layer 1: {N1, N4}; Layer 0: {N1, N2, N3, N4} (3).<br><i>ef_search</i> = candidate-list size at query time; higher = better recall, slower; <b>yes</b>, tunable at runtime (M and ef_construct are build-time) (2). Recall@10 = 9/10 = <b>90%</b> (1)."}, {"m": 6, "q": "A store holds N = 100,000 vectors; 1,200 of them are from 2024. A query asks for top_k = 3 with filter year = 2024. (i) What fraction of vectors match? (ii) With <b>post-filtering</b>, if you fetch only top 3 vectors by similarity and then filter, roughly how many matches do you expect (assume matches are spread evenly)? (iii) How many would you over-fetch to expect 3 matches? (iv) How does pre-filtering differ?", "a": "(i) 1200/100,000 = <b>1.2%</b> (1). (ii) 3 × 0.012 = <b>0.036</b> matches, so often 0 (1.5). (iii) 3 / 0.012 = <b>250</b> (about 250) vectors to over-fetch (2). (iv) Pre-filter restricts the candidate set inside the index first, so k matches are returned, but the index must support the filter; post-filter works with any index but may return &lt; k results (1.5)."}, {"m": 5, "q": "(i) State the three agents and the loop of BabyAGI. (ii) A request uses 1,200 prompt tokens and 300 completion tokens; at an assumed price of $0.50 per million input tokens and $1.50 per million output tokens, find the cost of one request and of 10,000 requests. Which LangChain feature tracks this?", "a": "(i) execution_agent (does the task using context from the vector DB), task_creation_agent (makes new tasks from objective + last result), prioritization_agent (re-orders); loop: fetch task → execute → store in Chroma → create tasks → reprioritise (2.5). (ii) Input = 1,200 × 0.5/10⁶ = $0.0006; output = 300 × 1.5/10⁶ = $0.00045; total <b>$0.00105</b> per request; × 10,000 = <b>$10.50</b> (1.5). Tracked with <code>get_openai_callback()</code> / callbacks (1)."}]}, {"parts": [{"m": 7, "q": "A discriminator is evaluated on a mini-batch of 3 real images with D(x) = 0.8, 0.9, 0.7 and 3 fakes with D(G(z)) = 0.3, 0.1, 0.4 (paired in order). Compute the per-pair loss −[ln D(x) + ln(1 − D(G(z)))] and the mean discriminator loss. Does the discriminator look strong or weak, and what would the generator's non-saturating loss −ln D(G(z)) average?", "a": "Per pair: 0.5798, 0.2107, 0.8675 → mean D loss = <b>0.5527</b> (4). Low loss: D separates real from fake well (strong) (1). Generator loss: −ln 0.3, −ln 0.1, −ln 0.4 = 1.204, 2.303, 0.916 → mean <b>1.474</b> (high, G is losing) (2)."}, {"m": 7, "q": "Compare GANs and diffusion models on: generation speed, training stability, how an image is produced, and the role of the text prompt. Why can a GAN generate an image faster?", "a": "GAN: one forward pass of G from noise z → fast; adversarial min-max training can be unstable/mode-collapse. Diffusion: many small denoising steps, each guided by the text embedding (and CFG) → slower but stable and higher fidelity/controllable. GANs are fast because they generate in a single pass, diffusion iterates 20–50+ steps. Marking: 1.5 per dimension + 1 for reason."}, {"m": 6, "q": "In Midjourney, the prompt <i>painting of the Golden Gate Bridge::1 in the style of Van Gogh::0.8, in the style of Dali::0.2</i> is used. (i) What share of the artistic style comes from each artist? (ii) What does <code>--no frame</code> do, and what weight is it shorthand for? (iii) Name which of the ten core techniques you would use to (a) keep one character across scenes and (b) extend an image beyond its border.", "a": "(i) 0.8/(0.8+0.2) = <b>80% Van Gogh, 20% Dalí</b> (2). (ii) Removes the concept; shorthand for <b>::−0.5</b> (2). (iii) (a) Consistent characters (side-by-side image trick); (b) Outpainting / Zoom Out (2)."}, {"m": 5, "q": "DreamBooth fine-tuning uses 20 images for 800 steps at batch size 1 (assume). How many times is each image seen on average? Training Stable Diffusion from scratch reportedly took 150,000 GPU-hours versus about 45–60 minutes for DreamBooth: how many times cheaper? Compare DreamBooth, Textual Inversion and LoRA in one line each.", "a": "800/20 = <b>40</b> passes per image (1). 150,000 h / (0.75 to 1 h) = <b>150,000–200,000×</b> (1.5). DreamBooth updates model weights (~2 GB model, most common); Textual Inversion learns a new token embedding, weights unchanged (weaker); LoRA adds small low-rank layers and trains only those (cheap) (2.5)."}]}], "C": [{"parts": [{"m": 7, "q": "For d<sub>model</sub> = 4: (i) compute the positional encoding for <b>position 1</b> and add it to the embedding [0.2, 0.4, 0.6, 0.8]. (ii) Layer-normalise the vector [2, 4, 6, 8] (use the population standard deviation, ignore ε, γ = 1, β = 0). (iii) Why is a residual connection placed before layer normalisation?", "a": "(i) PE(1) = [sin 1, cos 1, sin 0.01, cos 0.01] = <b>[0.8415, 0.5403, 0.0100, 1.0000]</b>; sum = <b>[1.0415, 0.9403, 0.6100, 1.8000]</b> (3). (ii) mean = 5.0, std = 2.2361 → <b>[-1.3416, -0.4472, 0.4472, 1.3416]</b> (3). (iii) Residual (x + sublayer(x)) preserves the original signal and gradient flow; layer norm then stabilises the scale (1)."}, {"m": 7, "q": "A 3-token decoder has scaled scores (rows = queries): row 1 = [1.0, ·, ·], row 2 = [0.5, 1.5, ·], row 3 = [0.0, 1.0, 2.0], where · marks a future position. Apply the causal mask and softmax and give the attention matrix. Why is masking applied after scaling and before softmax?", "a": "Masked entries become −∞; exp(−∞) = 0. Rows: row 1 = [1.0000, 0.0000, 0.0000]; row 2 = [0.2689, 0.7311, 0.0000]; row 3 = [0.0900, 0.2447, 0.6652] (5). Masking before softmax makes future positions get probability 0 and rows still sum to 1; scaling first keeps the unmasked scores in a stable range; it enforces teacher-forcing without leaking future tokens (2)."}, {"m": 6, "q": "Next-token probabilities are [0.40, 0.30, 0.15, 0.10, 0.05] (sorted). (i) Which tokens survive Top-K = 2? (ii) Which survive Top-P = 0.80? Show the cumulative sums. (iii) A story is 3,000 tokens long and the context window is 2,048: what happens to the earliest 952 tokens?", "a": "(i) K = 2: tokens 1–2 (mass 0.70) (1.5). (ii) cumulative = 0.40, 0.70, 0.85, 0.95, 1.00; smallest set reaching ≥ 0.80 is tokens 1–3 (0.85) (2.5). (iii) They fall outside the window: only the latest 2,048 tokens are processed, earlier details can be ignored (2)."}, {"m": 5, "q": "Explain the three stages of RLHF, and distinguish a hard prompt from a soft prompt. What is trained in prompt tuning?", "a": "RLHF: (1) supervised fine-tuning on demonstrations; (2) train a reward model from human preference rankings; (3) optimise the policy with RL (PPO) against the reward (2.5). Hard prompt = human-written text; soft prompt = learned embedding vectors prepended to the input (1.5). Prompt tuning trains <b>only</b> the soft prompt; model weights stay frozen (1)."}]}, {"parts": [{"m": 7, "q": "A user wants (i) a hierarchical list of study topics, (ii) a mock CSV of 3 customer rows, and (iii) a JSON summary. For each, state the prompt instruction you would give to force the format. Also compare extractive and abstractive summarisation, and compute the compression ratio and % reduction when a 20-page report becomes a 1-page digest.", "a": "(i) \"Return a numbered list with sub-bullets, max two levels.\" (ii) \"Output CSV only, header row: id,name,city; 3 rows; no commentary.\" (iii) \"Return valid JSON with keys ...; no extra text\" (3). Extractive copies key sentences; abstractive rewrites (BART/encoder-decoder style) (2). 20:1 compression; (20−1)/20 = <b>95%</b> reduction (2)."}, {"m": 7, "q": "One LLM run classifies correctly with probability 0.7, runs independent. Find the probability that a <b>majority vote of 3</b> runs is correct, and of <b>5</b> runs. Explain self-consistency and one reason the real gain is smaller than this calculation.", "a": "Majority of 3 (≥ 2 correct): 3(0.7²)(0.3) + 0.7³ = 0.441 + 0.343 = <b>0.784</b> (2.5). Majority of 5 (≥ 3): <b>0.8369</b> (2.5). Self-consistency = sample several reasoning/answers at temperature &gt; 0 and take the most frequent (1). Real runs are correlated (same biases), so errors are not independent (1)."}, {"m": 6, "q": "Explain System, Human and AI messages in a chat model, why prompt templates use placeholders, and what LCEL gives you. Mention one benefit of running a local model with Ollama.", "a": "System sets behaviour/role, Human = user input, AI = model reply; chat history is a list of these (2). Placeholders make prompts reusable and safe to fill with different inputs/variables (2). LCEL composes steps with <code>|</code> (prompt | model | parser) and supports streaming/batching (1). Ollama: runs locally, no API cost/privacy (1)."}, {"m": 5, "q": "A string \"ABCDEFGHIJ\" (10 characters) is split with window = 5, step = 2. (i) List the chunks, the overlap and the number of full chunks. (ii) Which characters are missed, and how do you fix that?", "a": "Chunks: ABCDE, CDEFG, EFGHI (overlap 5 − 2 = <b>3 characters = 60%</b>); ⌊(10−5)/2⌋ + 1 = <b>3</b> full chunks (3). Character J is missed; keep the remainder as a final partial chunk (GHIJ) or pad, giving 4 chunks (2)."}]}, {"parts": [{"m": 7, "q": "An IVF index has centroids A (1,1), B (5,1), C (3,6) (k = 3). Documents: D1 (1,2), D2 (2,1), D3 (5,2), D4 (6,1), D5 (3,5), D6 (4,6), D7 (3.1,1.2). Query Q = (2.6, 1.4). (i) Assign each document to a cluster. (ii) With nprobe = 1 which document does IVF return, and with nprobe = 2? (iii) Which is the true nearest neighbour and what does the result tell you about nprobe?", "a": "(i) D1→A, D2→A, D3→B, D4→B, D5→C, D6→C, D7→B (2). (ii) d(Q,A) = 1.649, d(Q,B) = 2.433, d(Q,C) = 4.617; nearest centroid = A (docs D1, D2) → nprobe = 1 returns <b>D2</b> (d = 0.721); nprobe = 2 searches A and B → returns <b>D7</b> (d = 0.539) (3). (iii) True nearest = <b>D7</b> (d = 0.539), which sits in cluster B; if nprobe = 1 misses it, recall drops. Larger nprobe → higher recall, slower; nprobe = k = FLAT (2)."}, {"m": 7, "q": "BM25 with k<sub>1</sub> = 1.2, b = 0.75, avgdl = 100. (i) Compute the term-frequency component f(k<sub>1</sub>+1)/(f + k<sub>1</sub>(1−b+b|d|/avgdl)) for f = 1, 2, 3, 10 when |d| = 100, and comment on saturation. (ii) For f = 3 compare a short document (|d| = 50) with a long one (|d| = 200).", "a": "(i) |d| = avgdl → K = 1.2: f = 1: <b>1.000</b>, f = 2: <b>1.375</b>, f = 3: <b>1.571</b>, f = 10: <b>1.964</b> — gains shrink (saturation); a term repeated 10× scores less than twice f = 1 (3.5). (ii) Short: K = 1.2(0.25+0.75×0.5) = 0.75 → TF = 6.6/3.75 = <b>1.760</b>; long: K = 1.2(0.25+0.75×2) = 2.1 → TF = 6.6/5.1 = <b>1.294</b>. The shorter document scores higher: length normalisation (3.5)."}, {"m": 6, "q": "Chat messages have token lengths (oldest to newest) 40, 30, 35, 25 (each is one interaction). Which messages remain under (i) ConversationTokenBufferMemory with max_token_limit = 100, (ii) ConversationBufferWindowMemory with k = 2, (iii) ConversationBufferMemory? Which would you pick for a long support chat needing both recent detail and older context?", "a": "(i) Keep newest within 100: 25 + 35 + 30 = 90 ≤ 100; adding 40 would make 130 → keeps the <b>last three</b> (oldest dropped, nothing summarised) (2). (ii) <b>Last 2</b> interactions (35, 25) (1.5). (iii) <b>All four</b> (130 tokens, unbounded) (1). Best: <b>ConversationSummaryBufferMemory</b>: recent messages verbatim + a summary of older ones (1.5)."}, {"m": 5, "q": "A dataset has 300 labelled examples split 60/20/20 into train/dev/test. Three candidate prompts score 38, 45 and 51 correct on the dev set. (i) Give each accuracy and choose the best. (ii) The baseline prompt scores 70% on the 60-example test set and the optimised prompt gets 48 correct: compute the gain. (iii) Why must the test set not be used during optimisation?", "a": "Split: 180 train, 60 dev, 60 test (1). Dev accuracies: 38/60 = <b>63.3%</b>, 45/60 = <b>75%</b>, 51/60 = <b>85%</b> → best = prompt 3 (1.5). Test: 48/60 = <b>80%</b>, gain = <b>+10 points</b> (14.3% relative) (1.5). Prompts overfit the examples they were tuned on; test is used once for the real score (1)."}]}, {"parts": [{"m": 7, "q": "Describe the roles of the generator and discriminator, the labels used (D(x) = 1, D(G(z)) = 0) and the min–max objective. If D(x) = 0.6 and D(G(z)) = 0.4, compute V = ln D(x) + ln(1 − D(G(z))). How does this compare with the equilibrium value?", "a": "G maps noise z → G(z) to match the data distribution; D is a binary classifier (real = 1, fake = 0) trained with binary cross-entropy; D maximises V, G minimises (3). V = ln 0.6 + ln 0.6 = <b>-1.0217</b> (2). Equilibrium D = 0.5 → V = 2 ln 0.5 = <b>−1.3863</b>, so this D is slightly better than chance (2)."}, {"m": 7, "q": "Outline how a diffusion model is trained (the five steps) and generates, define seed, CFG scale and denoising strength, and choose a CFG value from {1, 3, 7, 15, 30} for (i) a loosely creative result and (ii) strict prompt adherence.", "a": "Train: real image + caption → add noise in many small steps → predict the noise given the caption → adjust weights if wrong → generate from random noise + prompt (3). Seed = starting noise (same seed + prompt + settings = repeatable); CFG = how strongly to follow the prompt; denoising strength = noise added to the input image in img2img (0 = identical, 1 = fully replaced) (2). (i) CFG 3 (feel free to be creative) (1); (ii) CFG 15–30 (adheres/strictly follows), 7 is the balanced default (1)."}, {"m": 6, "q": "In a Sora-style text-to-video model the latent video has 16 frames of 64 × 64, and space-time patches span 4 frames × 8 × 8. How many patch tokens result (illustrative)? Describe the pipeline stages from prompt to frames and say what the 3D VAE does.", "a": "Tokens = (16/4) × (64/8) × (64/8) = 4 × 8 × 8 = <b>256</b> (2). Pipeline: prompt (+ optional start image) → text encoder (T5/LLM) → video latent noise → denoise with space + time attention → 3D VAE decoder → frames (+ audio) (3). 3D VAE compresses video in space and time so compute is manageable (1)."}, {"m": 5, "q": "Why do SD v1.5, SD 3 and FLUX respond differently to prompts? In ChatGPT with DALL·E 3, who writes the final prompt? What is instruction-based editing and one trade-off of native multimodal models?", "a": "SD v1.5 uses CLIP ViT-L/14: short keyword prompts, 77-token limit; SD 3 and FLUX add a T5-XXL LLM encoder → read full sentences (2). ChatGPT: the LLM rewrites the user's prompt (1). Instruction editing: \"make it night\" modifies the image directly (InstructPix2Pix, GPT-4o) (1). Trade-off: closed APIs (no seed or LoRA) (1)."}]}], "D": [{"parts": [{"m": 7, "q": "Logits z = [2.0, 1.0, 0.0]. (i) Compute softmax at T = 1, 0.5 and 2. (ii) At T = 1 apply Top-P = 0.80. (iii) Which setting would you pick for a factual QA bot and for a poetry generator, and why?", "a": "T = 1: [0.6652, 0.2447, 0.0900]; T = 0.5: [0.8668, 0.1173, 0.0159]; T = 2: [0.5065, 0.3072, 0.1863] (4). Top-P 0.80 at T = 1: cumulative 0.6652, 0.9100 → keep first two tokens (0.6652 + 0.2447 = 0.9099 ≥ 0.8, since 0.6652 &lt; 0.8) (1.5). QA: T ≈ 0–0.3 (deterministic); poetry: T ≥ 1 (flatter, more varied) (1.5)."}, {"m": 7, "q": "A word problem: \"Blue and red chairs are in the ratio 2:3; there are 30 chairs. How many are blue?\" (i) Answer with zero-shot and chain-of-thought prompts, showing the reasoning. (ii) A Tree-of-Thoughts search has branching factor 3 and depth 3 and evaluates every node; how many thoughts are evaluated, and how many if you keep only the best 2 at each level (breadth-limited)? (iii) What does GoT add over ToT?", "a": "(i) CoT: ratio parts 2 + 3 = 5; one part = 30/5 = 6; blue = 2 × 6 = <b>12</b> (red 18) (2.5). Zero-shot may jump to an answer with no steps (0.5). (ii) Full tree: 3 + 9 + 27 = <b>39</b> thoughts (excluding root; 40 nodes incl. root) (1.5). Breadth-limited (b = 2): level 1: 3, then keep 2 → 2×3 = 6, keep 2 → 6 more: 3 + 6 + 6 = <b>15</b> (1.5). (iii) GoT allows arbitrary graph links: merging, looping, refining thoughts, not just a tree (1)."}, {"m": 6, "q": "For \"the quick brown fox jumps\" with window size 2, list the Skip-gram training pairs and the CBOW input/target for the centre word <b>brown</b>. Contrast one-hot with dense embeddings, and static (Word2Vec) with contextual embeddings.", "a": "Context of brown (±2): the, quick, fox, jumps. <b>Skip-gram</b> pairs (centre → context): (brown→the), (brown→quick), (brown→fox), (brown→jumps) = 4 pairs (2). <b>CBOW</b>: input {the, quick, fox, jumps} → target brown (1). One-hot: huge, sparse, no similarity; dense: 50–1000 dims, similar words close (1.5). Word2Vec gives one vector per word; contextual (Transformer) vectors change with the sentence (1.5)."}, {"m": 5, "q": "T5/BART are trained by corrupting text (e.g. document rotation) and reconstructing it. (i) Name the architecture and one corruption method. (ii) Give one use of each: encoder-only, decoder-only, encoder-decoder. (iii) Why is BERT called bidirectional?", "a": "(i) Encoder-decoder; corruptions: token masking, deletion, text infilling, sentence permutation, document rotation (1.5). (ii) Encoder-only: classification/NER; decoder-only: text generation/chat; encoder-decoder: translation/summarisation (2). (iii) Self-attention without a causal mask sees left and right context (1.5)."}]}, {"parts": [{"m": 7, "q": "A single-sentence review set must be labelled by an LLM. (i) Write the prompt elements for few-shot sentiment classification (instruction, examples, input, output format). (ii) Give two ways to improve reliability (e.g. majority vote, thinking time). (iii) Why does domain dependency hurt? Give an example (\"unpredictable\").", "a": "(i) Instruction + 2–3 labelled examples + the review + \"Answer with one word: positive/negative/neutral\" (3). (ii) Majority vote over several runs; ask for reasoning before the label; self-evaluation; reference text (2). (iii) \"Unpredictable plot\" is good in a thriller review, bad in a car review: the same word flips polarity (2)."}, {"m": 7, "q": "A document has 3,000 tokens; chunk size 500, step 400. Compute the overlap, number of chunks and total tokens embedded. A three-step chain uses (input, output) tokens: summarise (800, 150), extract (210, 100), email (180, 200). Total tokens?", "a": "Overlap = 500 − 400 = <b>100</b> tokens = 20% (1). Chunks = ⌈(3000 − 500)/400⌉ + 1 = ⌈6.25⌉ + 1 = <b>8</b> (2); last chunk starts at 2800 and has 200 tokens; total embedded = 3700 tokens (2). Chain: input 1190, output 450 → <b>1640</b> tokens (2)."}, {"m": 6, "q": "Explain the role of an output parser and what <code>get_format_instructions()</code> returns. Give an example of query planning for: \"Compare Bengaluru and Pune rent and tell me which is cheaper.\"", "a": "Parser turns raw model text into a structured object (list, dict, Pydantic) (2). get_format_instructions() returns text describing the required schema to be added to the prompt (2). Plan: sub-query 1 Bengaluru rent; sub-query 2 Pune rent; final: compare and answer (2)."}, {"m": 5, "q": "Types of prompt chaining: sequential, router/branching, parallel. Pick one for each: (i) summarise then translate; (ii) route a ticket to billing or tech support; (iii) analyse sentiment, topics and entities of one text at once. Why chain instead of one big prompt?", "a": "(i) Sequential; (ii) router (conditional); (iii) parallel (3). Chains give simpler, testable steps, better accuracy and easier debugging/cost control (2)."}]}, {"parts": [{"m": 7, "q": "A FLAT index holds N = 2,000,000 vectors with d = 768 in float32. (i) Memory? (ii) k ≈ √N clusters for IVF: compute k and the number of distance computations for nprobe = 10 (centroid comparisons + vectors scanned, assuming equal-size clusters). (iii) How many times fewer than FLAT?", "a": "(i) 2,000,000 × 768 × 4 B = <b>6.144 GB</b> (2). (ii) k = √2,000,000 ≈ <b>1,414</b>; cluster size ≈ 1,414; computations = 1,414 + 10 × 1,414 = <b>15,554</b> (3). (iii) 2,000,000/15,554 ≈ <b>129×</b> fewer (2)."}, {"m": 7, "q": "BM25 (k<sub>1</sub> = 1.5, b = 0.75). Corpus: D1 = \"neural networks learn representations\", D2 = \"databases store tables\", D3 = \"neural search uses neural embeddings\", D4 = \"tables and indexes speed databases\". Query = \"neural databases\". Compute IDF for each term and rank the documents (use avgdl).", "a": "avgdl = 4.25. IDF(neural) (n = 2) = ln((4−2+0.5)/(2+0.5) + 1) = <b>0.693</b>; IDF(databases) (n = 2) = <b>0.693</b> (2). Scores: D1 = 0.712, D2 = 0.799, D3 = 0.937, D4 = 0.642 → ranking <b>D3 > D2 > D1 > D4</b> (D3 repeats \"neural\" but saturation limits the gain) (5)."}, {"m": 6, "q": "Draw/describe the RAG ingestion and query paths (chunk, embed, store; embed query, retrieve, augment, generate). Using the Chroma example (three notes with metadata unit = 3, 3, 2; query \"fast vector search\", filter unit = 3, 2 results), which notes are returned and why is the third excluded?", "a": "Ingestion: load → chunk → embed → store in vector DB; query: embed question with the same model → retrieve top-k → add to prompt → LLM answers (3). Metadata filter limits returned records: n1 (HNSW) and n2 (BM25) have unit = 3; n3 (unit = 2) is excluded even if similar (3)."}, {"m": 5, "q": "Compare DSPy, AdalFlow and TextGrad in a table (what you declare, what is optimised, feedback signal).", "a": "<table><tr><th></th><th>Declare</th><th>Optimised</th><th>Signal</th></tr><tr><td>DSPy</td><td>Signature + module</td><td>instructions + few-shot demos</td><td>metric on train/dev</td></tr><tr><td>AdalFlow</td><td>Template + Generator + Component</td><td>prompt and demos</td><td>evaluator loss</td></tr><tr><td>TextGrad</td><td>Variable (text)</td><td>the text itself via TGD</td><td>textual loss/critique (\"gradient\")</td></tr></table>"}]}, {"parts": [{"m": 7, "q": "A GAN generator is G(z) = Wz + b with W = [[1,0],[0,1],[1,1],[1,−1]], b = [0,0,0.5,0], z = (2, −1). (i) Compute G(z) (a 4-D sample from 2-D noise). (ii) A toy discriminator gives D = σ(0.5 × sum of the 4 components): compute D(G(z)). (iii) Compute the generator's non-saturating loss.", "a": "(i) G(z) = [2.00, -1.00, 1.50, 3.00] (3). (ii) sum = 5.50, 0.5 × sum = 2.75, D = σ(2.75) = <b>0.9399</b> (2). (iii) −ln(0.9399) = <b>0.0620</b> (very low: D is fooled) (2)."}, {"m": 7, "q": "Match each scenario to one of the ten core Midjourney techniques and write one short example: (i) make a stock photo look like a Van Gogh painting; (ii) \"make it look professional\"; (iii) remove a frame from a painting; (iv) reproduce the style of a favourite image; (v) turn a portrait into a landscape by generating the sides.", "a": "(i) Art style modifiers (…in the style of Van Gogh); (ii) Quality boosters (4k, trending on artstation, at the end after a comma); (iii) Negative prompts (--no frame); (iv) Reverse engineering with /describe (or image prompting); (v) Outpainting (Zoom Out / Custom Zoom). 1.4 marks each (idea + example)."}, {"m": 6, "q": "In AUTOMATIC1111 you run an X/Y/Z plot with denoising strength {0.2, 0.4, 0.6, 0.8} and CFG {7, 15, 30}. (i) How many images? (ii) What do the extremes of denoising strength mean? (iii) Why use a grid to tune?", "a": "(i) 4 × 3 = <b>12</b> images (2). (ii) 0 = output identical to input; 1 = input fully replaced (like txt2img) (2). (iii) Shows exactly what each parameter does in one view, the best way to find the sweet spot (2)."}, {"m": 5, "q": "From the AI blog-writing app: why not one big prompt? Name the stages, and explain how meta-prompting produces an image prompt and why style prompting (e.g. Corporate Memphis) can avoid a custom DreamBooth model.", "a": "One big prompt is generic, ungrounded, hard to control. Stages: interview, research, outline, per-section writing with context that fits, style variants, images (2.5). Meta-prompting: the LLM writes the image prompt from the blog title/section (1). Naming a style is often enough; simple prompting replicates it cheaply (1.5)."}]}], "A": [{"unit": "Unit 1: GenAI, tokens, embeddings, Transformers, prompting", "intro": "<b>KisanVaani</b>, a Bengaluru start-up, is building an LLM advice bot for farmers. The model is a decoder-only LLM with a 4,096-token context window. The team logged these problems in the first week:", "data": "<table><tr><th style='text-align:left'>ID</th><th style='text-align:left'>Setting / prompt</th><th style='text-align:left'>What went wrong</th></tr><tr><td style='text-align:left'>P1</td><td style='text-align:left'>Temperature = 1.5. Q: \"Ideal temperature for wheat?\" Next-token logits for 20, 25, 30, 15 °C = [2.5, 2.0, 1.0, 0.0]</td><td style='text-align:left'>The same question gives different answers each time</td></tr><tr><td style='text-align:left'>P2</td><td style='text-align:left'>\"A farmer has 3 plots of 2.5 acres each. Each acre needs 40 kg seed at ₹55/kg. Total cost?\"</td><td style='text-align:left'>The bot answers ₹8,250 instantly (wrong)</td></tr><tr><td style='text-align:left'>P3</td><td style='text-align:left'>User pastes a 6,000-word crop manual and asks for a summary (≈ 0.75 words per token)</td><td style='text-align:left'>The summary ignores the second half of the manual</td></tr><tr><td style='text-align:left'>P4</td><td style='text-align:left'>Retrieval uses word vectors: paddy = (0.8, 0.6), rice = (0.7, 0.7), tractor = (0.1, 0.9). The word \"unirrigated\" is missing from the vocabulary</td><td style='text-align:left'>Search misses \"rice\" for \"paddy\" queries; the rare word breaks the tokenizer</td></tr></table>", "parts": [{"m": 7, "q": "For P1: compute the softmax probabilities at T = 1, T = 1.5 and T = 0.3. Explain why the answers vary at T = 1.5, state which T you would deploy for a factual advice bot, and show which tokens survive Top-P = 0.90 at T = 1.", "a": "T = 1: [0.5231, 0.3173, 0.1167, 0.0429]; T = 1.5: [0.4399, 0.3152, 0.1618, 0.0831]; T = 0.3: [0.8362, 0.1579, 0.0056, 0.0002] (3). At T = 1.5 the distribution is flatter, so sampling picks different tokens run to run (1). Factual bot: low T (≈ 0–0.3), where the top token gets 0.836 (1). Top-P 0.90 at T = 1: cumulative 0.523, 0.840, 0.957, 1.000; the smallest set reaching ≥ 0.90 is the first <b>three</b> tokens (0.5231 + 0.3173 + 0.1167 = 0.957) (2)."}, {"m": 7, "q": "For P4: compute the cosine similarity of paddy with rice and with tractor, and say what it shows. Explain why one-hot vectors cannot capture this (vocabulary of 50,000 words versus 300-dimensional dense vectors). Show how BPE would tokenise the unseen word \"unirrigated\".", "a": "cos(paddy, rice) = 0.9899; cos(paddy, tractor) = 0.6847 → paddy is much closer to rice (3). One-hot: 50,000 dimensions, sparse, every pair orthogonal so no similarity; dense: 300 numbers with similar words close (2). BPE splits into known subwords, e.g. un | irrig | ated, so no unknown word; rare words are composed from frequent pieces (2)."}, {"m": 6, "q": "For P2: explain why the bot fails, write a chain-of-thought version of the prompt with the full reasoning, and say when Tree-of-Thought would be preferable.", "a": "Zero-shot jumped to an answer without intermediate steps (1). CoT: \"Let's think step by step: total acres = 3 × 2.5 = 7.5; seed = 7.5 × 40 = 300 kg; cost = 300 × 55 = <b>₹16,500</b>\" (3). ToT is better for tasks needing exploration/backtracking, e.g. planning crop rotation under several constraints (2)."}, {"m": 5, "q": "For P3: what happens to the manual? (i) Compute its token count and how much falls outside the window. (ii) Give two fixes. (iii) Which architecture (BERT, GPT, T5) would you choose for translating the summary into Kannada?", "a": "(i) 6,000/0.75 = <b>8,000</b> tokens; window 4,096 → about <b>3,904</b> tokens (49%) lost or truncated (2). (ii) Chunk and map-reduce summarise; use a longer-context model (2). (iii) Encoder-decoder (T5/BART) for translation: encoder reads source, decoder writes target (1)."}]}, {"unit": "Unit 2: structured output, chunking, LangChain, chaining", "intro": "<b>MedBrief</b> summarises hospital discharge records for a Bengaluru hospital group. It uses LangChain with a chat model (8,000-token window; each call takes 3 s). Sample issues from pilot week:", "data": "<table><tr><th style='text-align:left'>ID</th><th style='text-align:left'>Input / setting</th><th style='text-align:left'>What went wrong</th></tr><tr><td style='text-align:left'>M1</td><td style='text-align:left'>A 90-page record at about 450 tokens per page</td><td style='text-align:left'>Exceeds the window; the team wants overlapping 6,000-token chunks with 500-token overlap</td></tr><tr><td style='text-align:left'>M2</td><td style='text-align:left'>Prompt asks for JSON {diagnosis, drugs, follow_up}; the model replies \"Sure! Here is the JSON: {...}\"</td><td style='text-align:left'>The parser crashes on the extra sentence</td></tr><tr><td style='text-align:left'>M3</td><td style='text-align:left'>Diagnosis category is classified by one LLM run; single-run accuracy ≈ 0.80</td><td style='text-align:left'>Results flip between runs</td></tr><tr><td style='text-align:left'>M4</td><td style='text-align:left'>A summary lists a drug that is not in the record</td><td style='text-align:left'>Hallucination</td></tr></table>", "parts": [{"m": 7, "q": "For M1: (i) What is the step size and overlap percentage? (ii) How many chunks does the record produce and how many tokens does the last chunk hold? (iii) Name the drawback of fixed-size chunking and one better alternative.", "a": "Record = 90 × 450 = <b>40,500</b> tokens (1). (i) Overlap 500 → step = 6,000 − 500 = <b>5,500</b>; overlap = 500/6,000 = <b>8.3%</b> (1.5). (ii) Chunks = ⌈(40,500 − 6,000)/5,500⌉ + 1 = ⌈6.27⌉ + 1 = <b>8</b>; last chunk starts at 38,500 and has 2,000 tokens (3). (iii) Fixed-size cuts through sentences/ideas; recursive or semantic chunking keeps structure/meaning (1.5)."}, {"m": 7, "q": "For M1: compare map-reduce and refine summarisation. Give the number of LLM calls and the minimum time for each (assume 400-token chunk summaries, 3 s per call, parallel map calls). Does the reduce step fit the window?", "a": "Map-reduce: 8 map calls (parallel) + 1 reduce = <b>9</b> calls; reduce input = 8 × 400 = 3,200 tokens &lt; 8,000 ✓; time = 3 + 3 = <b>6 s</b> (3.5). Refine: first chunk + 7 refinements = <b>8</b> calls, sequential → 8 × 3 = <b>24 s</b> (2.5). Refine preserves order/continuity but is slower; map-reduce is parallel but may lose cross-chunk links (1)."}, {"m": 6, "q": "For M2: explain why the parse fails and describe a robust LangChain fix (prompt, parser, chain, retry). Write the prompt line you would add.", "a": "The parser expects pure JSON; the model added chatty text (2). Fix: <code>get_format_instructions()</code> text in the prompt (\"Return only valid JSON matching this schema, no explanation\"), a Pydantic/JSON output parser, an LCEL chain <code>prompt | model | parser</code>, plus retry/fix-parser on failure and lower temperature (4)."}, {"m": 5, "q": "For M3 and M4: (i) Probability a majority vote of 3 runs is correct, and of 5 runs (independent runs, p = 0.80). (ii) Two tactics that stop the M4 hallucination.", "a": "(i) 3 runs: 3(0.8²)(0.2) + 0.8³ = 0.384 + 0.512 = <b>0.896</b>; 5 runs: <b>0.94208</b> (3) (real errors are correlated, so gains are smaller). (ii) Give the record as reference text and instruct \"answer only from the text, quote the source\"; add a self-evaluation pass that checks each drug against the record (2)."}]}, {"unit": "Unit 3: vector DBs, RAG, agents, memory", "intro": "<b>StudyBuddy</b> is a campus assistant over 3,000,000 lecture-note and past-paper chunks (d = 768, float32). It has tools <i>policy_search</i> (retriever), <i>student_db</i> (marks) and <i>Calculator</i>. Pilot data:", "data": "<table><tr><th style='text-align:left'>ID</th><th style='text-align:left'>Item</th><th style='text-align:left'>Detail</th></tr><tr><td style='text-align:left'>Q1</td><td style='text-align:left'>Student query</td><td style='text-align:left'>What is backprop?  (the notes only say \"backpropagation algorithm\")</td></tr><tr><td style='text-align:left'>Q2</td><td style='text-align:left'>Student query</td><td style='text-align:left'>How do I reach 40% overall if my ISA is low?</td></tr><tr><td style='text-align:left'>P1</td><td style='text-align:left'>Policy chunk</td><td style='text-align:left'>Pass needs 40 marks out of 100; ISA is out of 50 and ESA out of 50.</td></tr><tr><td style='text-align:left'>R1</td><td style='text-align:left'>student_db record</td><td style='text-align:left'>SRN PES1UG24AM101: ISA = 18 / 50</td></tr><tr><td style='text-align:left'>Req</td><td style='text-align:left'>Latency / recall</td><td style='text-align:left'>Under 50 ms per query, recall ≥ 98%, RAM plentiful, index cannot be rebuilt in exam week</td></tr><tr><td style='text-align:left'>Chat</td><td style='text-align:left'>Token lengths of the last five messages (oldest first)</td><td style='text-align:left'>60, 45, 80, 50, 70</td></tr></table>", "parts": [{"m": 7, "q": "Choose an index (FLAT, IVF or HNSW) for StudyBuddy and justify with numbers: (i) memory of the raw vectors, (ii) IVF with k ≈ √N and nprobe = 8: how many distance computations versus FLAT, (iii) how to raise recall without rebuilding.", "a": "(i) 3,000,000 × 768 × 4 B = <b>9.216 GB</b> (1.5). (ii) k = √3,000,000 ≈ <b>1,732</b>; cluster size ≈ 1,732; computations = 1,732 + 8 × 1,732 = <b>15,588</b> vs 3,000,000 for FLAT (≈ 192× fewer) but recall is only about 80–95% (3). (iii) <b>HNSW</b>: recall 95–99%, sub-ms queries, RAM is plentiful; raise recall at query time by increasing <b>ef_search</b> (M and ef_construct are build-time) (2.5)."}, {"m": 7, "q": "Corpus: C1 = \"gradient descent updates weights\", C2 = \"stochastic gradient descent uses mini batches\", C3 = \"decision trees split on information gain\". Rank them by BM25 for the query \"gradient descent\" (k<sub>1</sub> = 1.2, b = 0.75, use avgdl). Then say which of Q1 and a query for an exact code like \"UE24AM343AB5\" BM25 or dense retrieval is likely to fail, and propose one retriever that handles both.", "a": "avgdl = 5.33; both terms occur in 2 documents → IDF = ln((3−2+0.5)/(2+0.5)+1) = <b>0.470</b> each (1.5). Scores: C1 = <b>1.047</b> (length 4), C2 = <b>0.894</b> (length 6), C3 = <b>0</b> → C1 &gt; C2 &gt; C3; the shorter document wins through length normalisation (2.5). Q1: BM25 fails (\"backprop\" ≠ \"backpropagation\"; no exact term), dense handles it; exact code: dense may blur it, BM25 matches exactly (1.5). Use <b>hybrid</b> retrieval (BM25 + dense, e.g. rank fusion) or a late-interaction retriever like ColBERT (1.5)."}, {"m": 6, "q": "Using P1 and R1, write the ReAct trace (Thought, Action, Action Input, Observation) for Q2, ending with the ESA marks the student needs.", "a": "Thought: I need the pass rule. Action: policy_search. Input: \"pass criteria total marks\". Observation: P1 (40 of 100; ISA/50 + ESA/50). Thought: I need her ISA. Action: student_db. Input: SRN PES1UG24AM101. Observation: ISA = 18/50. Thought: ESA needed = 40 − 18. Action: Calculator. Input: 40 − 18. Observation: 22. Final Answer: <b>at least 22 marks out of 50 in ESA</b> (6 = 1 per correct step/tool, 1 for final answer)."}, {"m": 5, "q": "The chat uses ConversationTokenBufferMemory(max_token_limit = 150) over the five messages above. (i) Which messages remain? (ii) The student returns the next day and the bot has forgotten her SRN; recommend a memory setup that fixes this.", "a": "(i) Keep the newest within 150: 70 + 50 = 120; adding 80 → 200 &gt; 150 → only the <b>last two</b> messages (50, 70) remain; nothing is summarised, so the earlier SRN is lost (2.5). (ii) <b>ConversationSummaryBufferMemory</b> (recent messages verbatim + summary of older ones) with chat history persisted in a database (e.g. MongoDB/Redis) keyed by SRN so it survives across sessions (2.5)."}]}, {"unit": "Unit 4: diffusion, image/video generation, GANs, AI apps", "intro": "<b>ChaiPoint</b>, a Bengaluru cafe chain, needs menu posters and an 8-second vertical Instagram ad (24 fps). The team has self-hosted Stable Diffusion and Midjourney; an intern suggests reusing an old in-house GAN trained on food photos.", "data": "<table><tr><th style='text-align:left'>ID</th><th style='text-align:left'>Tool</th><th style='text-align:left'>Prompt / setting</th><th style='text-align:left'>What went wrong</th></tr><tr><td style='text-align:left'>P1</td><td style='text-align:left'>Midjourney</td><td style='text-align:left'>oil painting of a filter coffee on a wooden counter</td><td style='text-align:left'>Result has a thick gold frame and a gallery wall</td></tr><tr><td style='text-align:left'>P2</td><td style='text-align:left'>Stable Diffusion</td><td style='text-align:left'>Random seed, CFG = 2, \"steam rising from the cup\"</td><td style='text-align:left'>Approved poster cannot be regenerated; steam often missing</td></tr><tr><td style='text-align:left'>P3</td><td style='text-align:left'>Video model</td><td style='text-align:left'>\"coffee, cafe\"</td><td style='text-align:left'>Generic clip; the barista's face changes between frames</td></tr><tr><td style='text-align:left'>P4</td><td style='text-align:left'>Midjourney</td><td style='text-align:left'>espresso machine::1 wooden counter::0.5</td><td style='text-align:left'>Needs to know the style mix</td></tr><tr><td style='text-align:left'>G1</td><td style='text-align:left'>In-house GAN</td><td style='text-align:left'>One training step: D(X) = 0.7, D(G(z)) = 0.2</td><td style='text-align:left'>—</td></tr></table>", "parts": [{"m": 7, "q": "For G1: compute the discriminator loss L<sub>D</sub> = −[ln D(X) + ln(1 − D(G(z)))] and the generator loss L<sub>G</sub> = −ln D(G(z)) (use ln 0.7 = −0.357, ln 0.8 = −0.223, ln 0.2 = −1.609). Explain what each network is trying to do to D(G(z)), and give two reasons the old GAN is a poor fit for text-driven posters.", "a": "L<sub>D</sub> = −(−0.357 − 0.223) = <b>0.580</b> (2); L<sub>G</sub> = −(−1.609) = <b>1.609</b> (1.5). D pushes D(G(z)) <b>down toward 0</b> (and D(X) up to 1); G pushes D(G(z)) <b>up toward 1</b>; equilibrium ≈ 0.5 (2). Poor fit: a plain GAN is not conditioned on a text prompt, so no control; adversarial training is unstable/mode-collapse-prone, and it only reproduces the food-photo distribution (1.5)."}, {"m": 7, "q": "For P2: suggest the Stable Diffusion settings that let the team regenerate the approved poster and make the steam appear reliably, explaining each. Then explain the steps from prompt text to pixels and why it is called a <i>latent</i> diffusion model.", "a": "Settings: <b>fix the seed</b> (same seed + prompt + settings = repeatable; seed is the starting noise); raise <b>CFG</b> from 2 to about 7–15 so the prompt is followed (CFG 1 mostly ignores it, 7 balanced, 15–30 strict); keep sampler/steps constant; for edits use img2img with low denoising strength (0 = identical, 1 = fully replaced) (3.5). Pipeline: text encoder (CLIP; T5 in newer models) → embedding → start from random noise in latent space → U-Net denoises step by step, guided by the text through cross-attention → VAE decoder turns the latent into pixels (2.5). Latent: the noise/denoising happens in a compressed latent space, not on full pixels, saving compute (1)."}, {"m": 6, "q": "For P1 and P4: fix the Midjourney frame problem, say what the weights in P4 mean (what share does each term get?), and name the technique you would use to extend the portrait poster into a wide banner and to keep the same barista across posters.", "a": "P1: add <code>--no frame</code> (shorthand for ::−0.5) and state the format (e.g. \"textured oil on canvas, no border\"); a painting format brings frames and walls (2). P4: weights 1.0 and 0.5 → shares 66.7% espresso machine and 33.3% wooden counter (2). Banner: <b>outpainting / Zoom Out</b>; consistent barista: <b>consistent characters</b> technique (two images side by side, reprompt) (2)."}, {"m": 5, "q": "For P3: propose a workflow and a rewritten prompt for a polished 8-second ad with the same face in every frame. As an illustration, if the 3D VAE compresses time by 4× and patches span 4 latent frames × 16 × 16 on a 64 × 64 latent, how many space-time patch tokens are produced?", "a": "Workflow: generate a reference portrait of the barista first, use <b>image-to-video</b> with that image as the start frame (or a character reference), keep the shot short with one subject, then add audio/edit. Prompt: \"close-up of a smiling barista pouring filter coffee, steam rising, warm morning light, slow dolly-in, vertical 9:16, 24 fps, same character throughout\" (3). Tokens: 192 frames → /4 = 48 latent frames; (48/4) × (64/16)² = 12 × 16 = <b>192</b> patches (2)."}]}]};</script><script>const GLOSS = [
+/* ---------------- UNIT 1 ---------------- */
+{u:1,t:'Generative AI',d:'AI that creates new content (text, images, music, code) rather than only classifying or predicting. Examples: GANs, VAEs, Transformers, diffusion models.'},
+{u:1,t:'LLM',d:'Large Language Model: a very large Transformer trained on huge text corpora to understand and generate language. Typically 10B+ parameters in the slides.'},
+{u:1,t:'Multimodal LLM',d:'Takes several input types at once (text, image, audio, video). Examples: GPT-4, Flamingo, PaLM-E, CLIP.'},
+{u:1,t:'Small LLM (SLM)',d:'Compact model designed for edge devices and low cost; trades some capability for speed and privacy.'},
+{u:1,t:'Foundation model',d:'Large pre-trained model adapted to many tasks by prompting or fine-tuning.'},
+{u:1,t:'Pre-training',d:'Training on massive general text first (e.g. next-token prediction) before any task-specific step.'},
+{u:1,t:'Fine-tuning',d:'Further training a pre-trained model on a smaller task or domain dataset (e.g. legal text, BERT downstream tasks).'},
+{u:1,t:'Token',d:'The unit of text a model reads: a word, subword or character piece. Roughly 0.75 words per token in English.'},
+{u:1,t:'Tokenization',d:'Splitting text into tokens and mapping them to integer IDs. Deterministic, no learning of meaning.'},
+{u:1,t:'BPE (Byte Pair Encoding)',d:'Subword method: start from characters, repeatedly merge the most frequent adjacent pair, build a vocabulary. Handles rare/unseen words. Used by GPT.'},
+{u:1,t:'Autoregressive decoding',d:'Generate one token at a time, each conditioned on all previous tokens.'},
+{u:1,t:'Greedy sampling',d:'Always pick the highest-probability token. Deterministic, can be repetitive.'},
+{u:1,t:'Random sampling',d:'Pick the next token by sampling from the probability distribution.'},
+{u:1,t:'Top-K sampling',d:'Randomly sample but only from the K most probable tokens.'},
+{u:1,t:'Top-P (nucleus) sampling',d:'Sample from the smallest set of tokens whose cumulative probability reaches P.'},
+{u:1,t:'Temperature (T)',d:'Divides the logits before softmax. T&lt;1 sharper/deterministic, T=1 unchanged, T&gt;1 flatter/more creative. T≈0 is near-greedy.'},
+{u:1,t:'Softmax',d:'Turns logits into probabilities: P<sub>i</sub> = exp(z<sub>i</sub>/T) / Σ exp(z<sub>j</sub>/T).'},
+{u:1,t:'Logits',d:'Raw model scores for each vocabulary token before softmax.'},
+{u:1,t:'Max new tokens',d:'Inference setting that caps how many tokens the model may generate.'},
+{u:1,t:'Context window',d:'Maximum number of tokens an LLM can process at once (prompt + output). Older tokens beyond it are dropped or truncated.'},
+{u:1,t:'One-hot encoding',d:'Sparse vector with a single 1 per word; huge dimension, no notion of similarity.'},
+{u:1,t:'Encoding vs embedding',d:'Encoding = rule-based, deterministic, no meaning (one-hot, token IDs). Embedding = learned dense vector that captures meaning.'},
+{u:1,t:'Word embedding',d:'Dense, short (about 50–1000 dims) learned vector where similar words are close.'},
+{u:1,t:'Sparse vs dense vectors',d:'Sparse: long (20k–50k), mostly zeros (counts, TF-IDF). Dense: short, mostly non-zero (embeddings).'},
+{u:1,t:'TF-IDF',d:'Count-based weighting: term frequency × rarity across documents. Good for keywords, ignores meaning and order.'},
+{u:1,t:'Word2Vec',d:'Predictive embedding model with two variants: Skip-gram and CBOW. Produces static word vectors.'},
+{u:1,t:'Skip-gram',d:'Predicts the context words from a centre word.'},
+{u:1,t:'CBOW',d:'Continuous Bag of Words: predicts the centre word from its context words.'},
+{u:1,t:'GloVe',d:'Global Vectors: embeddings learned from a corpus-wide co-occurrence matrix using PMI-style statistics.'},
+{u:1,t:'Co-occurrence matrix',d:'Counts how often word pairs appear within a window. Window size strongly shapes the meaning captured.'},
+{u:1,t:'PMI',d:'Pointwise mutual information: log[P(w,c)/(P(w)P(c))]. Positive = co-occur more than chance, negative = less.'},
+{u:1,t:'PPMI',d:'Positive PMI: replaces all negative PMI values with 0 because they are unreliable without huge corpora.'},
+{u:1,t:'Static vs contextual embedding',d:'Static (Word2Vec, GloVe): one vector per word. Contextual (Transformers): vector changes with the sentence.'},
+{u:1,t:'Transformer',d:'Architecture built on self-attention; processes all tokens in parallel, replacing recurrence.'},
+{u:1,t:'Self-attention',d:'Each token computes relevance to every other token using Query, Key and Value vectors.'},
+{u:1,t:'Query, Key, Value',d:'Q asks, K is matched against Q, V carries the content. Z = softmax(QKᵀ/√d<sub>k</sub>)·V.'},
+{u:1,t:'Scaled dot-product',d:'Dividing QKᵀ by √d<sub>k</sub> stops scores growing with dimension, keeping softmax and gradients stable.'},
+{u:1,t:'Multi-head attention',d:'Several attention heads in parallel, each with its own projections; outputs are concatenated and multiplied by W<sub>O</sub>. Original: 8 heads, d<sub>k</sub> = 64.'},
+{u:1,t:'Positional encoding',d:'Sine/cosine vector added to each embedding to inject word order: PE(pos,2i)=sin(pos/10000<sup>2i/d</sup>), odd dims use cos.'},
+{u:1,t:'Residual connection',d:'Adds a layer input to its output (x + F(x)) to preserve signal and ease training.'},
+{u:1,t:'Layer normalization',d:'Normalises each token vector to mean 0, std 1 (then scale γ and shift β).'},
+{u:1,t:'Feed-forward network (FFN)',d:'Per-position two-layer network: ReLU(xW₁+b₁)W₂+b₂. Original d<sub>ff</sub> = 2048.'},
+{u:1,t:'Masked self-attention',d:'Decoder sets future positions to −∞ before softmax so they get probability 0 (teacher forcing, no leakage).'},
+{u:1,t:'Cross-attention',d:'Decoder attends to the encoder output (K, V from the encoder).'},
+{u:1,t:'Teacher forcing',d:'During training the decoder is fed the ground-truth previous tokens; masks hide the future.'},
+{u:1,t:'Encoder-only (BERT)',d:'Bidirectional; uses a [CLS] token; pre-trained with masked language modelling; fine-tuned for downstream tasks.'},
+{u:1,t:'Decoder-only (GPT)',d:'Causal attention, predicts the next token; the architecture of chat/generative LLMs.'},
+{u:1,t:'Encoder-decoder (T5, BART)',d:'Encoder reads input, decoder writes output. Suits translation and summarisation. BART is pre-trained by corrupting text and rebuilding it.'},
+{u:1,t:'Document rotation',d:'BART corruption: rotate the document to start at a random token; the model must find the true start.'},
+{u:1,t:'Prompt',d:'The input or instruction given to an LLM to guide its response.'},
+{u:1,t:'Prompt engineering',d:'Crafting and refining prompts to get more accurate, relevant responses.'},
+{u:1,t:'Anatomy of a prompt',d:'Instruction, context, input data, output indicator/format.'},
+{u:1,t:'In-context learning',d:'The model completes a task from instructions/examples in the prompt, without weight updates.'},
+{u:1,t:'Zero-shot prompting',d:'No examples, just the instruction. Simplest and most common.'},
+{u:1,t:'One-shot prompting',d:'One worked example before the task.'},
+{u:1,t:'Few-shot prompting',d:'Several examples before the task to show format and behaviour.'},
+{u:1,t:'Instruction-based prompting',d:'Very clear, direct instructions using action verbs (explain, list, summarise).'},
+{u:1,t:'Role prompting',d:'Assign a persona ("you are an expert reviewer"). Risk: bias or stereotyped behaviour.'},
+{u:1,t:'Open vs closed prompt',d:'Open: free-form answer. Closed: restricted to specific answers (yes/no, labels).'},
+{u:1,t:'Hard prompt',d:'Human-written text prompt.'},
+{u:1,t:'Soft prompt',d:'Learnable prompt represented as embeddings, trained while the model stays frozen.'},
+{u:1,t:'Prompt tuning',d:'Train only soft-prompt embeddings prepended to the input; model weights frozen.'},
+{u:1,t:'Chain of Thought (CoT)',d:'Ask for step-by-step reasoning. Zero-shot CoT adds "Let\'s think step by step"; few-shot CoT shows worked examples.'},
+{u:1,t:'Tree of Thoughts (ToT)',d:'Explore multiple reasoning branches, evaluate and backtrack (e.g. Game of 24).'},
+{u:1,t:'Graph of Thoughts (GoT)',d:'Thoughts as a graph: can merge, loop and refine, not just branch. Orchestrated by an external controller.'},
+{u:1,t:'Alignment',d:'Methods that make model behaviour match human intent and values.'},
+{u:1,t:'RLHF',d:'Reinforcement Learning from Human Feedback (OpenAI): SFT, reward model from human rankings, then RL (PPO).'},
+{u:1,t:'RLAIF / Constitutional AI',d:'Anthropic: AI feedback guided by a written constitution replaces some human labelling.'},
+{u:1,t:'Open vs closed models',d:'Open weights (Llama) can be run/modified locally; closed (GPT, Gemini) are API-only.'},
+/* ---------------- UNIT 2 ---------------- */
+{u:2,t:'Structured output',d:'Making the LLM return machine-readable formats such as lists, JSON or CSV.'},
+{u:2,t:'Hierarchical list',d:'Nested list generated by prompting for levels (topic, subtopic).'},
+{u:2,t:'Mock CSV generation',d:'Prompting an LLM to produce sample rows with a fixed header, for testing.'},
+{u:2,t:'Text summarization',d:'Condensing text. Models: BART (encoder-decoder), T5 and LLMs. Extractive copies sentences; abstractive rewrites.'},
+{u:2,t:'Compression ratio',d:'Original size : summary size (20 pages to 1 page = 20:1, a 95% reduction).'},
+{u:2,t:'Chunking',d:'Splitting long text into smaller pieces that fit the context window and embedding model.'},
+{u:2,t:'Fixed-size chunking',d:'Cut every N tokens/characters. Simple but can split ideas.'},
+{u:2,t:'Sliding window',d:'Overlapping windows. Window W, step S: overlap = W − S; chunks = ⌈(L−W)/S⌉+1.'},
+{u:2,t:'Sentence-based chunking',d:'Split on sentence boundaries to keep natural units.'},
+{u:2,t:'Recursive chunking',d:'Try paragraph, then sentence, then word separators until chunks fit.'},
+{u:2,t:'Semantic chunking',d:'Split where embedding similarity shows a topic shift.'},
+{u:2,t:'Overlap',d:'Tokens shared by neighbouring chunks so ideas across a boundary survive.'},
+{u:2,t:'Granularity trade-off',d:'Large chunks dilute relevance; small chunks lose context.'},
+{u:2,t:'Sentiment analysis',d:'Classifying opinion polarity (positive/negative/neutral). Can use DistilBERT or an LLM prompt.'},
+{u:2,t:'Aspect-based sentiment',d:'Sentiment per aspect (battery good, screen bad) instead of one overall label.'},
+{u:2,t:'Domain dependency',d:'The same word flips polarity by domain ("unpredictable" plot vs car).'},
+{u:2,t:'DistilBERT',d:'Smaller, faster distilled BERT, good for fixed-label tasks like sentiment.'},
+{u:2,t:'Reference text tactic',d:'Give source text and tell the model to answer only from it and quote it, to avoid hallucination.'},
+{u:2,t:'Thinking time tactic',d:'Ask for reasoning before the final answer so the model checks its steps.'},
+{u:2,t:'Self-evaluation',d:'A second pass where the LLM scores or critiques its own answer.'},
+{u:2,t:'Hallucination',d:'Fluent but unsupported or false content.'},
+{u:2,t:'Majority vote / self-consistency',d:'Run several times and take the most frequent label. Majority of 3 at p=0.7 gives 0.784 if runs were independent.'},
+{u:2,t:'LangChain',d:'Framework that composes prompts, models, parsers, memory and tools into chains.'},
+{u:2,t:'Chat model messages',d:'SystemMessage (behaviour), HumanMessage (user), AIMessage (reply). History is a list of these.'},
+{u:2,t:'Prompt template',d:'Reusable prompt with {placeholders}. ChatPromptTemplate builds role-based messages.'},
+{u:2,t:'LCEL',d:'LangChain Expression Language: compose with <code>prompt | model | parser</code>; supports streaming and batching.'},
+{u:2,t:'Ollama',d:'Runs open models locally; used with LangChain for no-cost, private runs.'},
+{u:2,t:'Output parser',d:'Converts raw model text into structured objects (list, JSON, Pydantic).'},
+{u:2,t:'get_format_instructions()',d:'Returns text describing the required output schema to place in the prompt.'},
+{u:2,t:'Query planning',d:'Decomposing a complex question into sub-queries (sub-questions), solving them, then combining.'},
+{u:2,t:'Document loader',d:'Reads files, web pages or JSON into Document objects (text + metadata). PyMuPDF for PDFs.'},
+{u:2,t:'Text splitter',d:'Cuts loaded Documents into chunks: TokenTextSplitter, RecursiveCharacterTextSplitter and others.'},
+{u:2,t:'Prompt chaining',d:'Passing one step\'s output to the next. Types: sequential, router/branching, parallel.'},
+{u:2,t:'Stuff chain',d:'Put all documents in one prompt. Fails if they do not fit.'},
+{u:2,t:'Map-reduce chain',d:'Map: process each chunk (parallel). Reduce: combine results. n+1 calls.'},
+{u:2,t:'Refine chain',d:'Sequentially update a running answer with each chunk. n calls, not parallel.'},
+{u:2,t:'Map re-rank chain',d:'Run on each chunk, score confidence, return the best answer.'},
+/* ---------------- UNIT 3 ---------------- */
+{u:3,t:'Vector database',d:'Stores embeddings with metadata and supports fast similarity search over high-dimensional vectors.'},
+{u:3,t:'Embedding',d:'Dense vector capturing the meaning of text; the same model must embed chunks and queries.'},
+{u:3,t:'Pooling',d:'Combining token vectors into one vector for a chunk (e.g. mean pooling).'},
+{u:3,t:'Top-k retrieval',d:'Return the k most similar chunks to feed the LLM; keeps the prompt within the window.'},
+{u:3,t:'Cosine similarity',d:'cos θ = q·d / (‖q‖‖d‖). Compares direction, range −1 to 1.'},
+{u:3,t:'Euclidean distance',d:'√Σ(q<sub>i</sub> − d<sub>i</sub>)². Smaller is closer.'},
+{u:3,t:'FLAT index',d:'Brute-force exact search. Cost O(N·d), 100% recall. Best below about 50K vectors.'},
+{u:3,t:'IVF',d:'Inverted File index: k-means clusters, probe nprobe nearest centroids, FLAT search inside. Rule of thumb k ≈ √N.'},
+{u:3,t:'nprobe',d:'Number of IVF clusters searched. nprobe = 1 fastest, lowest recall; nprobe = k equals FLAT.'},
+{u:3,t:'HNSW',d:'Hierarchical Navigable Small World graph. O(log N) search, 95–99% recall, high memory, slow build.'},
+{u:3,t:'ef_search',d:'HNSW candidate-list size at query time. Raise it for higher recall without rebuilding.'},
+{u:3,t:'M and ef_construct',d:'HNSW build-time parameters: links per node and build candidate size. Changing them needs a rebuild.'},
+{u:3,t:'HNSW layer assignment',d:'ℓ = ⌊−ln(u) × m<sub>L</sub>⌋ with m<sub>L</sub> = 1/ln M. Node appears in all layers 0 to ℓ.'},
+{u:3,t:'Skip list',d:'Sorted linked list with express lanes; the idea behind HNSW layers.'},
+{u:3,t:'ANN',d:'Approximate nearest neighbour: trades a little recall for 10–1000× speed.'},
+{u:3,t:'Recall@k',d:'Of the true k nearest neighbours, how many the index returned (9 of 10 = 90%).'},
+{u:3,t:'FAISS',d:'Library for vector search: IndexFlatL2, IndexIVFFlat, IndexHNSWFlat; index can be saved and reloaded.'},
+{u:3,t:'ChromaDB',d:'Simple open-source vector DB with auto-embedding and metadata filters.'},
+{u:3,t:'Milvus',d:'Open-source distributed vector DB; you manage the infrastructure.'},
+{u:3,t:'Pinecone',d:'Managed vector DB, serverless or pod-based, HNSW under the hood, namespaces, hybrid search.'},
+{u:3,t:'Metadata filtering',d:'Restrict results by fields such as year or unit. Pre-filter inside the index; post-filter after search (may return fewer than k).'},
+{u:3,t:'Over-fetching',d:'Fetch more than k before post-filtering. Needed ≈ k / (fraction matching).'},
+{u:3,t:'RAG',d:'Retrieval-Augmented Generation: retrieve relevant chunks and add them to the prompt so the LLM answers from fresh, proprietary data.'},
+{u:3,t:'RAG ingestion',d:'Load, chunk, embed, store in a vector DB (done once, offline).'},
+{u:3,t:'Knowledge cut-off',d:'LLMs do not know events or private data after training; RAG fixes this.'},
+{u:3,t:'BM25',d:'Sparse keyword ranking: IDF × saturating TF with length normalisation. Default in Elasticsearch, Solr, Lucene.'},
+{u:3,t:'IDF (BM25)',d:'ln((N − n + 0.5)/(n + 0.5) + 1). Rare terms weigh more.'},
+{u:3,t:'TF saturation',d:'Extra occurrences of a term add less and less to the BM25 score.'},
+{u:3,t:'Length normalisation',d:'Parameter b: shorter documents get a boost for the same term count.'},
+{u:3,t:'Dense retrieval',d:'Embedding-based retrieval; finds meaning matches (EV vs electric vehicle) but can blur exact codes.'},
+{u:3,t:'ColBERT',d:'Contextualised late-interaction dense retrieval over BERT token vectors.'},
+{u:3,t:'Hybrid retrieval',d:'Combine BM25 and dense scores (rank fusion) to cover keyword and meaning queries.'},
+{u:3,t:'Self-querying retriever',d:'LLM turns a natural question into a semantic query plus a metadata filter using a schema.'},
+{u:3,t:'Agent',d:'LLM that perceives, decides and acts using tools in a loop.'},
+{u:3,t:'ReAct',d:'Reason + Act: Thought, Action, Action Input, Observation, repeat until Final Answer.'},
+{u:3,t:'OpenAI functions',d:'Structured JSON function calls that the model emits to invoke tools.'},
+{u:3,t:'Tool',d:'A callable capability: search, calculator, database, CSV agent.'},
+{u:3,t:'AgentExecutor',d:'LangChain component that runs the agent loop and executes tool calls.'},
+{u:3,t:'Plan-and-Execute',d:'Separate planner and executor LLMs sharing objective, current and completed tasks.'},
+{u:3,t:'BabyAGI',d:'Plan-and-execute with execution, task-creation and prioritisation agents, plus a vector DB (Chroma/Weaviate).'},
+{u:3,t:'AutoGPT',d:'Another popular plan-and-execute agent. Both are experimental in LangChain.'},
+{u:3,t:'Callbacks',d:'Hooks that watch events in chains and agents (BaseCallbackHandler); constructor-scoped or request-scoped; verbose flag.'},
+{u:3,t:'Token counting',d:'<code>get_openai_callback()</code> tracks prompt/completion tokens and cost.'},
+{u:3,t:'ConversationBufferMemory',d:'Stores the entire chat. No limit; short chats only.'},
+{u:3,t:'ConversationBufferWindowMemory',d:'Keeps only the last K interactions.'},
+{u:3,t:'ConversationSummaryMemory',d:'An LLM summarises the chat on the fly; saves tokens, may lose exact details, extra LLM call per save.'},
+{u:3,t:'ConversationSummaryBufferMemory',d:'Recent messages verbatim plus a summary of older ones, governed by max_token_limit.'},
+{u:3,t:'ConversationTokenBufferMemory',d:'Keeps recent messages up to a token limit; oldest dropped, nothing summarised.'},
+{u:3,t:'Chat message history',d:'Persisting messages in a database such as MongoDB so memory survives across sessions.'},
+{u:3,t:'Programmatic prompt optimisation',d:'Search for better prompts with a metric and examples instead of hand-tuning.'},
+{u:3,t:'Train / dev / test sets',d:'Train builds few-shot examples; dev compares prompts; test gives the final score and is used once.'},
+{u:3,t:'DSPy',d:'Declare a Signature (inputs to outputs) and module; optimisers compile prompts and demos against a metric.'},
+{u:3,t:'Signature (DSPy)',d:'The task shape: named inputs and outputs.'},
+{u:3,t:'AdalFlow',d:'Template with {{blanks}}, Generator (template + model), Component chaining steps; trains prompts via loss.'},
+{u:3,t:'TextGrad',d:'Textual gradient descent: an LLM critique acts as the gradient to edit a text Variable.'},
+{u:3,t:'TGD',d:'Textual Gradient Descent: the TextGrad optimiser that applies the critique to the variable.'},
+/* ---------------- UNIT 4 ---------------- */
+{u:4,t:'Diffusion model',d:'Learns to remove noise step by step. Forward process adds noise; reverse process generates.'},
+{u:4,t:'Latent space',d:'Compressed representation where moving between points gives smooth changes.'},
+{u:4,t:'Latent diffusion',d:'Diffusion run in latent space (Stable Diffusion) instead of pixels, saving compute.'},
+{u:4,t:'U-Net',d:'Denoising network that predicts the noise at each step.'},
+{u:4,t:'VAE decoder',d:'Turns the final latent into pixels (3D VAE for video).'},
+{u:4,t:'Text encoder (CLIP / T5)',d:'Converts the prompt to embeddings. SD 1.5: CLIP ViT-L/14 with a 77-token limit; SD 3 and FLUX add T5-XXL to read full sentences.'},
+{u:4,t:'Seed',d:'Starting random noise. Same seed + prompt + settings reproduces the image.'},
+{u:4,t:'CFG scale',d:'Classifier-Free Guidance: how strongly to follow the prompt. 1 ignores, 3 creative, 7 balanced default, 15 adheres, 30 strict.'},
+{u:4,t:'Denoising strength',d:'In img2img, how much noise is added to the input: 0 identical, 1 fully replaced.'},
+{u:4,t:'Sampler',d:'Algorithm for the denoising steps (Euler, DDIM, DPM++ 2M Karras, UniPC). Names with "a" (ancestral) add noise, less reproducible.'},
+{u:4,t:'Img2Img',d:'Start from a base image to guide style and composition.'},
+{u:4,t:'Inpainting',d:'Regenerate a masked region of an image.'},
+{u:4,t:'Outpainting',d:'Generate beyond the frame (Zoom Out, Custom Zoom).'},
+{u:4,t:'ControlNet',d:'Conditions generation on structure: OpenPose (pose), Depth, M-LSD (straight lines, architecture), Scribble.'},
+{u:4,t:'AUTOMATIC1111',d:'Popular open-source web UI for Stable Diffusion with extensions (ControlNet, DreamBooth); ComfyUI is node-based.'},
+{u:4,t:'X/Y/Z plot',d:'Script that renders a grid over parameter values to find the sweet spot.'},
+{u:4,t:'SD Upscale',d:'Tile-based upscaling: low denoising 0.1–0.2, CFG 8–15, 150–200+ steps.'},
+{u:4,t:'safetensors vs ckpt',d:'.safetensors cannot execute code; older .ckpt files can.'},
+{u:4,t:'DreamBooth',d:'Fine-tunes weights to teach a subject or style: 5–30 images, ~800 steps, rare trigger token (zwx), instance and class prompts, prior preservation.'},
+{u:4,t:'Textual Inversion',d:'Learns a new token embedding; weights unchanged; weaker than DreamBooth.'},
+{u:4,t:'LoRA',d:'Trains small low-rank adapter layers; cheap fine-tuning.'},
+{u:4,t:'Meta-prompting',d:'Using an LLM to write or improve the prompt for another model.'},
+{u:4,t:'InstructPix2Pix',d:'Edit an image by instruction ("make it night").'},
+{u:4,t:'Native multimodal image generation',d:'GPT-4o and Gemini draw inside the LLM: multi-turn consistency, but closed APIs (no seed or LoRA).'},
+{u:4,t:'DALL·E 3 in ChatGPT',d:'The LLM rewrites the user\'s prompt before sending it to the image model.'},
+{u:4,t:'Midjourney: format modifier',d:'State the medium (stock photo, oil painting, hieroglyph); it changes the look and objects.'},
+{u:4,t:'Midjourney: art style modifier',d:'Name an artist or movement. Avoid living artists for legal reasons.'},
+{u:4,t:'/describe',d:'Midjourney reverse-engineering: upload an image, get 4 prompt options. Open alternative: CLIP Interrogator.'},
+{u:4,t:'Quality boosters',d:'Words like 4k, very beautiful, trending on artstation placed at the end after a comma.'},
+{u:4,t:'--no (negative prompt)',d:'Removes a concept (--no frame). Shorthand for ::-0.5. Not always reliable.'},
+{u:4,t:'Weighted terms (::)',d:'Sets the weight of the preceding text; default 1; earlier words matter more. Van Gogh::0.8 and Dali::0.2 = 80/20 mix.'},
+{u:4,t:'Consistent characters',d:'Midjourney trick: two images side by side, upscale one, mask the other half, reprompt.'},
+{u:4,t:'Text-to-video',d:'Video diffusion: prompt (+ optional start image) to text encoder, video latent, space-time denoising, 3D VAE decoder.'},
+{u:4,t:'Space-time patches',d:'Small 3D cubes of video (area × a few frames) used as tokens by a Transformer.'},
+{u:4,t:'Temporal attention',d:'Each patch attends to neighbours across frames for consistency.'},
+{u:4,t:'3D VAE',d:'Compresses video in space and time so compute stays manageable.'},
+{u:4,t:'Image-to-video',d:'Animate a starting image; fixes composition and helps face consistency.'},
+{u:4,t:'GAN',d:'Generative Adversarial Network: a generator and a discriminator compete.'},
+{u:4,t:'Generator (G)',d:'Maps noise z to a fake sample G(z) to fool D.'},
+{u:4,t:'Discriminator (D)',d:'Binary classifier: real = 1, fake = 0, trained with binary cross-entropy.'},
+{u:4,t:'GAN value function',d:'V = ln D(x) + ln(1 − D(G(z))). D maximises, G minimises. Equilibrium D = 0.5, V = −1.386.'},
+{u:4,t:'Non-saturating generator loss',d:'L<sub>G</sub> = −ln D(G(z)): large when D is not fooled, gives stronger gradients.'},
+{u:4,t:'Latent distribution Z',d:'The noise space G samples from (the "art supply store" analogy); z is one sample (a shopping list).'},
+{u:4,t:'Mode collapse',d:'GAN failure where the generator produces few varied outputs.'},
+{u:4,t:'GAN vs diffusion',d:'GAN: one forward pass, fast, unstable training. Diffusion: many steps, slower, stable, text-guided.'},
+{u:4,t:'AI blog pipeline',d:'Interview user, research, outline, section writing with fitting context, style variants, image meta-prompts.'},
+{u:4,t:'Corporate Memphis',d:'Illustration style replicable by naming it in the prompt, no custom DreamBooth needed.'}
+];
+</script><script>/* ---------- tiny helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const fmt = (x, n = 4) => Number(x).toFixed(n);
+const softmax = (z, T = 1) => { const a = z.map(v => v / T), m = Math.max(...a), e = a.map(v => Math.exp(v - m)), s = e.reduce((p, c) => p + c, 0); return e.map(v => v / s); };
+
+/* ---------- tabs ---------- */
+const TABS = [
+  { id: 'home', t: 'Start here', g: 'Start', c: 'var(--home)' },
+  { id: 'unit-1', t: 'Unit 1: LLM basics', g: 'Units', c: 'var(--u1)', u: 1 },
+  { id: 'unit-2', t: 'Unit 2: Structured output', g: 'Units', c: 'var(--u2)', u: 2 },
+  { id: 'unit-3', t: 'Unit 3: RAG and agents', g: 'Units', c: 'var(--u3)', u: 3 },
+  { id: 'unit-4', t: 'Unit 4: Image and GANs', g: 'Units', c: 'var(--u4)', u: 4 },
+  { id: 'formulas', t: 'Formula sheet', g: 'Exam tools', c: 'var(--home)' },
+  { id: 'numericals', t: 'Numericals', g: 'Exam tools', c: 'var(--home)' },
+  { id: 'cases', t: 'Case studies', g: 'Exam tools', c: 'var(--home)' },
+  { id: 'diagrams', t: 'All diagrams', g: 'Exam tools', c: 'var(--home)' },
+  { id: 'keywords', t: 'Keywords', g: 'Revise', c: 'var(--home)' },
+  { id: 'flashcards', t: 'Flashcards', g: 'Revise', c: 'var(--home)' },
+  { id: 'papers', t: 'Practice papers', g: 'Revise', c: 'var(--home)' },
+];
+let done = store.get('peogai_done', {});
+function buildRail() {
+  const rail = $('#rail'); let last = '';
+  rail.innerHTML = `<div class="brand"><b>PEOGAI revision</b><span>UE24AM343AB5 · ESA</span></div>`;
+  TABS.forEach(t => {
+    if (t.g !== last) { rail.insertAdjacentHTML('beforeend', `<div class="grp">${t.g}</div>`); last = t.g; }
+    rail.insertAdjacentHTML('beforeend', `<a class="tab" href="#${t.id}" data-id="${t.id}" style="--tc:${t.c}"><span class="dot"></span>${t.t}<span class="done" id="dn-${t.id}">${done[t.id] ? '✓ revised' : ''}</span></a>`);
+  });
+  rail.insertAdjacentHTML('beforeend', `<button class="themebtn" id="themebtn" type="button">Toggle light / dark</button>`);
+  $('#themebtn').onclick = () => { const r = document.documentElement; const cur = r.dataset.theme || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'); r.dataset.theme = cur === 'dark' ? 'light' : 'dark'; store.set('peogai_theme', r.dataset.theme); };
+  const th = store.get('peogai_theme', null); if (th) document.documentElement.dataset.theme = th;
+}
+function route() {
+  const id = (location.hash || '#home').slice(1);
+  const tab = TABS.find(t => t.id === id) || TABS[0];
+  $$('section.tabpage').forEach(s => s.hidden = s.id !== 'tab-' + tab.id);
+  $$('#rail a.tab').forEach(a => a.removeAttribute('aria-current'));
+  const cur = $(`#rail a[data-id="${tab.id}"]`); if (cur) cur.setAttribute('aria-current', 'page');
+  document.body.dataset.unit = tab.u || '';
+  document.title = 'PEOGAI master revision · ' + tab.t;
+  window.scrollTo(0, 0);
+  if (tab.id === 'flashcards') fcRender();
+}
+function toggleDone(id) { done[id] = !done[id]; store.set('peogai_done', done); const el = $('#dn-' + id); if (el) el.textContent = done[id] ? '✓ revised' : ''; $$(`button[data-done="${id}"]`).forEach(b => b.textContent = done[id] ? 'Marked revised ✓' : 'Mark unit as revised'); }
+function wireDone() { $$('button[data-done]').forEach(b => { const id = b.dataset.done; b.textContent = done[id] ? 'Marked revised ✓' : 'Mark unit as revised'; b.onclick = () => toggleDone(id); }); }
+
+/* ---------- SVG diagram toolkit ---------- */
+const NS_DEFS = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>`;
+let _sid=0;
+const svgWrap = (w, h, inner) => { const id='ah'+(++_sid); return `<svg viewBox="0 0 ${w} ${h}" role="img" xmlns="http://www.w3.org/2000/svg">${NS_DEFS.replace('id="ah"','id="'+id+'"')}${inner.split('url(#ah)').join('url(#'+id+')')}</svg>`; };
+function txt(x, y, s, o = {}) { const lines = String(s).split('\n'); const fs = o.fs || 13; const lh = fs * 1.25; const y0 = y - ((lines.length - 1) * lh) / 2; return `<text x="${x}" y="${y0}" text-anchor="${o.anchor || 'middle'}" dominant-baseline="central" font-size="${fs}" ${o.b ? 'font-weight="600"' : ''} ${o.fill ? `style="fill:${o.fill}"` : ''}>` + lines.map((l, i) => `<tspan x="${x}" dy="${i ? lh : 0}">${esc(l)}</tspan>`).join('') + '</text>'; }
+const box = (x, y, w, h, t, o = {}) => `<rect class="nodebox ${o.alt ? 'alt' : ''}" x="${x}" y="${y}" width="${w}" height="${h}" rx="9" ${o.stroke ? `style="stroke:${o.stroke}"` : ''}/>` + txt(x + w / 2, y + h / 2, t, { fs: o.fs || 13, b: o.b });
+const arr = (x1, y1, x2, y2, dash) => `<path class="arrow" d="M${x1} ${y1}L${x2} ${y2}" marker-end="url(#ah)" ${dash ? 'stroke-dasharray="5 4"' : ''}/>`;
+function flow(nodes, o = {}) {
+  const w = o.w || 118, h = o.h || 58, gx = o.gx || 34, gy = o.gy || 46, per = o.per || nodes.length;
+  const rows = Math.ceil(nodes.length / per), W = per * w + (per - 1) * gx + 20, H = rows * h + (rows - 1) * gy + 20 + (o.extraH || 0);
+  let s = '';
+  nodes.forEach((n, i) => {
+    const r = Math.floor(i / per), c0 = i % per, c = (r % 2 && o.snake) ? per - 1 - c0 : c0;
+    const x = 10 + c * (w + gx), y = 10 + r * (h + gy);
+    n._x = x; n._y = y; s += box(x, y, w, h, n.t, { alt: n.alt, fs: o.fs, b: n.b });
+  });
+  nodes.forEach((n, i) => {
+    if (i === nodes.length - 1) return; const m = nodes[i + 1];
+    if (n._y === m._y) { const dir = m._x > n._x ? 1 : -1; s += arr(n._x + (dir > 0 ? w : 0) + dir * 2, n._y + h / 2, m._x + (dir > 0 ? 0 : w) - dir * 2, m._y + h / 2); }
+    else s += arr(n._x + w / 2, n._y + h + 2, m._x + w / 2, m._y - 2);
+  });
+  return svgWrap(W, H, s + (o.after ? o.after(W, H) : ''));
+}
+const vflow = (nodes, o = {}) => { const w = o.w || 190, h = o.h || 34, g = o.g || 20; let s = ''; nodes.forEach((n, i) => { const y = 8 + i * (h + g); s += box(8, y, w, h, n.t, { alt: n.alt, fs: o.fs || 12.5 }); if (i < nodes.length - 1) s += arr(8 + w / 2, y + h + 1, 8 + w / 2, y + h + g - 1); }); return { svg: s, W: w + 16, H: nodes.length * (h + g) - g + 16 }; };
+
+/* ---------- diagrams registry ---------- */
+const DG = {};
+const addDG = (id, unit, title, cap, fn) => DG[id] = { unit, title, cap, fn };
+
+addDG('nested', 1, 'AI, ML, DL, GenAI and LLMs', 'Each ring is a subset of the one around it. GenAI creates new content; LLMs are the language-focused GenAI models, built on Transformers.', () => {
+  const rings = [['Artificial Intelligence', 150, 0.12], ['Machine Learning', 118, 0.18], ['Deep Learning', 88, 0.26], ['Generative AI', 58, 0.36], ['LLMs', 30, 0.5]];
+  let s = ''; rings.forEach(([n, r, a]) => { s += `<circle cx="190" cy="${170 - (150 - r) * .0 - (150 - r) * 0}" r="${r}" style="fill:var(--c);fill-opacity:${a};stroke:var(--c)"/>`; });
+  const ys = [34, 68, 102, 134, 168]; rings.forEach(([n], i) => s += txt(190, ys[i] + 2, n, { fs: i === 4 ? 12 : 13, b: true }));
+  s += txt(420, 60, 'Examples', { fs: 14, b: true, anchor: 'start' }) + txt(420, 90, 'AI: rule-based expert systems', { anchor: 'start' }) + txt(420, 114, 'ML: supervised classifiers', { anchor: 'start' }) + txt(420, 138, 'DL: CNNs, RNNs', { anchor: 'start' }) + txt(420, 162, 'GenAI: GANs, VAEs, Transformers, diffusion', { anchor: 'start' }) + txt(420, 186, 'LLMs: GPT, BERT, Llama, Gemini', { anchor: 'start' });
+  return svgWrap(720, 330, s);
+});
+addDG('textpipe', 1, 'From text to next token', 'What happens inside one generation step. Temperature, Top-K and Top-P act on the logits, outside the prompt.', () => flow([
+  { t: 'Prompt\ntext' }, { t: 'Tokenizer\n(BPE)' }, { t: 'Token IDs' }, { t: 'Embeddings\n+ position' }, { t: 'Transformer\nlayers', alt: 1 }, { t: 'Logits\n(one per token)' }, { t: 'Softmax\nwith T', alt: 1 }, { t: 'Top-K / Top-P\nsampling', alt: 1 }, { t: 'Next token\n(repeat)' }], { per: 5, w: 120, gx: 28 }));
+addDG('attention', 1, 'Scaled dot-product attention', 'Order of operations to memorise: multiply, scale, softmax, then multiply by V.', () => flow([
+  { t: 'Input X' }, { t: 'Q = XWq\nK = XWk\nV = XWv' }, { t: 'S = Q·Kᵀ', alt: 1 }, { t: 'Divide by √dk', alt: 1 }, { t: 'Softmax\n(row-wise)', alt: 1 }, { t: 'Z = A·V' }], { per: 6, w: 112, gx: 26, h: 64 }));
+addDG('transformer', 1, 'Transformer: encoder and decoder', 'Encoder: self-attention sees all positions. Decoder: masked self-attention hides the future, cross-attention reads the encoder output.', () => {
+  const e = vflow([{ t: 'Embedding + Positional enc.' }, { t: 'Multi-head self-attention', alt: 1 }, { t: 'Add & Layer norm' }, { t: 'Feed-forward network', alt: 1 }, { t: 'Add & Layer norm' }], { w: 220 });
+  const d = vflow([{ t: 'Embedding + Positional enc.' }, { t: 'Masked multi-head attention', alt: 1 }, { t: 'Add & Layer norm' }, { t: 'Cross-attention (K,V from encoder)', alt: 1 }, { t: 'Add & Layer norm' }, { t: 'Feed-forward + Add & Norm', alt: 1 }, { t: 'Linear + Softmax' }], { w: 250 });
+  const H = Math.max(e.H, d.H) + 36, W = e.W + d.W + 110;
+  return svgWrap(W, H, txt(8 + 110, 12, 'ENCODER (x6)', { fs: 12, b: true }) + `<g transform="translate(0,26)">${e.svg}</g>` + txt(e.W + 90 + 125, 12, 'DECODER (x6)', { fs: 12, b: true }) + `<g transform="translate(${e.W + 80},26)">${d.svg}</g>` + arr(8 + 220, 26 + 20 + 3 * 54 + 17, e.W + 78, 26 + 20 + 3 * 54 + 17, true));
+});
+addDG('archs', 1, 'Three LLM architectures', 'Pick by task: understand (encoder), generate (decoder), transform one sequence into another (encoder-decoder).', () => {
+  const col = (x, title, lines, sub) => box(x, 10, 210, 40, title, { b: 1, alt: 1 }) + lines.map((l, i) => box(x, 62 + i * 48, 210, 38, l)).join('') + txt(x + 105, 62 + lines.length * 48 + 14, sub, { fs: 12 });
+  return svgWrap(720, 300, col(6, 'Encoder-only: BERT', ['Bidirectional self-attention', '[CLS] token, masked LM', 'Fine-tune for tasks'], 'Classification, NER, search') + col(256, 'Decoder-only: GPT', ['Causal (masked) attention', 'Predicts next token', 'Autoregressive'], 'Chat, text generation') + col(506, 'Encoder-decoder: T5, BART', ['Encoder reads input', 'Decoder writes output', 'Pre-train: corrupt + rebuild'], 'Translation, summarisation'));
+});
+addDG('tempbars', 1, 'Temperature reshapes the distribution', 'Logits [2.5, 2.0, 1.0, 0.0]. Low T sharpens (near greedy), T = 1 is unchanged, high T flattens (more random).', () => {
+  const z = [2.5, 2.0, 1.0, 0.0], Ts = [0.3, 1, 2]; let s = ''; const bw = 34, gap = 12;
+  Ts.forEach((T, gi) => { const p = softmax(z, T), x0 = 30 + gi * 230; s += txt(x0 + 80, 16, 'T = ' + T, { b: 1 }); p.forEach((v, i) => { const h = v * 150, x = x0 + i * (bw + gap); s += `<rect x="${x}" y="${190 - h}" width="${bw}" height="${h}" rx="4" style="fill:var(--c);fill-opacity:${.45 + .15 * (3 - i) / 3}"/>` + txt(x + bw / 2, 190 - h - 9, v.toFixed(2), { fs: 11 }) + txt(x + bw / 2, 204, 'ABCD'[i], { fs: 12 }); }); });
+  return svgWrap(720, 222, s);
+});
+addDG('ladder', 1, 'Prompting techniques ladder', 'From simplest to most structured. CoT = a chain, ToT = a tree with search and backtracking, GoT = a graph that can merge thoughts.', () => flow([
+  { t: 'Zero-shot\nno examples' }, { t: 'One-shot\n1 example' }, { t: 'Few-shot\nseveral examples' }, { t: 'Chain of\nThought', alt: 1 }, { t: 'Tree of\nThoughts', alt: 1 }, { t: 'Graph of\nThoughts', alt: 1 }], { per: 6, w: 104, gx: 24 }));
+addDG('rlhf', 1, 'Alignment: RLHF', 'Human preferences train a reward model; the policy is then optimised against it. RLAIF (Anthropic, Constitutional AI) replaces human labels with AI feedback guided by a constitution.', () => flow([
+  { t: 'Supervised\nfine-tuning' }, { t: 'Humans rank\noutputs' }, { t: 'Train reward\nmodel', alt: 1 }, { t: 'Optimise policy\nwith RL (PPO)', alt: 1 }, { t: 'Aligned\nmodel' }], { per: 5, w: 120, gx: 30 }));
+
+addDG('slide', 2, 'Sliding window chunking', 'Window W = 5, step S = 2 on a 10-character string: overlap = W − S = 3. Chunks start at 0, 2, 4; the final character J is missed unless a partial chunk is kept.', () => {
+  const t = 'ABCDEFGHIJ'.split(''); let s = ''; t.forEach((c, i) => s += `<rect x="${20 + i * 44}" y="14" width="40" height="34" rx="5" class="nodebox alt"/>` + txt(40 + i * 44, 31, c, { b: 1 }));
+  const wins = [[0, 'C1: ABCDE'], [2, 'C2: CDEFG'], [4, 'C3: EFGHI'], [6, 'C4 (partial): GHIJ']];
+  wins.forEach(([st, l], k) => { const len = st === 6 ? 4 : 5; s += `<rect x="${20 + st * 44}" y="${66 + k * 34}" width="${len * 44 - 4}" height="26" rx="6" style="fill:var(--c);fill-opacity:${k === 3 ? .18 : .32};stroke:var(--c)${k === 3 ? ';stroke-dasharray:4 3' : ''}"/>` + txt(24 + st * 44 + (len * 44) / 2, 79 + k * 34, l, { fs: 12, b: 1 }); });
+  s += txt(420, 195, 'overlap = 5 − 2 = 3 (60%)', { fs: 13, b: 1 });
+  return svgWrap(480, 205, s);
+});
+addDG('chains', 2, 'Four ways to combine long documents', 'Stuff = everything in one call. Map-reduce = summarise each chunk in parallel, then merge. Refine = update a running summary sequentially. Map re-rank = answer each chunk with a score, keep the best.', () => {
+  const small = (x, y, t, alt) => box(x, y, 64, 30, t, { alt, fs: 11 });
+  let s = txt(90, 16, 'Stuff', { b: 1 }) + small(10, 30, 'c1 c2 c3', 1) + arr(42, 60, 42, 84) + small(10, 86, 'LLM') + arr(42, 116, 42, 138) + small(10, 140, 'Output');
+  s += txt(290, 16, 'Map-reduce', { b: 1 }) + [0, 1, 2].map(i => small(180 + i * 70, 30, 'c' + (i + 1), 1) + arr(212 + i * 70, 60, 212 + i * 70, 78) + small(180 + i * 70, 80, 'sum' + (i + 1))).join('') + [0, 1, 2].map(i => arr(212 + i * 70, 112, 290, 136)).join('') + box(250, 138, 80, 30, 'reduce', { alt: 1, fs: 11 });
+  s += txt(560, 16, 'Refine', { b: 1 }) + small(430, 30, 'c1', 1) + arr(494, 45, 520, 45) + small(522, 30, 'sum1') + arr(586, 45, 612, 45) + small(614, 30, '+ c2 → sum2', 0) + arr(646, 60, 646, 90) + small(614, 92, '+ c3 → sum3') + arr(646, 122, 646, 144) + small(614, 146, 'Output');
+  s += txt(590, 195, 'Map re-rank: run each chunk, score confidence, pick best answer', { fs: 12 });
+  return svgWrap(720, 215, s);
+});
+addDG('lcel', 2, 'A LangChain chain (LCEL)', 'prompt | model | parser. The format instructions from the parser are placed in the prompt so the model returns parseable output.', () => flow([
+  { t: 'Prompt\ntemplate\n{placeholders}' }, { t: 'Chat model\n(System / Human / AI)', alt: 1 }, { t: 'Output parser\n(JSON, list, Pydantic)', alt: 1 }, { t: 'Structured\nresult' }], { w: 150, h: 70, gx: 40, after: (W) => `<path class="arrow" d="M${10 + 3 * 190 - 100} 92 C ${W - 200} 128, 150 128, 80 92" stroke-dasharray="5 4" marker-end="url(#ah)"/>` + txt(W / 2, 134, 'get_format_instructions() goes back into the prompt', { fs: 11.5 }) , extraH: 40 }));
+addDG('chunktypes', 2, 'Chunking strategies at a glance', 'Choose by structure vs meaning. Overlap protects ideas that straddle a boundary.', () => {
+  const rows = [['Fixed-size', 'Simple, predictable', 'Cuts mid-sentence'], ['Sliding window', 'Overlap keeps context', 'Redundant tokens'], ['Sentence-based', 'Natural units', 'Uneven sizes'], ['Recursive', 'Paragraph, sentence, word fallback', 'Sizes vary'], ['Semantic', 'Splits where meaning shifts', 'Slower, costlier']];
+  let s = box(10, 8, 140, 30, 'Strategy', { b: 1, alt: 1 }) + box(158, 8, 240, 30, 'Strength', { b: 1, alt: 1 }) + box(406, 8, 200, 30, 'Watch out', { b: 1, alt: 1 });
+  rows.forEach((r, i) => { const y = 46 + i * 38; s += box(10, y, 140, 32, r[0], { fs: 12.5 }) + box(158, y, 240, 32, r[1], { fs: 12.5 }) + box(406, y, 200, 32, r[2], { fs: 12.5 }); });
+  return svgWrap(620, 244, s);
+});
+
+addDG('rag', 3, 'RAG pipeline', 'Ingestion happens once, offline. The query path runs on every question. The same embedding model must embed both chunks and questions.', () => {
+  let s = txt(10, 14, 'INGESTION', { anchor: 'start', fs: 12, b: 1 });
+  const a = ['Documents', 'Chunk', 'Embed', 'Vector DB'], b = ['Question', 'Embed query', 'Retrieve top-k', 'Augment prompt', 'LLM answer'];
+  a.forEach((t, i) => { s += box(10 + i * 150, 28, 120, 46, t, { alt: i > 0 && i < 3 }); if (i < 3) s += arr(132 + i * 150, 51, 158 + i * 150, 51); });
+  s += txt(10, 106, 'QUERY', { anchor: 'start', fs: 12, b: 1 });
+  b.forEach((t, i) => { s += box(10 + i * 142, 120, 116, 46, t, { alt: i === 2 }); if (i < 4) s += arr(128 + i * 142, 143, 150 + i * 142, 143); });
+  s += arr(10 + 3 * 150 + 60, 76, 10 + 2 * 142 + 58, 118, true) + txt(430, 196, 'Retrieval reads the vector DB built during ingestion', { fs: 12 });
+  return svgWrap(740, 210, s);
+});
+addDG('ivf', 3, 'IVF: cluster first, then search', 'Query goes to the nearest centroid (nprobe = 1) and FLAT search runs only inside that cluster. nprobe = k equals FLAT with 100% recall.', () => {
+  const A = [[70, 100], [95, 130], [60, 150], [100, 85]], B = [[270, 120], [300, 150], [250, 160], [290, 95]], Q = [150, 125];
+  let s = `<circle cx="80" cy="120" r="62" style="fill:var(--c);fill-opacity:.12;stroke:var(--c)"/><circle cx="278" cy="128" r="62" style="fill:var(--c);fill-opacity:.07;stroke:var(--muted);stroke-dasharray:4 3"/>`;
+  A.forEach(p => s += `<circle cx="${p[0]}" cy="${p[1]}" r="5" style="fill:var(--c)"/>`); B.forEach(p => s += `<circle cx="${p[0]}" cy="${p[1]}" r="5" style="fill:var(--muted)"/>`);
+  s += `<path d="M80 120l-9 9M71 120l9 9" style="stroke:var(--ink);stroke-width:2"/><path d="M278 128l-9 9M269 128l9 9" style="stroke:var(--ink);stroke-width:2"/>`;
+  s += `<path d="M${Q[0]} ${Q[1] - 9}l8 14h-16z" style="fill:var(--bad)"/>` + txt(Q[0], Q[1] + 22, 'query', { fs: 12 }) + txt(80, 40, 'Cluster A (probed)', { b: 1, fs: 12 }) + txt(278, 40, 'Cluster B (skipped)', { fs: 12 }) + txt(80, 206, 'centroid ✕', { fs: 11.5 });
+  s += arr(Q[0] - 8, Q[1] - 2, 112, 118);
+  s += txt(520, 70, '1 Train: k-means → k centroids', { anchor: 'start', fs: 13 }) + txt(520, 100, '2 Index: assign to nearest centroid', { anchor: 'start', fs: 13 }) + txt(520, 130, '3 Query: pick nprobe nearest centroids', { anchor: 'start', fs: 13 }) + txt(520, 160, '4 FLAT search inside only', { anchor: 'start', fs: 13 }) + txt(520, 200, 'Rule of thumb: k ≈ √N', { anchor: 'start', fs: 13, b: 1 });
+  return svgWrap(780, 230, s);
+});
+addDG('hnsw', 3, 'HNSW: layers like a skip list', 'Enter at the top sparse layer, move greedily to the closest node, drop a layer, repeat down to Layer 0 and return top-k. ef_search is the candidate-list size.', () => {
+  const L = [[2, [[300, 40]]], [1, [[140, 110], [300, 110], [470, 110]]], [0, [[60, 180], [140, 180], [220, 180], [300, 180], [380, 180], [470, 180], [550, 180]]]];
+  let s = ''; L.forEach(([l, ns]) => { const y = ns[0][1]; s += txt(10, y, 'Layer ' + l, { anchor: 'start', fs: 12, b: 1 }) + `<line x1="40" x2="590" y1="${y}" y2="${y}" style="stroke:var(--line)"/>`; ns.forEach((n, i) => { if (i) s += `<line x1="${ns[i - 1][0]}" y1="${y}" x2="${n[0]}" y2="${n[1]}" style="stroke:var(--muted);stroke-width:1.4"/>`; }); });
+  L.forEach(([l, ns]) => ns.forEach(n => s += `<circle cx="${n[0]}" cy="${n[1]}" r="8" style="fill:var(--c)"/>`));
+  s += `<line x1="300" y1="48" x2="300" y2="172" style="stroke:var(--bad);stroke-dasharray:5 4;stroke-width:1.6" marker-end="url(#ah)"/>` + txt(430, 62, 'enter here, go greedy', { fs: 12 }) + txt(520, 222, 'ℓ = ⌊ −ln(u) × mL ⌋ , mL = 1 / ln M', { fs: 12.5, b: 1 });
+  return svgWrap(640, 240, s);
+});
+addDG('react', 3, 'ReAct loop', 'Reason and act in turns until the model can answer. The scratchpad of Thought/Action/Observation is the shared context.', () => {
+  let s = box(250, 8, 140, 44, 'Thought', { alt: 1 }) + box(470, 80, 140, 44, 'Action\n(tool + input)') + box(250, 150, 140, 44, 'Observation', { alt: 1 }) + box(30, 80, 140, 44, 'Final answer', { b: 1 });
+  s += arr(392, 30, 520, 78) + arr(520, 126, 392, 172) + arr(248, 172, 150, 126) + arr(150, 80, 248, 36, true) + txt(120, 160, 'enough info?', { fs: 12 }) + txt(430, 205, 'Tools: Search, Calculator, DB, CSV agent', { fs: 12 });
+  return svgWrap(640, 215, s);
+});
+addDG('plan', 3, 'Plan-and-Execute (BabyAGI, AutoGPT)', 'ReAct uses one LLM for both jobs. Plan-and-Execute splits a planner and an executor around shared state. BabyAGI runs execution, task-creation and prioritisation agents in a loop, storing results in Chroma/Weaviate.', () => {
+  let s = box(10, 20, 150, 60, 'Planner LLM\ncreates + orders tasks', { alt: 1 }) + box(250, 20, 150, 60, 'Executor LLM\nuses tools', { alt: 1 }) + box(130, 120, 190, 50, 'Shared state: objective,\ncurrent + completed tasks') + arr(162, 50, 248, 50) + arr(325, 82, 250, 120) + arr(120, 120, 80, 82);
+  s += box(470, 8, 190, 40, 'execution_agent') + box(470, 66, 190, 40, 'task_creation_agent') + box(470, 124, 190, 40, 'prioritization_agent') + txt(565, 188, 'loop + vector DB memory', { fs: 12 }) + arr(565, 50, 565, 64) + arr(565, 108, 565, 122);
+  return svgWrap(690, 205, s);
+});
+addDG('memory', 3, 'Which memory to pick', 'Window keeps the last K turns; token buffer cuts by tokens; summary compresses; summary-buffer keeps recent turns exact plus a summary of older ones.', () => {
+  const rows = [['ConversationBufferMemory', 'Everything', 'No limit', 'Short chats'], ['…BufferWindowMemory', 'Last K', 'K', 'Recent context only'], ['…SummaryMemory', 'Summary', 'Compressed', 'Long chats, saves tokens'], ['…SummaryBufferMemory', 'Recent + summary', 'max_token_limit', 'Detail + older context'], ['…TokenBufferMemory', 'Recent', 'max_token_limit', 'Strict token budget']];
+  let s = [['Type', 10, 190], ['Keeps', 204, 120], ['Limit', 328, 120], ['Best for', 452, 190]].map(([t, x, w]) => box(x, 8, w, 30, t, { b: 1, alt: 1 })).join('');
+  rows.forEach((r, i) => { const y = 44 + i * 36, xs = [[10, 190], [204, 120], [328, 120], [452, 190]]; r.forEach((c, j) => s += box(xs[j][0], y, xs[j][1], 30, c, { fs: 11.5 })); });
+  return svgWrap(660, 232, s);
+});
+addDG('optloop', 3, 'Prompt optimisation loop', 'DSPy, AdalFlow and TextGrad all follow this loop. You must define the metric first. Never touch the test set while optimising.', () => flow([
+  { t: 'Task +\nexamples' }, { t: 'Generate\ncandidate prompts' }, { t: 'Run on\ndev examples', alt: 1 }, { t: 'Score with\nmetric', alt: 1 }, { t: 'Keep best,\nimprove', alt: 1 }, { t: 'Final score\non test set' }], { per: 6, w: 104, gx: 22, h: 62 }));
+addDG('indexchoice', 3, 'Choosing a vector index', 'Decision framework from the slides: FLAT for exact or small, IVF for large with memory limits, HNSW for production RAG.', () => {
+  let s = box(220, 6, 220, 44, 'Need exact results\nor N < 50K?', { alt: 1 }) + box(20, 100, 180, 50, 'FLAT\n(IndexFlatL2)') + box(240, 82, 200, 44, 'Large (100K–10M)\nand memory-limited?', { alt: 1 }) + box(250, 170, 180, 50, 'IVF (IndexIVFFlat)\ntune nprobe') + box(480, 100, 190, 66, 'HNSW (IndexHNSWFlat)\nproduction RAG, high recall\ntune ef_search');
+  s += arr(220, 40, 110, 98) + txt(130, 62, 'yes', { fs: 12 }) + arr(330, 52, 335, 80) + txt(352, 68, 'no', { fs: 12 }) + arr(340, 128, 340, 168) + txt(360, 148, 'yes', { fs: 12 }) + arr(442, 106, 478, 120) + txt(462, 98, 'no', { fs: 12 });
+  return svgWrap(690, 235, s);
+});
+
+addDG('diffusion', 4, 'Diffusion: forward and reverse', 'Forward adds noise in many small steps. The trained network reverses it step by step, guided by the text prompt.', () => {
+  let s = ''; for (let i = 0; i < 6; i++) { const x = 20 + i * 112, n = i / 5; s += `<rect x="${x}" y="40" width="84" height="64" rx="8" style="fill:var(--c);fill-opacity:${1 - .8 * n};stroke:var(--c)"/>` + `<g style="opacity:${n}">` + [...Array(14)].map((_, k) => `<circle cx="${x + 8 + ((k * 37 + i * 11) % 68)}" cy="${48 + ((k * 23 + i * 7) % 50)}" r="2.2" style="fill:var(--muted)"/>`).join('') + '</g>' + txt(x + 42, 120, i === 0 ? 'x₀ real image' : i === 5 ? 'x_T noise' : 'x' + i, { fs: 12 }); }
+  s += arr(30, 20, 650, 20) + txt(340, 10, 'Forward: add noise', { fs: 12, b: 1 }) + arr(650, 150, 30, 150) + txt(340, 168, 'Reverse: denoise with prompt guidance', { fs: 12, b: 1 });
+  return svgWrap(700, 182, s);
+});
+addDG('sd', 4, 'Stable Diffusion (latent diffusion)', 'Noise and denoising happen in a compressed latent space, which is why it is called latent diffusion. Seed fixes the starting noise; CFG sets how strongly the prompt steers.', () => flow([
+  { t: 'Prompt text' }, { t: 'Text encoder\n(CLIP / T5)', alt: 1 }, { t: 'Random latent\nnoise (seed)' }, { t: 'U-Net denoises\nN steps (CFG)', alt: 1 }, { t: 'VAE decoder' }, { t: 'Image\npixels' }], { per: 6, w: 108, gx: 24, h: 62 }));
+addDG('gan', 4, 'GAN training loop', 'D maximises V (learn to tell real from fake). G minimises it, or in practice minimises −ln D(G(z)), to fool D. Equilibrium: D = 0.5.', () => {
+  let s = box(10, 20, 90, 44, 'Noise z', {}) + arr(102, 42, 140, 42) + box(142, 20, 100, 44, 'Generator G', { alt: 1 }) + arr(244, 42, 290, 42) + box(292, 20, 90, 44, 'G(z) fake') + box(292, 110, 90, 44, 'x real') + arr(384, 42, 430, 80) + arr(384, 132, 430, 96) + box(432, 62, 120, 50, 'Discriminator D\n(binary classifier)', { alt: 1 }) + arr(554, 87, 590, 87) + box(592, 62, 90, 50, 'Real = 1\nFake = 0');
+  s += `<path class="arrow" d="M640 112 C 640 190, 190 190, 190 66" stroke-dasharray="5 4" marker-end="url(#ah)"/>` + txt(410, 184, 'gradient back to G, and to D', { fs: 12 });
+  return svgWrap(700, 205, s);
+});
+addDG('video', 4, 'Text-to-video pipeline', 'Same idea as images, plus time. Space-time patches are small 3D cubes of video (area × a few frames) that a Transformer treats like tokens.', () => flow([
+  { t: 'Prompt\n(+ start image)' }, { t: 'Text encoder\nT5 / LLM', alt: 1 }, { t: 'Video latent\nnoise: frames×H×W' }, { t: 'Denoise with\nspace + time\nattention', alt: 1 }, { t: '3D VAE\ndecoder' }, { t: 'Frames\n(+ audio)' }], { per: 6, w: 108, gx: 24, h: 70 }));
+addDG('blog', 4, 'AI blog-writing pipeline', 'One big prompt is generic. Splitting the work gives control, grounding and testability. Meta-prompting lets the LLM write the image prompt.', () => flow([
+  { t: 'Interview\nthe user' }, { t: 'Topic research\n(search + summarise)' }, { t: 'Generate\noutline', alt: 1 }, { t: 'Write each section\nwith context that fits', alt: 1 }, { t: 'Style prompt\nvariants' }, { t: 'Meta-prompt\nimage prompts', alt: 1 }], { per: 6, w: 108, gx: 24, h: 70 }));
+addDG('mj', 4, 'Midjourney: ten core techniques', 'Format, art style, reverse engineering (/describe), quality boosters, negative prompts (--no = ::-0.5), weighted terms (::), image prompting, inpainting, outpainting (Zoom Out), consistent characters.', () => {
+  const t = ['1 Format\nmodifiers', '2 Art style\nmodifiers', '3 Reverse\nengineering', '4 Quality\nboosters', '5 Negative\nprompts', '6 Weighted\nterms', '7 Image\nprompting', '8 Inpainting', '9 Outpainting', '10 Consistent\ncharacters']; let s = '';
+  t.forEach((x, i) => { s += box(10 + (i % 5) * 134, 10 + Math.floor(i / 5) * 72, 120, 56, x, { alt: i % 2 === 0, fs: 12.5 }); }); return svgWrap(690, 150, s);
+});
+addDG('ft', 4, 'Fine-tuning image models', 'DreamBooth updates weights (5–30 images, ~800 steps, trigger token like zwx). Textual Inversion learns only an embedding. LoRA trains small low-rank layers.', () => {
+  const r = [['DreamBooth', 'Updates model weights', '~2 GB model, most common'], ['Textual Inversion', 'New token embedding', 'Weights unchanged, weaker'], ['LoRA', 'Small low-rank layers', 'Cheap, promising'], ['Hypernetworks', 'Net that generates layers', 'Experimental']];
+  let s = box(10, 8, 150, 30, 'Method', { b: 1, alt: 1 }) + box(168, 8, 220, 30, 'How it works', { b: 1, alt: 1 }) + box(396, 8, 230, 30, 'Notes', { b: 1, alt: 1 });
+  r.forEach((row, i) => s += box(10, 46 + i * 38, 150, 32, row[0], { fs: 12.5 }) + box(168, 46 + i * 38, 220, 32, row[1], { fs: 12.5 }) + box(396, 46 + i * 38, 230, 32, row[2], { fs: 12.5 }));
+  return svgWrap(640, 204, s);
+});
+
+function fillDiagrams() {
+  $$('figure.diagram[data-dg]').forEach(f => { const d = DG[f.dataset.dg]; if (!d) return; f.innerHTML = `<h4>${d.title}</h4><div class="svgwrap">${d.fn()}</div><figcaption>${d.cap}</figcaption>`; });
+}
+function buildGallery() {
+  const host = $('#gallery'); const unit = host.dataset.f || 'all';
+  host.innerHTML = Object.entries(DG).filter(([, d]) => unit === 'all' || String(d.unit) === unit).map(([id, d]) => `<div style="--c:var(--u${d.unit})"><span class="pill" style="background:color-mix(in srgb,var(--u${d.unit}) 14%,var(--surface));color:var(--u${d.unit})">Unit ${d.unit}</span><figure class="diagram" data-dg="${id}" style="--c:var(--u${d.unit})"></figure></div>`).join('');
+  fillDiagrams();
+}
+function wireGallery() { $$('#gal-filters button').forEach(b => b.onclick = () => { $$('#gal-filters button').forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); $('#gallery').dataset.f = b.dataset.f; buildGallery(); }); }
+
+/* ---------- calculators ---------- */
+function calcSoftmax() {
+  const z = $('#cs-z').value.split(',').map(Number).filter(v => !isNaN(v)); const T = Number($('#cs-t').value), P = Number($('#cs-p').value), K = Number($('#cs-k').value);
+  $('#cs-tv').textContent = T.toFixed(2); $('#cs-pv').textContent = P.toFixed(2);
+  const p = softmax(z, T), idx = p.map((v, i) => i).sort((a, b) => p[b] - p[a]);
+  let cum = 0, keepP = []; for (const i of idx) { keepP.push(i); cum += p[i]; if (cum >= P) break; }
+  const keepK = idx.slice(0, K);
+  $('#cs-out').innerHTML = `<div class="tablewrap"><table><tr><th>Token</th><th>Logit</th><th class="n">Prob at T</th><th>Distribution</th><th>Top-K</th><th>Top-P</th></tr>` + z.map((v, i) => `<tr><td>${'ABCDEFGH'[i]}</td><td>${v}</td><td class="n">${p[i].toFixed(4)}</td><td style="min-width:120px"><div class="bar"><i style="width:${p[i] * 100}%"></i></div></td><td>${keepK.includes(i) ? '✓' : ''}</td><td>${keepP.includes(i) ? '✓' : ''}</td></tr>`).join('') + `</table></div><p class="mini">Top-P keeps the smallest set whose cumulative probability reaches ${P.toFixed(2)} (here ${keepP.length} token${keepP.length > 1 ? 's' : ''}, mass ${cum.toFixed(4)}). After K/P filtering, probabilities are renormalised before sampling.</p>`;
+}
+function calcChunk() {
+  const L = +$('#cc-l').value, W = +$('#cc-w').value, S = +$('#cc-s').value; if (!(L > 0 && W > 0 && S > 0)) return;
+  const full = L >= W ? Math.floor((L - W) / S) + 1 : 0; const n = Math.ceil(Math.max(L - W, 0) / S) + 1; const lastStart = (n - 1) * S; const last = L - lastStart;
+  const total = (n - 1) * W + Math.min(last, W);
+  $('#cc-out').innerHTML = `<div class="stat"><div><b>${Math.max(W - S, 0)}</b><span>overlap tokens (${(Math.max(W - S, 0) / W * 100).toFixed(1)}%)</span></div><div><b>${full}</b><span>full chunks</span></div><div><b>${n}</b><span>chunks incl. partial</span></div><div><b>${Math.min(last, W)}</b><span>last chunk size</span></div><div><b>${total}</b><span>tokens embedded (${(total / L * 100).toFixed(0)}% of doc)</span></div></div><p class="mini">Formulas: overlap = W − S · chunks = ⌈(L − W)/S⌉ + 1 · last chunk starts at (n − 1)·S.</p>`;
+}
+function calcIndex() {
+  const N = +$('#ci-n').value, d = +$('#ci-d').value, np = +$('#ci-np').value; const k = Math.round(Math.sqrt(N)); const per = Math.floor(N / k); const comps = k + np * per;
+  $('#ci-out').innerHTML = `<div class="stat"><div><b>${(N * d * 4 / 1e9).toFixed(3)} GB</b><span>raw float32 vectors (N·d·4)</span></div><div><b>${k.toLocaleString()}</b><span>k ≈ √N clusters</span></div><div><b>${comps.toLocaleString()}</b><span>IVF distance computations</span></div><div><b>${(N / comps).toFixed(0)}×</b><span>fewer than FLAT (${N.toLocaleString()})</span></div></div><p class="mini">IVF cost ≈ k centroid comparisons + nprobe × (N/k) vectors scanned. nprobe = k becomes FLAT with 100% recall.</p>`;
+}
+function calcGan() {
+  const dx = +$('#cg-x').value, dg = +$('#cg-g').value; if (!(dx > 0 && dx < 1 && dg > 0 && dg < 1)) { $('#cg-out').textContent = 'Enter values strictly between 0 and 1.'; return; }
+  const V = Math.log(dx) + Math.log(1 - dg);
+  $('#cg-out').innerHTML = `<div class="stat"><div><b>${(-V).toFixed(3)}</b><span>L_D = −[ln D(x) + ln(1 − D(G(z)))]</span></div><div><b>${(-Math.log(dg)).toFixed(3)}</b><span>L_G = −ln D(G(z))</span></div><div><b>${V.toFixed(3)}</b><span>V (D maximises, G minimises)</span></div></div><p class="mini">Equilibrium D = 0.5 everywhere gives V = 2·ln 0.5 = −1.386.</p>`;
+}
+function calcCos() {
+  const a = $('#cv-a').value.split(',').map(Number), b = $('#cv-b').value.split(',').map(Number); if (a.length !== b.length || a.some(isNaN) || b.some(isNaN)) { $('#cv-out').textContent = 'Use two vectors of equal length, e.g. 0.8,0.4'; return; }
+  const dot = a.reduce((s, v, i) => s + v * b[i], 0), na = Math.hypot(...a), nb = Math.hypot(...b), eu = Math.hypot(...a.map((v, i) => v - b[i]));
+  $('#cv-out').innerHTML = `<div class="stat"><div><b>${dot.toFixed(4)}</b><span>q · d</span></div><div><b>${(dot / (na * nb)).toFixed(4)}</b><span>cosine similarity</span></div><div><b>${eu.toFixed(4)}</b><span>Euclidean distance</span></div></div>`;
+}
+function calcBM() {
+  const N = +$('#cb-n').value, nt = +$('#cb-nt').value, f = +$('#cb-f').value, dl = +$('#cb-dl').value, av = +$('#cb-av').value, k1 = +$('#cb-k').value, b = +$('#cb-b').value;
+  const idf = Math.log((N - nt + .5) / (nt + .5) + 1), K = k1 * (1 - b + b * dl / av), tf = f * (k1 + 1) / (f + K);
+  $('#cb-out').innerHTML = `<div class="stat"><div><b>${idf.toFixed(3)}</b><span>IDF</span></div><div><b>${K.toFixed(3)}</b><span>K_d = k1(1−b+b|d|/avgdl)</span></div><div><b>${tf.toFixed(3)}</b><span>TF component</span></div><div><b>${(idf * tf).toFixed(3)}</b><span>contribution of this term</span></div></div><p class="mini">Sum the contributions over all query terms for the document score.</p>`;
+}
+function wireCalcs() {
+  [['cs', calcSoftmax], ['cc', calcChunk], ['ci', calcIndex], ['cg', calcGan], ['cv', calcCos], ['cb', calcBM]].forEach(([p, fn]) => { $$(`[id^="${p}-"]`).forEach(el => { if (el.tagName === 'INPUT') el.addEventListener('input', fn); }); fn(); });
+}
+
+/* ---------- glossary + flashcards ---------- */
+let glU = 'all', glQ = '';
+const UC = { 1: 'var(--u1)', 2: 'var(--u2)', 3: 'var(--u3)', 4: 'var(--u4)' };
+function glRender() {
+  const q = glQ.trim().toLowerCase();
+  const list = GLOSS.filter(g => (glU === 'all' || String(g.u) === glU) && (!q || g.t.toLowerCase().includes(q) || g.d.toLowerCase().includes(q)));
+  $('#gl-count').textContent = list.length + ' of ' + GLOSS.length + ' terms';
+  $('#gl').innerHTML = list.map(g => `<div class="term" style="--tc:${UC[g.u]}"><b>${esc(g.t)}</b> <span class="pill" style="background:color-mix(in srgb,${UC[g.u]} 14%,var(--surface));color:${UC[g.u]}">U${g.u}</span><p>${g.d}</p></div>`).join('') || '<p class="mini">No match. Try a shorter word.</p>';
+}
+function wireGloss() {
+  $('#gl-q').addEventListener('input', e => { glQ = e.target.value; glRender(); });
+  $$('#gl-filters button').forEach(b => b.onclick = () => { $$('#gl-filters button').forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); glU = b.dataset.u; glRender(); });
+  $('#gsearch').addEventListener('keydown', e => { if (e.key === 'Enter') { glQ = e.target.value; $('#gl-q').value = glQ; glRender(); location.hash = '#keywords'; } });
+  glRender();
+}
+let fcU = 'all', fcI = 0, fcFlip = false, fcDeck = [], known = store.get('peogai_known', {});
+function fcBuild() { fcDeck = GLOSS.filter(g => fcU === 'all' || String(g.u) === fcU); fcI = 0; fcFlip = false; }
+function fcRender() {
+  if (!fcDeck.length) fcBuild(); const g = fcDeck[fcI]; if (!g) return;
+  const strip = s => s.replace(/<[^>]+>/g, '');
+  $('#fc-face').style.setProperty('--tc', UC[g.u]);
+  $('#fc-face').innerHTML = fcFlip ? `<div>${g.d}</div><small>Unit ${g.u} · click to see the term</small>` : `<div style="font-family:var(--f-display);font-size:26px">${esc(g.t)}</div><small>Unit ${g.u} · click to reveal the meaning</small>`;
+  $('#fc-pos').textContent = `${fcI + 1} / ${fcDeck.length} · known ${fcDeck.filter(x => known[x.t]).length}`;
+}
+function wireFlash() {
+  $('#fc-face').onclick = () => { fcFlip = !fcFlip; fcRender(); };
+  $('#fc-prev').onclick = () => { fcI = (fcI - 1 + fcDeck.length) % fcDeck.length; fcFlip = false; fcRender(); };
+  $('#fc-next').onclick = () => { fcI = (fcI + 1) % fcDeck.length; fcFlip = false; fcRender(); };
+  $('#fc-know').onclick = () => { known[fcDeck[fcI].t] = true; store.set('peogai_known', known); fcI = (fcI + 1) % fcDeck.length; fcFlip = false; fcRender(); };
+  $('#fc-shuf').onclick = () => { for (let i = fcDeck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[fcDeck[i], fcDeck[j]] = [fcDeck[j], fcDeck[i]]; } fcI = 0; fcFlip = false; fcRender(); };
+  $('#fc-reset').onclick = () => { known = {}; store.set('peogai_known', known); fcRender(); };
+  $$('#fc-filters button').forEach(b => b.onclick = () => { $$('#fc-filters button').forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); fcU = b.dataset.u; fcBuild(); fcRender(); });
+  document.addEventListener('keydown', e => { if (location.hash !== '#flashcards') return; if (e.key === 'ArrowRight') $('#fc-next').click(); if (e.key === 'ArrowLeft') $('#fc-prev').click(); if (e.key === ' ' && document.activeElement.tagName !== 'BUTTON') { e.preventDefault(); $('#fc-face').click(); } });
+}
+
+/* ---------- practice papers ---------- */
+function papersRender() {
+  const names = { B: 'Practice paper 2', C: 'Practice paper 3', D: 'Practice paper 4', A: 'Case-study paper 5' };
+  const units = ['Unit 1', 'Unit 2', 'Unit 3', 'Unit 4']; const host = $('#paperlist');
+  host.innerHTML = Object.keys(names).map(k => {
+    const qs = PAPERS[k]; const isCase = k === 'A';
+    return `<section class="sec" id="pp-${k}" ${k !== 'B' ? 'hidden' : ''}><h2>${names[k]}</h2><p class="mini">25 marks per question, split 7 + 7 + 6 + 5. Try each part on paper first, then open the answer.</p>` + qs.map((q, qi) => `<div class="card wide" style="--c:var(--u${qi + 1});margin:12px 0"><h3 style="color:var(--u${qi + 1})">${isCase ? 'Case study ' : 'Question '}${qi + 1} <span class="pill">${units[qi]}</span></h3>${isCase ? `<div class="callout"><b class="t">Scenario</b>${q.intro}${q.data}</div>` : ''}` + q.parts.map((p, pi) => `<details class="ans"><summary>(${'abcd'[pi]}) <span class="pill">${p.m} marks</span></summary><div class="body"><p>${p.q}</p><div class="ansbox"><b>Answer.</b> ${p.a}</div></div></details>`).join('') + '</div>').join('') + '</section>';
+  }).join('');
+  $$('#pp-filters button').forEach(b => b.onclick = () => { $$('#pp-filters button').forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); $$('#paperlist > section').forEach(s => s.hidden = s.id !== 'pp-' + b.dataset.k); });
+}
+
+/* ---------- init ---------- */
+document.addEventListener('DOMContentLoaded', () => {
+  buildRail(); fillDiagrams(); buildGallery(); wireGallery(); wireCalcs(); wireGloss(); wireFlash(); papersRender(); wireDone();
+  addEventListener('hashchange', route); route();
+});
+</script>
+<script>document.addEventListener('click',e=>{const a=e.target.closest('a[data-jump]');if(!a)return;e.preventDefault();const t=document.getElementById(a.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth'});});</script>
+</body></html>

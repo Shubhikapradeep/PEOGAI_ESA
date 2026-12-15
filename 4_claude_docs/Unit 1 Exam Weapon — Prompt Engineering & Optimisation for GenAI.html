@@ -1,0 +1,1054 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}</style><style>:root{color-scheme:light dark;--md-bg:#fff;--md-text:rgba(0,0,0,.8);--md-muted:rgba(0,0,0,.6);--md-fill:rgba(0,0,0,.04);--md-fill-strong:rgba(0,0,0,.06);--md-rule:rgba(0,0,0,.1);--md-rule-strong:rgba(0,0,0,.16);--md-link:hsl(210 100% 45%)}@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--md-bg:#0d0d0d;--md-text:rgba(255,255,255,.85);--md-muted:rgba(255,255,255,.6);--md-fill:rgba(255,255,255,.06);--md-fill-strong:rgba(255,255,255,.09);--md-rule:rgba(255,255,255,.14);--md-rule-strong:rgba(255,255,255,.22);--md-link:hsl(210 100% 72%)}}:root[data-theme="dark"]{color-scheme:dark;--md-bg:#0d0d0d;--md-text:rgba(255,255,255,.85);--md-muted:rgba(255,255,255,.6);--md-fill:rgba(255,255,255,.06);--md-fill-strong:rgba(255,255,255,.09);--md-rule:rgba(255,255,255,.14);--md-rule-strong:rgba(255,255,255,.22);--md-link:hsl(210 100% 72%)}:root[data-theme="light"]{color-scheme:light}@media print{:root,:root[data-theme="dark"]{color-scheme:light;--md-bg:#fff;--md-text:rgba(0,0,0,.8);--md-muted:rgba(0,0,0,.6);--md-fill:rgba(0,0,0,.04);--md-fill-strong:rgba(0,0,0,.06);--md-rule:rgba(0,0,0,.1);--md-rule-strong:rgba(0,0,0,.16);--md-link:hsl(210 100% 45%)}}body{background:var(--md-bg);color:var(--md-text);max-width:720px;margin:0 auto;padding:32px;display:flex;flex-direction:column;gap:10px;font:14px/1.55 -apple-system,BlinkMacSystemFont,'SF Pro','Segoe UI',sans-serif;overflow-wrap:break-word}body>:first-child{margin-top:0}h1,h2,h3,h4,h5,h6{margin:6px 0 0;line-height:1.25;font-weight:600;text-wrap:balance}h1{font-size:1.35em}h2{font-size:1.15em;color:var(--md-muted)}h3,h4,h5,h6{font-size:1em}p,ul,ol,blockquote,table,pre,hr{margin:0}strong{font-weight:600}a{color:var(--md-link);text-decoration:none}a:hover{text-decoration:underline}ul,ol{display:flex;flex-direction:column;gap:6px;padding-left:22px}ul{list-style:disc}ol{list-style:decimal}:is(li,td,th)>*+:is(p,ul,ol,blockquote){margin-top:6px}blockquote{display:flex;flex-direction:column;gap:10px;border-left:2px solid var(--md-rule);padding-left:10px;color:var(--md-muted)}:not(pre)>code{background:var(--md-fill);padding:1px 3px;border-radius:4px;font:.92em 'SF Mono',ui-monospace,Menlo,Consolas,monospace}a>code{background:none;color:inherit}pre{background:var(--md-fill);padding:10px 12px;border-radius:6px;overflow-x:auto;font:12px/1.5 'SF Mono',ui-monospace,Menlo,Consolas,monospace;margin-block:4px}pre code{background:none;padding:0;font:inherit}table{width:100%;border-collapse:separate;border-spacing:2px;font:inherit}th,td{padding:6px 8px;border-radius:3px;text-align:left;vertical-align:top}th{background:var(--md-fill-strong);font-weight:600}td{background:var(--md-fill)}:is(th,td) :not(pre)>code{background:transparent}hr{border:0;border-top:1px solid var(--md-rule-strong);margin-block:10px}img{max-width:100%;height:auto;border-radius:4px}</style>
+</head><body>
+<h1>UNIT 1 EXAM WEAPON — Prompt Engineering &amp; Optimisation for GenAI</h1>
+<p>Sources: <strong>Deck A</strong> = <code>PE_UNIT1.pdf</code> (360 pp, one-slide-per-build, most recaps) · <strong>Deck B</strong> = <code>peogai_u1_-_converted.pdf</code> (77 pp, adds CoT→reasoning-models slides). Slide wording preserved. Exam: 24 MCQ + 4×4-mark subjective.</p>
+<h2>⚑ SLIDE INCONSISTENCIES (know both; answer per slide wording)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>What the slides say</th>
+<th>Watch out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td>GPT-1 data: Deck B = &quot;Book corpus, 7,000 books&quot;; Deck A = &quot;7,000 books <strong>and Common Crawl</strong>&quot;</td>
+<td>Safe answer: 7,000 books (+ Common Crawl in Deck A)</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>Top-P: text-gen slide = &quot;cumulative prob <strong>≥ P</strong>&quot;; prompting slide = &quot;cumulative <strong>≤ P</strong>&quot; (P=0.30 → cake 0.20 + donut 0.10)</td>
+<td>MCQ: use the definition in the option wording; concept = <em>smallest set of top tokens reaching P</em></td>
+</tr>
+<tr>
+<td>F3</td>
+<td>BART slide title says &quot;Decoder-Only Models&quot;; body + recap say <strong>bidirectional encoder + L-to-R decoder</strong></td>
+<td>Recap answer = encoder-decoder</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>LLM = &quot;typically at least 10 billion parameters (BERT has 'only' 1.5 billion)&quot;</td>
+<td>Slide's own framing; quote slide if asked</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>PE: &quot;even position → sin, odd → cos&quot; with formulas PE(pos,2i)=sin, PE(pos,2i+1)=cos, <em>i = dimension</em></td>
+<td>Even/odd applies to the <strong>dimension index</strong>, formulas are the anchor</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>CoT advantages list &quot;Transparency and understanding&quot;; caveat slide says trace ≠ actual computation</td>
+<td>Both on slides: benefit as <em>prompting outcome</em>, caveat = <em>not an interpretability window</em></td>
+</tr>
+<tr>
+<td>F7</td>
+<td>Recap &quot;Summarize this report in 5 bullet points&quot; offers both <em>Command</em> and <em>Instruction</em> prompt; answer not marked</td>
+<td>Slide has &quot;Commands&quot; (prompt types) and &quot;Instruction-based prompting&quot;; likely Instruction — check option wording</td>
+</tr>
+<tr>
+<td>F8</td>
+<td>Recap &quot;Summarize the following article in 100 words — which element controls length?&quot; (options not extractable)</td>
+<td>Slide anatomy: Instruction ex. = &quot;…in 5 bullet points&quot;; Output Indicator ex. = &quot;Provide a list of top 5 features&quot; / &quot;Summary:&quot;. Check options</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h1>1. HIGH-YIELD NOTES</h1>
+<h2>1.1 GenAI landscape &amp; LLMs</h2>
+<ul>
+<li><strong>AI</strong> → simulation of human intelligence; rule-based/expert systems; <em>explicitly programmed for every scenario</em> (old chess AI)</li>
+<li><strong>ML</strong> → learns from data, no explicit programming; Supervised (labeled) / Unsupervised (hidden patterns, no labels) / Reinforcement (trial &amp; error; dog-fetch); Netflix recs</li>
+<li><strong>DL</strong> → neural nets learn features from raw data; CNN→images, RNN→sequential text, <strong>Transformers revolutionized NLP</strong></li>
+<li><strong>GenAI</strong> → creates new, original content (text/image/music/code); Traditional AI = analyzes &amp; classifies; GenAI = generates</li>
+<li><strong>GAN</strong> → Generator + Discriminator (competition between two artists); realistic images, faces, deepfakes</li>
+<li><strong>VAE</strong> → encode to lower-dim <strong>latent space</strong> → decode new variations; MRI reconstruction/filling damaged parts; anomaly detection</li>
+<li><strong>Transformer/GPT</strong> → self-attention; paper &quot;Improving Language Understanding by Generative Pre-training&quot; (2018, Radford et al., OpenAI)</li>
+<li><strong>Diffusion</strong> → iteratively denoise random noise → output (images/audio); reverses a corruption process; Stable Diffusion; DALL·E 2 = diffusion + transformers</li>
+<li><strong>LLM</strong> → deep NN based on transformer architecture; &quot;large&quot; = parameters <strong>and</strong> training data; ≥10B params (slide); understands/generates human-like text</li>
+<li><strong>Training paradigm</strong> → traditional ML = 1 step; LLM = ≥2 steps: <strong>Pretraining</strong> (language modeling: predict next word → <em>foundation model</em>) → <strong>Fine-tuning</strong> (post-training; adapts to tasks; cheaper than pretraining; Llama 2 trained on 2 trillion tokens)</li>
+<li>ChatGPT = wrapper around LLMs (gpt4o, o1, o3)</li>
+<li><strong>Why important</strong>: natural human–AI interaction · context-aware understanding · universal language capability (one model, many tasks) · foundation of chatbots/agents/RAG/multimodal · productivity amplifier · democratization</li>
+<li><strong>Proprietary/closed</strong> (GPT-4, Claude): API, high performance, easy; limit fine-tuning, cost, data-privacy concerns</li>
+<li><strong>Open</strong> (LLaMA, Mistral, Phi, Command R): weights+architecture public; local use/research; licensing may restrict commercial use</li>
+<li><strong>Multimodal</strong> (text+image+audio+video): GPT-4 multimodal, Flamingo (DeepMind), ImageBind (Meta), PaLM-E (Google), CLIP (OpenAI), SDXL (Stability), Picasso (NVIDIA); local: llava, llama3.2-vision</li>
+<li><strong>Small LLMs</strong> (edge devices): Alpaca (Stanford), DistilGPT-2 (HF), OPT (Meta), Mistral 7B, GPT-Neo/GPT-J (EleutherAI), Flan-T5 (Google), LLaMA smaller, llama 3.2 1B/3B</li>
+<li><strong>Local LLMs</strong> run on personal hardware; <strong>Ollama</strong> = open-source framework to run LLMs locally</li>
+<li>⚠ TRAP: fine-tuning ≠ pretraining; multimodal LLM (video query) ≠ small LLM (wearables) ≠ open (modify weights)</li>
+</ul>
+<h2>1.2 Tokenization (BPE)</h2>
+<ul>
+<li><strong>Token</strong> = small unit model understands: whole word / punctuation / word piece (&quot;Playing&quot; → Play + ing)</li>
+<li><strong>Tokenization</strong> = splitting text into tokens; LLMs don't read like humans</li>
+<li>Slide example: &quot;Prompt Engineering and Optimization for Generative AI is amazing.&quot; → [Prompt][Engineering][and][Optimization][for][Gener][ative][AI][is][amazing][.] (OpenAI Tokenizer tool)</li>
+<li><strong>Token IDs</strong> (BPE/WordPiece/SentencePiece) are <em>encoding</em> strategies, <strong>not embeddings</strong></li>
+<li><strong>BPE</strong> = subword tokenization: merges frequent adjacent pairs → subword vocabulary
+<ul>
+<li>Steps: (1) split into characters → (2) count adjacent pairs → (3) merge most frequent pair → (4) repeat → (5) build subword vocabulary (used in training + inference)</li>
+<li>Example &quot;lowering&quot;: l|o|w|e|r|i|n|g → l+o→lo → lo+w→low → i+n+g→ing → <strong>low | er | ing</strong></li>
+<li>Advantages: handles rare/unseen words · reduces vocabulary size · captures prefixes/suffixes · efficient for large LMs</li>
+<li>Used in: GPT models, machine translation, speech recognition, text generation/LM</li>
+<li>Recap examples: &quot;unhappiness&quot;→un|happiness; &quot;antibiotics&quot;→anti|bio|tics (subword); &quot;photosynthesis&quot;→photo|synthesis (BPE)</li>
+</ul>
+</li>
+<li>⚠ TRAP: BPE merges <strong>most frequent adjacent pair</strong> (not random, not longest); it is subword, not word/char-only</li>
+</ul>
+<h2>1.3 Text generation models</h2>
+<ul>
+<li>Text generation = LLM predicts <strong>one token at a time</strong> from previously generated tokens</li>
+<li><strong>Autoregressive decoding</strong> → next token from all previous tokens; contextual flow; <em>limitation: sequential, slower for long outputs</em>; &quot;The cat sat on the ___&quot;→mat</li>
+<li><strong>Sampling</strong> → probabilistic, not deterministic; adds creativity/diversity; <em>risk: reduced factual accuracy</em></li>
+<li><strong>Greedy</strong> → pick highest-prob token (cake 20% always) · <strong>Random-weighted</strong> → banana can win even though cake highest</li>
+<li><strong>Temperature</strong> → scaling factor in final softmax: <code>P_i = e^(z_i/T) / Σ_j e^(z_j/T)</code>
+<ul>
+<li>T&lt;1 (≈0.2): peaked, predictable/repetitive (cake 40%) · T=1: softmax as-is · T&gt;1 (≈1.0+): flatter, diverse, riskier</li>
+<li>APIs restrict to [0,2] or [0,5]; beyond ~2 output degrades; T=0 or ≈0.1 → very deterministic</li>
+</ul>
+</li>
+<li><strong>Top-K</strong> → sample only from K most probable (K=3 → cake/donut/banana; apple never); reduces nonsense; <em>limitation: may exclude better tokens outside K</em></li>
+<li><strong>Top-P (nucleus)</strong> → smallest set of top tokens reaching cumulative prob P (P=0.9; slide example P=0.30 → cake+donut); adaptive, natural; &quot;often superior to fixed K&quot;; tie order fixed internally (see F2)</li>
+<li><strong>Inference config parameters</strong> (outside the prompt): context window · max new tokens · greedy vs random · top-K · top-P · temperature — control <em>how</em> model generates, not <em>what</em> prompt says</li>
+<li><strong>Max new tokens</strong> = cap on generated tokens (may output fewer, never more)</li>
+<li><strong>Context window</strong> = max tokens LLM processes at once; limits prompt context + examples; 2048-token example → only most recent 2048 processed, rest ignored; PaLM-era ≈ 8,000</li>
+<li><strong>Code (Deck A/B)</strong>: <code>GPT2LMHeadModel.from_pretrained(&quot;gpt2&quot;)</code>, <code>GPT2Tokenizer</code>; prompt &quot;The cat sat on&quot;; <code>model.generate(input_ids, max_length=6, do_sample=False)</code> = greedy, autoregressive → &quot;The cat sat on the floor&quot;</li>
+<li>⚠ TRAP: T=0.2 = <strong>low randomness</strong> (not &quot;high accuracy guaranteed&quot;); Top-K = fixed count, Top-P = cumulative prob</li>
+</ul>
+<h2>1.4 Word embeddings</h2>
+<ul>
+<li><strong>Encoding</strong> = rule-based, deterministic, no learning, no semantics, often high-dim &amp; sparse (one-hot, label, binary, token IDs) · <strong>Embedding</strong> = learned dense vector</li>
+<li><strong>One-hot</strong>: single 1 at word index; Sim(hotel, motel)=0; only equality testing possible</li>
+<li><strong>Word embedding</strong> = real-valued, sub-symbolic <strong>dense</strong> vectors; <em>distributed</em> representation (meaning spread over dims; not count-based); learned by NNs; dimensions not directly interpretable; &quot;predict&quot; models</li>
+<li>Dense dims 50–1000 (short); GPT-2 small = 768; GPT-3 large = 12,288; king − man + woman ≈ queen; bird/wing/fly cluster</li>
+<li>Embedding layer = <strong>lookup table</strong>; one-hot → embedding layer → dense vectors</li>
+<li><strong>Sparse (TF-IDF/count)</strong>: length |V| = 20,000–50,000, mostly zeros · <strong>Dense</strong>: fewer weights, generalize better, capture synonymy (car/automobile)</li>
+<li><strong>TF-IDF</strong> = statistical weighting (frequency &amp; rarity); ignores meaning/order/context; sparse, high-dim; good for keyword extraction, doc ranking, classical ML, small datasets, baselines; not ideal for semantic search, context, LLM pipelines, RAG</li>
+<li><strong>Word2Vec</strong> (Google, 2013, Mikolov): 2 techniques = <strong>CBOW + Skip-gram</strong>; <strong>shallow</strong> NNs (one hidden layer, feed-forward), not deep; learned weights = word vectors
+<ul>
+<li>Considers history <em>and</em> future of center word (unlike LMs predicting next word)</li>
+<li><strong>Self-supervision</strong>: labels come from raw text structure, no human labels; &quot;predict rather than count&quot;; fast to train</li>
+<li><strong>Window size</strong> matters (&quot;Australian scientists discover stars with telescopes&quot;, window 2)</li>
+<li>Hyperparameters: corpus size/source/type · context window · vector dimensions · context symmetry/position · sampling frequent / deleting rare words</li>
+<li><strong>CBOW</strong>: context (sum of surrounding vectors) → predict center. Context &quot;The&quot;,&quot;barked&quot; → &quot;dog&quot;</li>
+<li><strong>Skip-gram</strong>: center → predict context. &quot;dog&quot; → &quot;The&quot;,&quot;barked&quot;</li>
+<li><strong>Static</strong>: context used in training, <strong>not at inference</strong>; one fixed vector per word; handles polysemy poorly (&quot;bank&quot;)</li>
+</ul>
+</li>
+<li><strong>FastText</strong>: like Word2Vec but on <strong>character n-grams</strong> → good for rare words</li>
+<li><strong>LSA</strong>: document-term matrix → <strong>SVD</strong> → reduce dims, hidden relationships</li>
+<li><strong>GloVe</strong> (Stanford: Pennington, Socher, Manning): unsupervised; co-occurrence matrix, ratios of probabilities, <strong>log-bilinear regression</strong>; combines <strong>LSA (global stats) + Word2Vec (local context)</strong>
+<ul>
+<li>Steps: 1 preprocess/tokenize → 2 vocabulary+counts → 3 <strong>co-occurrence matrix</strong> (window) → 4 dot product ≈ co-occurrence → 5 train (minimize diff between dot product and co-occurrence prob, PMI-based) → 6 <strong>embedding matrix</strong></li>
+<li>Example &quot;The peon is ringing the bell&quot;: The/is close; peon/bell far. Pre-trained: ~6B tokens, 50d/100d/200d/300d</li>
+<li>Co-occurrence terms: context window · frequency count · symmetry; corpus example (3 docs, window 1)</li>
+<li>Applications: text classification · NER · machine translation · QA · doc similarity/clustering · word analogy · semantic search</li>
+</ul>
+</li>
+<li><strong>PMI</strong> = how often two events occur vs expected if independent; range −∞…+∞; negative = co-occur less than chance (unreliable unless corpus enormous)</li>
+<li><strong>PPMI</strong> = replace negative PMI with 0</li>
+<li><strong>Static vs contextual</strong>: Word2Vec = one vector; <strong>BERT/GPT</strong> = different embedding per context → handle polysemy</li>
+<li>⚠ TRAP: Skip-gram vs CBOW direction; Word2Vec = predict/local vs GloVe = co-occurrence/global; contextual ≠ Word2Vec</li>
+</ul>
+<h2>1.5 Transformers → see Section 3</h2>
+<h2>1.6 LLM landscape</h2>
+<ul>
+<li><strong>Decoder-only (GPT)</strong>: previous tokens → masked self-attn → FFN → next-token prediction; AR = predicts next element from previous elements of same sequence
+<ul>
+<li>GPT-1 (2018): decoder blocks stacked, 117M params, 7,000 books (F1)</li>
+</ul>
+</li>
+<li><strong>Encoder-only (BERT, RoBERTa)</strong>: contextual embeddings; trained by masking a word and predicting from both sides; <strong>not generative</strong>; classification, sentiment, QA</li>
+<li><strong>Encoder-decoder (T5, BART, MarianMT)</strong>: input → encoder → context → decoder → output; translation, summarization, text-to-text, speech recognition</li>
+<li><strong>Choice</strong> depends on <strong>task and type of context required</strong></li>
+<li><strong>BERT modules</strong>: tokenizer · embedding layer · transformer encoder stack · task head (probability distributions over tokens)
+<ul>
+<li>Input = <strong>token + segment + position</strong> embeddings <strong>summed</strong>; <strong>[CLS]</strong> first token (classification, represents whole sequence) · <strong>[SEP]</strong> between sentences · <strong>[MASK]</strong> hidden words in training</li>
+<li>Fine-tuning updates <strong>all</strong> parameters (pre-trained encoder + task layers); tasks: sentiment, QA, NER, POS</li>
+<li>Pre-trained on Wikipedia (2.5B words) + BookCorpus (800M words); fine-tuned on SQuAD; early SOTA on SQuAD</li>
+<li>Descendants: MT-DNN (Microsoft), RoBERTa (Facebook); designed for ambiguity/polysemy (&quot;like&quot; as verb/noun/adjective)</li>
+</ul>
+</li>
+<li><strong>BART</strong> = BERT-like bidirectional encoder (reads <em>corrupted</em> text) + GPT-like L-to-R autoregressive decoder; &quot;best aspects of BERT and GPT&quot;
+<ul>
+<li>Pretraining: (1) corrupt text → (2) reconstruct original. Noise: <strong>token masking, token deletion, text infilling (span→single [MASK]), sentence permutation, document rotation</strong></li>
+<li>Rotation example: &quot;The quick brown fox jumps over the lazy dog&quot; rotate at &quot;fox&quot; → &quot;fox jumps over the lazy dog The quick brown&quot;</li>
+<li>Fine-tuning: sequence classification (input to encoder <strong>and</strong> decoder; final decoder token state) · generation (summarization, dialogue) · MT (BART as pretrained decoder, <strong>new encoder</strong> learned for source language)</li>
+</ul>
+</li>
+<li><strong>Landscape table (slide)</strong></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Vendor</th>
+<th>Open/Closed</th>
+<th>Max context</th>
+<th>Effective</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPT-5.6 Pro</td>
+<td>OpenAI</td>
+<td>Closed</td>
+<td>256K</td>
+<td>~200K</td>
+<td>general text gen, coding, enterprise</td>
+</tr>
+<tr>
+<td>Gemini 3.2 Pro</td>
+<td>Google</td>
+<td>Closed</td>
+<td>2M</td>
+<td>~1.6M</td>
+<td>search integration, multimodal reasoning</td>
+</tr>
+<tr>
+<td>Llama 4.5 Scout</td>
+<td>Meta</td>
+<td>Open-weight</td>
+<td>10M</td>
+<td>~5–8M</td>
+<td>research, fine-tuning, open deployments</td>
+</tr>
+<tr>
+<td>Claude Opus 4.7</td>
+<td>Anthropic</td>
+<td>Closed</td>
+<td>1M</td>
+<td>~600–800K</td>
+<td>long-form synthesis, safety-aligned</td>
+</tr>
+<tr>
+<td>Qwen 3.7</td>
+<td>Alibaba</td>
+<td>Hybrid</td>
+<td>1M</td>
+<td>~700K</td>
+<td>multilingual, enterprise</td>
+</tr>
+<tr>
+<td>DeepSeek V4.1</td>
+<td>DeepSeek</td>
+<td>Hybrid</td>
+<td>1M</td>
+<td>~700K</td>
+<td>RAG + long-context reasoning</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Open-weight (Llama, Qwen, DeepSeek): fine-tuning, local deploy, transparency; trade-off slower releases, less polished APIs · Closed (GPT, Gemini, Claude): polished APIs, enterprise support; limited transparency; often lead multimodal + safety alignment</li>
+<li>Llama 4.5 Scout 10M = largest overall (open-weight); Gemini 2M = largest closed; Claude &quot;reliable recall only ~600K&quot;; <strong>effective ≠ advertised; retrieval degrades beyond 50–80% of max</strong></li>
+<li>⚠ TRAP: BERT encoder-only (not generative) · GPT decoder-only · BART enc-dec; effective context &lt; advertised</li>
+</ul>
+<h2>1.7 Anatomy of a prompt</h2>
+<ul>
+<li><strong>Prompt</strong> = input/instruction to guide LLM (question, command, phrase); types: Questions · Commands · Fill-in-the-blank</li>
+<li><strong>4 elements</strong>: <strong>Instruction</strong> (task to perform) · <strong>Context</strong> (external info/persona; &quot;You are a customer service representative…&quot;) · <strong>Input Data</strong> (the thing to act on) · <strong>Output Indicator</strong> (type/format; &quot;Summary:&quot;, &quot;list of top 5 features&quot;)</li>
+<li><strong>Prompt engineering</strong> = crafting &amp; refining prompts; iterate; first prompt rarely best. Example: &quot;Tell me about space exploration&quot; → &quot;Summarize history of space exploration, key milestones 1960s to today, in 100 words&quot; (narrowed focus + timeframe + word limit)</li>
+<li>Importance: accurate/relevant responses · shape behavior/tone · reduce vague/incorrect outputs</li>
+<li><strong>ICL</strong> = model uses prompt info to infer task <strong>without updating parameters</strong>; types zero/one/few-shot</li>
+</ul>
+<h2>1.8 Prompting techniques → see Section 4</h2>
+<hr>
+<h1>2. CRITICAL COMPARISONS (⚠ = the ONE distinction that causes MCQ errors)</h1>
+<p><strong>Word vs subword tokenization</strong> <em>(no explicit table on slides; supported facts only)</em></p>
+<table>
+<thead>
+<tr>
+<th>Word-level</th>
+<th>Subword (BPE)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>token = entire word</td>
+<td>pieces (low</td>
+</tr>
+<tr>
+<td>⚠ &quot;anti</td>
+<td>bio</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Encoding vs embedding</strong></p>
+<table>
+<thead>
+<tr>
+<th>Encoding</th>
+<th>Embedding</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>rule-based, deterministic, no learning, no semantics, sparse (one-hot, token IDs)</td>
+<td>learned, dense, semantic</td>
+</tr>
+<tr>
+<td>⚠ Token IDs from BPE = encoding, <strong>not</strong> embeddings.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sparse vs dense</strong></p>
+<table>
+<thead>
+<tr>
+<th>Sparse (one-hot/TF-IDF)</th>
+<th>Dense</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td>V</td>
+</tr>
+<tr>
+<td>⚠ Sim(hotel,motel)=0 in one-hot/sparse.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Word2Vec vs GloVe</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Word2Vec</th>
+<th>GloVe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Idea</td>
+<td>predict (center↔context)</td>
+<td>co-occurrence matrix + global stats</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>shallow, 1 hidden layer</td>
+<td>log-bilinear regression on ratios</td>
+</tr>
+<tr>
+<td>Learning</td>
+<td>self-supervised</td>
+<td>unsupervised</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>local window</td>
+<td>LSA global + Word2Vec local</td>
+</tr>
+<tr>
+<td>⚠ &quot;trained on co-occurrence statistics across billions of words&quot; = <strong>GloVe</strong>.</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>CBOW vs Skip-gram</strong></p>
+<table>
+<thead>
+<tr>
+<th>CBOW</th>
+<th>Skip-gram</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>context → center</td>
+<td>center → context</td>
+</tr>
+<tr>
+<td>The, barked → dog</td>
+<td>dog → The, barked</td>
+</tr>
+<tr>
+<td>⚠ Direction (Skip-gram predicts <strong>context</strong> from center).</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>PMI vs PPMI</strong></p>
+<table>
+<thead>
+<tr>
+<th>PMI</th>
+<th>PPMI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>−∞…+∞; negative = less than chance</td>
+<td>negatives → 0</td>
+</tr>
+<tr>
+<td>⚠ Negative PMI = co-occur <strong>less</strong> than chance (not &quot;never&quot;, not synonyms).</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Static vs contextual</strong></p>
+<table>
+<thead>
+<tr>
+<th>Word2Vec (static)</th>
+<th>BERT/GPT (contextual)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>one fixed vector; context only in training</td>
+<td>different vector per context; handles polysemy</td>
+</tr>
+<tr>
+<td>⚠ Word2Vec uses context in training but <strong>not at inference</strong>.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>TF-IDF vs neural embeddings</strong> → count/statistical vs predictive/learned; TF-IDF ignores order/context/meaning. ⚠ high IDF limitation = ignores context/order.</p>
+<p><strong>RNN vs LSTM vs Transformer</strong></p>
+<table>
+<thead>
+<tr>
+<th>RNN</th>
+<th>LSTM</th>
+<th>Transformer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>hidden state; vanishing gradient; single context vector</td>
+<td>input/forget/output gates + cell state</td>
+<td>self-attention, all words at once</td>
+</tr>
+<tr>
+<td>sequential</td>
+<td>still sequential</td>
+<td>parallel; long-range</td>
+</tr>
+<tr>
+<td>⚠ Transformers faster because of <strong>parallel processing via self-attention</strong> (not teacher forcing/convolution).</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Encoder vs decoder</strong></p>
+<table>
+<thead>
+<tr>
+<th>Encoder</th>
+<th>Decoder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>whole input; context representation; self-attn</td>
+<td>generates one token at a time; masked self-attn + cross-attn; autoregressive</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Encoder-only vs decoder-only vs enc-dec</strong></p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Examples</th>
+<th>Tasks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Encoder-only</td>
+<td>BERT, RoBERTa</td>
+<td>classification, NER, POS, MLM</td>
+</tr>
+<tr>
+<td>Decoder-only</td>
+<td>GPT, GROVER</td>
+<td>text/code gen, LM, dialogue</td>
+</tr>
+<tr>
+<td>Enc-Dec</td>
+<td>T5, BART, mBART, MarianMT</td>
+<td>translation, summarization, text-to-text, speech-to-text</td>
+</tr>
+<tr>
+<td>⚠ Translation = enc-dec.</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>BERT vs GPT vs BART</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>BERT</th>
+<th>GPT</th>
+<th>BART</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arch</td>
+<td>encoder-only</td>
+<td>decoder-only</td>
+<td>bidirectional enc + L-to-R dec</td>
+</tr>
+<tr>
+<td>Direction</td>
+<td>both sides</td>
+<td>left-to-right</td>
+<td>both / L-to-R</td>
+</tr>
+<tr>
+<td>Train</td>
+<td>masking</td>
+<td>next-token</td>
+<td>corrupt→reconstruct</td>
+</tr>
+<tr>
+<td>⚠ BERT is bidirectional because it reads tokens <strong>from both sides</strong> (not because it has enc+dec).</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Self vs cross attention</strong> → self: same sentence; cross: different sentences/modalities (&quot;I want to eat&quot; ↔ &quot;main khana chahta hoon&quot;); decoder cross-attn: <strong>Q from decoder, K,V from encoder</strong>.</p>
+<p><strong>Masked vs unmasked</strong> → decoder masks future (−∞ before softmax → 0); encoder attends all.</p>
+<p><strong>Zero vs one vs few-shot</strong> → 0 / 1 / a few examples in prompt; all ICL, no parameter update.</p>
+<p><strong>CoT vs ToT vs GoT</strong></p>
+<table>
+<thead>
+<tr>
+<th>CoT</th>
+<th>ToT</th>
+<th>GoT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>linear steps</td>
+<td>tree; branch, evaluate, prune, backtrack</td>
+<td>graph; non-linear; combine/refine/feedback loops</td>
+</tr>
+<tr>
+<td>⚠ CoT is <strong>not</strong> multiple parallel hypotheses; GoT is <strong>not</strong> a linear path.</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Greedy vs random sampling; Top-K vs Top-P; Temperature</strong></p>
+<table>
+<thead>
+<tr>
+<th>Top-K</th>
+<th>Top-P</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fixed K tokens</td>
+<td>dynamic set until cumulative prob P</td>
+</tr>
+<tr>
+<td>T&lt;1</td>
+<td>T=1</td>
+</tr>
+<tr>
+<td>---</td>
+<td>---</td>
+</tr>
+<tr>
+<td>peaked, repetitive</td>
+<td>raw softmax</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Open vs closed prompt</strong> → free-form/multiple answers/creative vs restricted/short/low creativity (MCQs, yes/no). ⚠ &quot;Capital of France&quot; = closed.
+<strong>Hard vs soft prompt</strong> → text, discrete tokens, human-written, fixed vs embedding vectors, learned, unreadable. <strong>Prompt tuning</strong> = soft prompts learned, model frozen (only soft prompts updated) vs fine-tuning updates model.
+<strong>Proprietary vs open</strong> → API/closed weights vs public weights/local. <strong>Advertised vs effective context.</strong>
+<strong>Traditional AI vs GenAI</strong> → analyze/classify vs create.
+<strong>RLHF vs RLAIF</strong> → human feedback ranks → reward model → RL (ChatGPT) vs AI feedback guided by Constitutional AI (Claude); RLAIF scales faster.
+<strong>Pretraining vs fine-tuning</strong> → broad language → task/domain.</p>
+<hr>
+<h1>3. TRANSFORMERS (HIGH PRIORITY)</h1>
+<h2>Diagram (slide-supported components)</h2>
+<pre><code> tokens ─► Embeddings (learned, d_model) ─► + Positional Encoding (sin/cos)
+                │
+      ┌─────────▼─────────┐  ×6                    ┌────────────────────────────┐ ×6
+      │ ENCODER           │                        │ DECODER                    │
+      │ Multi-Head SELF   │                        │ MASKED Multi-Head SELF     │ ◄─ &lt;start&gt;/prev tokens
+      │  attention        │      K, V (context)    │ Multi-Head CROSS attention │
+      │ + Residual + LN   │ ──────────────────────►│  (Q from decoder)          │
+      │ Feed-Forward(ReLU)│                        │ (stack of identical layers)│
+      │ + Residual + LN   │                        └─────────────┬──────────────┘
+      └───────────────────┘                                      ▼
+                                              Linear (d_model × vocab) ─► Softmax ─► next token
+                                              └── fed back until &lt;end&gt; (autoregressive)
+</code></pre>
+<p><em>Slide lists decoder components as: masked MHA, cross MHA, final linear+softmax.</em></p>
+<h2>Notes</h2>
+<ul>
+<li><strong>Attention</strong> = which parts of sentence to focus on; score between each word and every other word; higher score = more related</li>
+<li><strong>Analogy</strong>: Google search — Query vs Keys (titles) → similarity → top-N; Values = the page. Recap: Keys = document titles, Values = documents</li>
+<li>Slide describes Query–Key similarity as &quot;cosine similarity&quot; via <strong>dot product</strong></li>
+<li><strong>Q/K/V</strong>: <code>q_i = h_i W_q</code>, <code>k_i = h_i W_k</code>, <code>v_i = h_i W_v</code>; W's learned; dims W_q: d_model×d_q etc.; usually <strong>d_q = d_k = d_v &lt; d_model</strong></li>
+<li>Matrix form: H (n×d_model); Q,K,V = H·W → n×d_q, n×d_k, n×d_v</li>
+<li><strong>Scaled dot-product</strong>: <code>A = softmax(QKᵀ/√d_k)</code> (n×n attention &quot;filter&quot;); <code>Z = A·V</code> (n×d_v). Scaling prevents exploding gradients; softmax converts scores to probabilities</li>
+<li><strong>Multi-head</strong>: each head own W_q,W_k,W_v → own attention matrix; concat → n×(d_v·h); × W_O ((d_v·h)×d_model) → n×d_model; heads independent → parallelizable; <strong>analogy: CNN filters</strong> (each head learns different relations)</li>
+<li>Original paper: <strong>8 heads, d_model=512, d_q=d_k=d_v=64, d_ff=2048, 6 layers each, vocab 37,000</strong>; slide toy example: d_model=4, 2 heads, d_k=2, vocab of 5 words</li>
+<li><strong>Embeddings</strong>: tokens from vocabulary → vectors; randomly initialized, <strong>learned in training</strong></li>
+<li><strong>Positional encoding</strong>: attention itself has no order (coach/player &quot;he&quot; example); <code>PE(pos,2i)=sin(pos/10000^(2i/d_model))</code>, <code>PE(pos,2i+1)=cos(pos/10000^(2i/d_model))</code>; <strong>added</strong> to embeddings. Toy: pos0 → [0,1,0,1]; pos1 → [0.8415,0.5403,0.01,0.9999]; pos2 → [0.9093,−0.4161,0.02,0.9998]</li>
+<li><strong>FFN</strong>: per-position, separate &amp; identical; 2 linear layers + ReLU: <code>max(0, xW1+b1)W2+b2</code>; inner dim d_ff</li>
+<li><strong>Residual (skip) connections</strong>: add original to transformed; preserve original patterns; gradient flow</li>
+<li><strong>Layer normalization</strong> (mean/std) → accuracy/performance; encoder layer = MHA → FFN, each with residual+LN</li>
+<li><strong>Encoder</strong>: stack of 6; encodes input into continuous representation with attention info</li>
+<li><strong>Decoder training</strong>: <strong>teacher forcing</strong> (ground truth as input, not own wrong prediction, e.g., &quot;touched&quot;); <strong>masking</strong> hides future words: −∞ placed <strong>after scaling, before softmax</strong> → 0 after softmax</li>
+<li><strong>Decoder inference</strong>: <code>&lt;start&gt;</code> → picks highest-prob word (&quot;crossed&quot;) → fed back → … <code>&lt;end&gt;</code></li>
+<li><strong>Cross-attention</strong>: keys &amp; values from encoder, query from previous decoder attention</li>
+<li><strong>Final layer</strong>: last word embedding (1×d_model) × W_D (d_model×vocab) → softmax → highest-prob word</li>
+<li><strong>Parallelization</strong>: no recurrence, all words simultaneously; captures long-range (&quot;it&quot;→&quot;animal&quot;); RNN vs LSTM vs attention windows on &quot;animal…it&quot;</li>
+<li><strong>RNN comparison</strong>: sequential; context vector h4 must hold whole sentence; long dependencies fade; not parallelizable</li>
+</ul>
+<h2>10 TRANSFORMER FACTS I MUST MEMORIZE</h2>
+<ol>
+<li><code>Attention = softmax(QKᵀ/√d_k)·V</code>; division by √d_k <strong>prevents exploding gradients</strong></li>
+<li>Q, K, V = input × learned W_q, W_k, W_v; usually d_q = d_k = d_v &lt; d_model</li>
+<li>Original: 8 heads, d_model 512, d_k=d_v=64, d_ff 2048, 6 enc + 6 dec layers, 37,000 vocab</li>
+<li>Multi-head = concat heads × W_O → n×d_model; heads ≈ CNN filters, parallelizable</li>
+<li>Positional encoding = <strong>sin (even dims) / cos (odd dims)</strong>, added to embeddings</li>
+<li>Encoder layer = multi-head <strong>self</strong>-attn → FFN (2 linear + ReLU), each with <strong>residual + layer norm</strong></li>
+<li>Decoder = <strong>masked</strong> self-attn + <strong>cross</strong>-attn (Q from decoder, K,V from encoder) → Linear → Softmax</li>
+<li>Teacher forcing = feed ground truth in training; masking (−∞ before softmax) hides future tokens</li>
+<li>Transformers beat RNN/LSTM: <strong>parallel</strong> processing, long-range dependencies; RNN suffers vanishing gradient/single context vector</li>
+<li>Encoder-only = BERT (understanding); decoder-only = GPT (generation); enc-dec = T5/BART (seq2seq)</li>
+</ol>
+<hr>
+<h1>4. PROMPTING</h1>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>Definition</th>
+<th>Purpose</th>
+<th>Tiny example</th>
+<th>Key distinction</th>
+<th>MCQ trap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Direct instruction / specificity</strong></td>
+<td>clear verbs (explain, list, summarize) + precise constraints</td>
+<td>reliable, structured output</td>
+<td>Poor &quot;Write a poem&quot; → &quot;Write a 4-line rhyming poem about nature&quot;</td>
+<td>specificity = &quot;5 examples&quot; not &quot;some&quot;</td>
+<td>&quot;Summarize in 5 bullets&quot; = instruction-based</td>
+</tr>
+<tr>
+<td><strong>Zero-shot</strong></td>
+<td>no examples; relies on pretrained knowledge</td>
+<td>simple factual tasks</td>
+<td>&quot;Capital of Karnataka?&quot; → Bengaluru</td>
+<td>0 examples</td>
+<td>≠ CoT zero-shot cue</td>
+</tr>
+<tr>
+<td><strong>One-shot</strong></td>
+<td>one example as template</td>
+<td>format/tone/structure</td>
+<td>translate w/ 1 French example</td>
+<td>inference-time strategy</td>
+<td>still no parameter update</td>
+</tr>
+<tr>
+<td><strong>Few-shot</strong></td>
+<td>few examples (2–3)</td>
+<td>complex/structured tasks; patterns, tone</td>
+<td>2 French translation examples then new sentence</td>
+<td>more examples than one-shot</td>
+<td>limited by context window</td>
+</tr>
+<tr>
+<td><strong>Role prompting</strong></td>
+<td>assign persona</td>
+<td>expertise, style, creativity</td>
+<td>&quot;You are a doctor…&quot;, &quot;Act as a cybersecurity expert…&quot;</td>
+<td>persona, not examples</td>
+<td>challenges: bias/stereotypes, drift off-topic</td>
+</tr>
+<tr>
+<td><strong>Open prompt</strong></td>
+<td>free-form, many answers</td>
+<td>explanation/ideas</td>
+<td>&quot;Imagine a city in 2050…&quot;</td>
+<td>flexible length</td>
+<td>&quot;capital of France&quot; is closed</td>
+</tr>
+<tr>
+<td><strong>Closed prompt</strong></td>
+<td>restricted answer space</td>
+<td>MCQ, yes/no, fact verification</td>
+<td>&quot;Answer yes or no…&quot;</td>
+<td>low creativity</td>
+<td>exam question = closed</td>
+</tr>
+<tr>
+<td><strong>Hard prompt</strong></td>
+<td>human-written text, discrete tokens, fixed</td>
+<td>normal prompting</td>
+<td>&quot;Summarize the following text in two sentences.&quot;</td>
+<td>not learnable</td>
+<td>≠ soft prompt</td>
+</tr>
+<tr>
+<td><strong>Soft prompt / prompt tuning</strong></td>
+<td>learnable continuous vectors prepended to input</td>
+<td>efficient adaptation</td>
+<td>tune vectors, model frozen</td>
+<td>only soft prompts updated</td>
+<td>template change w/o params ≠ fine-tuning</td>
+</tr>
+<tr>
+<td><strong>CoT</strong></td>
+<td>reasoning steps guide LLM one step at a time</td>
+<td>logic/math/decision tasks</td>
+<td>&quot;What is 18/3? Explain step by step&quot;</td>
+<td>zero-shot CoT = &quot;Let's think step by step&quot;; few-shot CoT = worked examples</td>
+<td>not parallel hypotheses</td>
+</tr>
+<tr>
+<td><strong>ToT</strong></td>
+<td>extends CoT; tree of &quot;thoughts&quot;, look-ahead/backtrack, self-evaluate, prune</td>
+<td>deliberate problem solving</td>
+<td>Game of 24: &quot;4 9 10 13&quot; → (10−4)×(13−9)=24</td>
+<td>Generate→Evaluate→Keep best→Expand→Repeat; external controller</td>
+<td>BFS <strong>and</strong> DFS usable; search not learned</td>
+</tr>
+<tr>
+<td><strong>GoT</strong></td>
+<td>thoughts as graph (nodes=thought units, edges=connections)</td>
+<td>non-sequential thinking; combine, refine, feedback loops</td>
+<td>story with reconnecting plotlines</td>
+<td>non-linear; two-stage</td>
+<td>not linear path</td>
+</tr>
+</tbody>
+</table>
+<p><strong>CoT extras</strong>: advantages — improved outputs, transparency, multi-step reasoning, attention to detail, diversity; disadvantages — quality control, high compute, model overfitting. Other examples: pizza slices, glass cracking overnight, roses/flowers syllogism, blue/red chairs (30 chairs).
+<strong>ToT</strong>: 1st LLM call proposes reasoning steps; 2nd LLM call evaluates thoughts. Controller (Python) → multiple LLM API calls → tree construction + evaluation → final answer. Includes tree structure, search (BFS/DFS/beam), scoring function (LLM value prompt), stopping criteria, memory of explored states. <strong>Tree, search, pruning are explicitly programmed, not learned.</strong> &quot;Inference-time reasoning framework via structured prompting + external search.&quot; Pros: enhanced problem solving, handling uncertainty; Cons: computational overhead, implementation complexity.
+<strong>GoT (multimodal two-stage)</strong>: Stage 1 rationale generation — Transformer encoder (text) + vision encoder (image) + <strong>graph attention network</strong> (thought graph, &quot;GoT encoder&quot;) → <strong>cross-attention</strong> aligns text tokens with image patches and graph nodes → <strong>gated fusion layer</strong> combines features → Transformer decoder predicts rationale. Stage 2 answer generation — input text concatenated with Stage-1 rationales → final answer. Text-only tasks omit image encoding/fusion.</p>
+<p><strong>Best practices (OpenAI)</strong>: latest model · instructions at start, separate with <code>###</code> or <code>&quot;&quot;&quot;</code> · specific &amp; descriptive (context, outcome, length, format, style) · output format via examples · zero-shot → few-shot → fine-tune · avoid fluffy descriptions · positive guidance (say what to do) · code: &quot;leading words&quot; (Write a Python function that…, SQL query to fetch…).</p>
+<p><strong>Alignment</strong>: RLHF = humans rank responses → reward model → RL to maximize reward (ChatGPT). RLAIF = AI feedback guided by Constitutional AI (Claude); scales faster. Benefits: prompt understanding; QA, translation.</p>
+<h2>4b. Reasoning models / trained-in CoT (Deck B only)</h2>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>What</th>
+<th>Who supplies reasoning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2022</td>
+<td>prompting technique: few-shot exemplars (Wei et al., NeurIPS 2022) or zero-shot &quot;Let's think step by step&quot; (Kojima et al., 2022)</td>
+<td><strong>the user</strong></td>
+</tr>
+<tr>
+<td>2023–24</td>
+<td>default output style: instruction tuning + RLHF on worked solutions; not a new capability, absorbed into post-training</td>
+<td><strong>training data</strong></td>
+</tr>
+<tr>
+<td>2025–26</td>
+<td>trained-in test-time compute: <strong>RL with Verifiable Rewards (GRPO)</strong>; model deliberates before answering; accuracy scales with <strong>thinking budget</strong>; DeepSeek-R1 = public recipe</td>
+<td><strong>RL objective</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Mechanism unchanged: generated tokens = scratchpad (single forward pass has nowhere to do arithmetic); only <em>who supplies tokens</em> moved</li>
+<li><strong>Caveat 1 — CoT can be redundant/backfire</strong>: &quot;think step by step&quot; interferes with reasoning models' trained deliberation (OpenAI o1 guidance advised against it); sub-10B models without reasoning distillation often get worse (fluent but wrong steps, then commit). <strong>Rule: prompt CoT on instruction-tuned models; leave reasoning models alone</strong></li>
+<li><strong>Caveat 2 — trace ≠ computation</strong>: models act on biasing features they never mention (Turpin et al., 2023); RLVR rewards only the final answer; CoT = performance technique, <strong>not an interpretability window</strong>; treating displayed reasoning as explanation = category error (→ Explainable AI)</li>
+<li>Refs on slide: Wei 2022, Kojima 2022, Shao 2024 (GRPO), DeepSeek-AI 2025 (R1), Turpin 2023, Lightman 2023, Anthropic faithfulness studies 2025</li>
+</ul>
+<hr>
+<h1>5. MCQ FACT BANK (slide recap cue → tested fact)</h1>
+<p><strong>LLM basics</strong></p>
+<ul>
+<li>Classify MRI <strong>and reconstruct</strong> missing parts → <strong>GenAI with VAEs</strong></li>
+<li>General internet text → fine-tune on legal corpora → <strong>Pretraining → Fine-tuning</strong></li>
+<li>Synthetic audio by refining noise → <strong>Diffusion</strong></li>
+<li>Query &quot;video of a child singing while drawing&quot; → <strong>Multimodal LLM</strong></li>
+<li>Modify weights locally → <strong>Open-source (LLaMA/Mistral)</strong></li>
+<li>Wearables/limited memory → <strong>Small LLMs</strong></li>
+</ul>
+<p><strong>Tokenization</strong></p>
+<ul>
+<li>&quot;unbelievable&quot; split before embedding → <strong>tokenization</strong></li>
+<li>[&quot;AI&quot;,&quot;is&quot;,&quot;revolutionary&quot;,&quot;!&quot;] → <strong>tokens</strong></li>
+<li>&quot;anti|bio|tics&quot; → <strong>subword-level</strong></li>
+<li>&quot;notebook&quot; compound issue → tokenization <strong>ensures proper splitting of text units</strong></li>
+<li>Tokens reduce load → <strong>reduce dimensionality before embeddings</strong> (slide answer)</li>
+</ul>
+<p><strong>Text generation</strong></p>
+<ul>
+<li>Predicts next word from all prior → <strong>autoregressive</strong></li>
+<li>Different endings each time → <strong>sampling</strong></li>
+<li>T=1.2 → <strong>high randomness, diverse</strong></li>
+<li>Slow long outputs → <strong>sequential token prediction</strong></li>
+<li>Top 5 vs cumulative 90% → <strong>Top-K vs Top-P</strong></li>
+<li>Diverse but wrong facts → <strong>loss of factual accuracy</strong></li>
+<li>T=0.2 factual but repetitive → <strong>low randomness</strong></li>
+<li>10,000-word essay, last 2,048 tokens → <strong>context window limitation</strong></li>
+</ul>
+<p><strong>Embeddings</strong></p>
+<ul>
+<li>hotel/motel one-hot similarity 0 → <strong>sparse vectors fail semantic similarity</strong></li>
+<li>car/automobile clustered → <strong>dense embeddings capturing synonymy</strong></li>
+<li>doctor → continuous vector → <strong>input embedding</strong></li>
+<li>&quot;angiocardiography&quot; FastText → <strong>character n-grams / subword info for rare words</strong></li>
+<li>Skip-gram vs CBOW → <strong>Skip-gram: context from center; CBOW: center from context</strong></li>
+<li>Feed-forward NN predicting word-context → <strong>neural word embeddings</strong></li>
+<li>TF-IDF 20,000 dims → dense <strong>generalize better, capture synonymy</strong></li>
+<li>&quot;Distributed representations&quot; → <strong>meaning spread across multiple dimensions</strong></li>
+<li>happy/joyful clustering → <strong>Word2Vec</strong></li>
+<li>&quot;stars&quot; near telescopes vs movies → <strong>importance of window size</strong></li>
+<li>apricot probability w/o labels → <strong>self-supervision</strong></li>
+<li>&quot;bank&quot; one fixed vector → <strong>poor polysemy handling</strong></li>
+<li>SVD on term-document matrix → <strong>LSA</strong></li>
+<li>Co-occurrence over billions of words → <strong>GloVe</strong></li>
+<li>GloVe dot product reflects → <strong>co-occurrence probability</strong></li>
+<li>Negative PMI → <strong>co-occur less than chance / weak association</strong></li>
+<li>PPMI preferred → <strong>removes unreliable negative associations</strong></li>
+<li>Factor most affecting co-occurrence semantics → <strong>window size definition</strong></li>
+<li>News aggregator topic grouping → <strong>semantic similarity in vector space</strong></li>
+</ul>
+<p><strong>Transformers</strong></p>
+<ul>
+<li>High IDF &quot;powerful models&quot; → TF-IDF <strong>ignores order/context</strong></li>
+<li>RNN &quot;cat…sat&quot; → <strong>vanishing gradient</strong></li>
+<li>Decoder only final hidden state → <strong>poor long-range dependencies</strong></li>
+<li>LSTM France→French → <strong>long-term memory via gates</strong></li>
+<li>Transformers faster → <strong>parallel tokens via self-attention</strong></li>
+<li>PE functions → <strong>sine and cosine</strong></li>
+<li>MHA ≈ CNN filters → <strong>each head learns different relational features</strong></li>
+<li>&quot;I want to eat&quot; ↔ &quot;main khana chahta hoon&quot; → <strong>cross-attention</strong></li>
+<li>÷√d_k → <strong>prevent exploding gradients</strong></li>
+<li>Keys/Values (Google analogy) → <strong>titles / documents</strong></li>
+<li>English→Hindi → <strong>Encoder + Decoder</strong></li>
+<li>Ground truth to decoder → <strong>teacher forcing</strong></li>
+<li>Residual connections → <strong>preserve original info, gradient flow</strong></li>
+</ul>
+<p><strong>LLM architectures</strong></p>
+<ul>
+<li>BERT bidirectional → <strong>reads tokens from both sides</strong></li>
+<li>&quot;bank is by the river&quot; → <strong>uses surrounding context</strong></li>
+<li>[CLS] → <strong>represents whole sequence</strong></li>
+<li>BART → <strong>bidirectional encoder + left-to-right decoder</strong></li>
+<li>Translation (encode + AR output) → <strong>encoder-decoder</strong></li>
+<li>Encoder-only vs decoder-only choice → <strong>type of task and context required</strong></li>
+<li>Claude 1M, recall ~600K → <strong>effective context smaller than advertised</strong></li>
+</ul>
+<p><strong>Prompts</strong></p>
+<ul>
+<li>&quot;Explain Newton's laws&quot; → <strong>prompt</strong></li>
+<li>&quot;Summarize in 3 points&quot; vs &quot;Tell me about&quot; → <strong>defines output format / structured output</strong></li>
+<li>&quot;You are a representative. Explain return policy…&quot; → <strong>Context</strong> element</li>
+<li>Refine &quot;space exploration&quot; → <strong>prompt engineering</strong></li>
+<li>Capital of France exam → <strong>closed prompt</strong></li>
+<li>5-bullet discharge summary → <strong>instruction-based prompting</strong></li>
+<li>&quot;Summarize the following patient report in two sentences&quot; → <strong>hard prompt</strong></li>
+<li>Template edits, no parameter change → <strong>prompt tuning</strong> (slide answer)</li>
+<li>(See F7/F8 for the two ambiguous prompt-anatomy items)</li>
+</ul>
+<p><strong>CoT/ToT/GoT</strong> (slide answers: B, D, B, B, B, B)</p>
+<ul>
+<li>Known high-level structure, guide step by step → <strong>standard CoT</strong></li>
+<li>Branching, backtracking, keep promising → <strong>ToT</strong></li>
+<li>Interdependent plotlines → <strong>GoT</strong></li>
+<li>Encoder for thought graph → <strong>GoT encoder</strong></li>
+<li>Stage 1 → <strong>predict rationales</strong></li>
+<li>Gated fusion layer → <strong>combine features from different encoders</strong></li>
+<li>T/F review (answers not on slide; from slide content): 1 CoT generates multiple hypotheses = <strong>F</strong> · 2 ToT explores paths concurrently = <strong>T</strong> · 3 Prompt engineering fine-tunes parameters = <strong>F</strong> · 4 GoT builds clear linear path = <strong>F</strong> · 5 ToT can use DFS and BFS = <strong>T</strong></li>
+</ul>
+<hr>
+<h1>6. 4-MARK QUESTION TYPES (based on slide emphasis; NOT predictions)</h1>
+<p><strong>Q1. Explain BPE.</strong></p>
+<ul>
+<li>Subword tokenization; splits text into characters first</li>
+<li>Count adjacent pairs → merge most frequent pair → repeat</li>
+<li>Merged units form subword vocabulary</li>
+<li>&quot;lowering&quot; → l|o|w|e|r|i|n|g → lo → low, ing → low | er | ing</li>
+<li>Advantages: rare/unseen words, smaller vocab, prefixes/suffixes</li>
+<li>Used in GPT, MT, speech recognition</li>
+</ul>
+<p><strong>Q2. Word2Vec: CBOW vs Skip-gram.</strong></p>
+<ul>
+<li>Google 2013; shallow NN (1 hidden layer); weights = word vectors; self-supervised</li>
+<li>CBOW: context → center (&quot;The&quot;,&quot;barked&quot;→&quot;dog&quot;)</li>
+<li>Skip-gram: center → context (&quot;dog&quot;→&quot;The&quot;,&quot;barked&quot;)</li>
+<li>Window size, dims are hyperparameters</li>
+<li>Static embeddings: one vector per word, poor polysemy</li>
+</ul>
+<p><strong>Q3. GloVe and PMI/PPMI.</strong></p>
+<ul>
+<li>Unsupervised; combines LSA (global) + Word2Vec (local)</li>
+<li>Steps: tokenize → vocabulary → co-occurrence matrix → dot product ≈ co-occurrence → train → embedding matrix</li>
+<li>Log-bilinear regression; ratios of probabilities</li>
+<li>PMI = observed vs expected co-occurrence; negative unreliable → PPMI zeroes negatives</li>
+<li>Pre-trained 50d–300d; uses: classification, NER, MT, QA, analogy</li>
+</ul>
+<p><strong>Q4. Self-attention and scaled dot-product.</strong></p>
+<ul>
+<li>Each word gets Q, K, V via W_q, W_k, W_v</li>
+<li>Scores = Q·Kᵀ / √d_k → softmax → A (n×n) → Z = A·V</li>
+<li>√d_k scaling prevents exploding gradients</li>
+<li>Google-search analogy: query vs key titles; value = page</li>
+<li>Multi-head: h heads concatenated × W_O; like CNN filters</li>
+</ul>
+<p><strong>Q5. Positional encoding.</strong></p>
+<ul>
+<li>Attention has no order (coach/player &quot;he&quot;)</li>
+<li>PE(pos,2i)=sin(pos/10000^(2i/d_model)); PE(pos,2i+1)=cos(…)</li>
+<li>Added to embeddings before encoder</li>
+<li>i = dimension, pos = position</li>
+<li>Toy: pos0 → [0,1,0,1]</li>
+</ul>
+<p><strong>Q6. Transformer architecture.</strong></p>
+<ul>
+<li>Embeddings + PE → encoder stack (6): multi-head self-attn, FFN, residual + LN</li>
+<li>Decoder stack (6): masked self-attn, cross-attn (K,V from encoder), final Linear + Softmax</li>
+<li>Teacher forcing in training; <code>&lt;start&gt;</code>…<code>&lt;end&gt;</code> autoregressive at inference</li>
+<li>Parallel, long-range dependencies; base: d_model 512, 8 heads</li>
+</ul>
+<p><strong>Q7. Encoder-only / decoder-only / enc-dec (+ BERT, GPT, BART).</strong></p>
+<ul>
+<li>Encoder-only: understanding; BERT; classification, NER, MLM</li>
+<li>Decoder-only: generation; GPT; autoregressive, masked self-attn</li>
+<li>Enc-dec: seq2seq; T5, BART; translation, summarization</li>
+<li>BERT: [CLS], [SEP], [MASK]; token+segment+position embeddings</li>
+<li>BART: BERT-like encoder + GPT-like decoder; corruption → reconstruction (5 noise types)</li>
+</ul>
+<p><strong>Q8. Anatomy of a prompt.</strong></p>
+<ul>
+<li>Instruction: task (&quot;Summarize the following article in 5 bullet points&quot;)</li>
+<li>Context: background/persona (&quot;You are a customer service representative…&quot;)</li>
+<li>Input data: what to act on (customer's Wi-Fi issue)</li>
+<li>Output indicator: format (&quot;Provide a list of top 5 features&quot;, &quot;Summary:&quot;)</li>
+<li>Prompt engineering = iterative refinement (space exploration example)</li>
+</ul>
+<p><strong>Q9. Zero/few-shot &amp; role prompting.</strong></p>
+<ul>
+<li>Zero-shot: no examples; pretrained knowledge; simple facts</li>
+<li>One-shot: single template; Few-shot: 2–3 examples for complex tasks</li>
+<li>All are ICL — no parameter update</li>
+<li>Role: assign persona (doctor); expertise, style, creativity</li>
+<li>Role challenges: bias/stereotypes, off-topic drift</li>
+</ul>
+<p><strong>Q10. CoT vs ToT vs GoT.</strong></p>
+<ul>
+<li>CoT: linear step-by-step; zero-shot &quot;Let's think step by step&quot;; few-shot exemplars</li>
+<li>ToT: tree of thoughts; Generate→Evaluate→Keep best→Expand; BFS/DFS/beam; external controller; not learned</li>
+<li>GoT: graph nodes/edges; combine, refine, feedback loops; two-stage rationale→answer; gated fusion</li>
+<li>Costs: compute overhead, implementation complexity</li>
+<li>Reasoning models: CoT trained in via RLVR; don't prompt CoT on them</li>
+</ul>
+<p><strong>Q11. Temperature, Top-K, Top-P.</strong></p>
+<ul>
+<li>All control random sampling; used at inference, outside the prompt</li>
+<li>Temperature: scales softmax; low = predictable, high = diverse</li>
+<li>Top-K: only K most probable tokens</li>
+<li>Top-P: smallest set reaching cumulative P; adaptive</li>
+<li>Sampling risk: factual accuracy; greedy = highest-prob token</li>
+</ul>
+<p><strong>Q12. RNN → LSTM → Transformer.</strong></p>
+<ul>
+<li>RNN: hidden state; vanishing gradient; single context vector</li>
+<li>LSTM: input/forget/output gates + cell state; still sequential</li>
+<li>Transformer: self-attention over all words; parallel</li>
+<li>&quot;animal … it&quot; long-range reference</li>
+<li>Foundation for GPT, BERT, T5</li>
+</ul>
+<hr>
+<h1>7. FINAL RAPID REVISION</h1>
+<p><strong>Definitions</strong> — Token = word/punct/piece · BPE = merge frequent adjacent pairs → subword vocab · Embedding = dense learned vector · ICL = learn from prompt, no param update · Autoregressive = next token from previous · Prompt tuning = learn soft prompt, model frozen</p>
+<p><strong>Architecture mappings</strong> — BERT → encoder-only · GPT → decoder-only · BART → enc-dec (BERT enc + GPT dec) · T5/mBART/MarianMT → enc-dec · RoBERTa → encoder · GROVER → decoder</p>
+<p><strong>Comparisons</strong> — CBOW = context→center; Skip-gram = center→context · Word2Vec = predict; GloVe = co-occurrence · PMI negative → PPMI 0 · Static (Word2Vec) vs contextual (BERT/GPT) · Sparse (TF-IDF) vs dense · Top-K fixed vs Top-P cumulative · Open (free-form) vs closed (restricted) · Hard (text) vs soft (vectors)</p>
+<p><strong>Parameters</strong> — original: d_model 512 · 8 heads · d_k=64 · d_ff 2048 · 6+6 layers · vocab 37,000 · GPT-2 small 768 · GPT-3 large 12,288 · GPT-1 117M · Wikipedia 2.5B + BookCorpus 800M words · window 2048 example · PaLM ≈ 8,000 · T range [0,2]/[0,5]; T≈0 deterministic</p>
+<p><strong>Formulas</strong> — <code>softmax(QKᵀ/√d_k)V</code> · <code>MultiHead = Concat(heads)W_O</code> · <code>FFN = max(0, xW1+b1)W2+b2</code> · <code>PE = sin/cos(pos/10000^(2i/d_model))</code> · <code>P_i = e^(z_i/T)/Σe^(z_j/T)</code></p>
+<p><strong>MCQ traps</strong> — T=0.2 ≠ high randomness · BERT ≠ generative · effective context &lt; advertised · negative PMI = less than chance · cross-attn: Q decoder, K/V encoder · mask before softmax with −∞ · CoT ≠ multiple hypotheses · GoT ≠ linear · ToT tree/search not learned · soft prompt ≠ text</p>
+<p><strong>Prompting mappings</strong> — capital of France → closed · summarize in 5 bullets → instruction · &quot;You are a doctor&quot; → role · examples in prompt → few-shot · &quot;Let's think step by step&quot; → zero-shot CoT · branch/prune → ToT · interconnected → GoT · template w/o param change → prompt tuning</p>
+<h1>50 FACTS I CANNOT FORGET</h1>
+<ol>
+<li>LLMs are transformer-based, typically ≥10B parameters (slide)</li>
+<li>&quot;Large&quot; = parameters <strong>and</strong> training data</li>
+<li>LLM training = pretraining (next-word, foundation model) → fine-tuning</li>
+<li>Fine-tuning is cheaper than pretraining (Llama 2: 2 trillion tokens)</li>
+<li>GANs = generator + discriminator</li>
+<li>VAEs learn a latent space; reconstruct/fill MRI; anomaly detection</li>
+<li>Diffusion models denoise random noise into images/audio</li>
+<li>Closed models (GPT-4, Claude) = APIs; open (LLaMA, Mistral, Phi, Command R) = public weights</li>
+<li>Ollama runs LLMs locally</li>
+<li>A token can be a word, punctuation, or word piece</li>
+<li>BPE merges the most frequent adjacent pair repeatedly → subword vocabulary</li>
+<li>BPE example: lowering → low | er | ing</li>
+<li>BPE handles rare words and shrinks vocabulary; used in GPT</li>
+<li>Token IDs are encodings, not embeddings</li>
+<li>LLMs generate one token at a time (autoregressive; slow for long outputs)</li>
+<li>Sampling adds diversity but risks factual accuracy</li>
+<li>Temperature: low = predictable, high = diverse; formula divides logits by T inside softmax</li>
+<li>Top-K = fixed K tokens; Top-P = cumulative probability set</li>
+<li>Context window = max tokens at once; overflow gets ignored</li>
+<li>One-hot: Sim(hotel, motel)=0</li>
+<li>Dense vectors capture synonymy; embeddings are distributed representations</li>
+<li>Word2Vec (Google, 2013) = CBOW + Skip-gram, shallow NN, self-supervised</li>
+<li>CBOW: context → center; Skip-gram: center → context</li>
+<li>Word2Vec is static; BERT/GPT are contextual (polysemy)</li>
+<li>FastText uses character n-grams</li>
+<li>GloVe = co-occurrence matrix, combines LSA (global) + Word2Vec (local)</li>
+<li>GloVe dot product reflects co-occurrence probability</li>
+<li>LSA = SVD on term-document matrix</li>
+<li>Negative PMI = less co-occurrence than chance; PPMI zeros negatives</li>
+<li>TF-IDF: sparse, ignores order/context, not a learned embedding</li>
+<li>RNN: vanishing gradient, sequential; LSTM: gates + cell state, still sequential</li>
+<li>Transformers process all tokens in parallel via self-attention</li>
+<li>Self-attention = same sentence; cross-attention = different sentences/modalities</li>
+<li>Q, K, V come from learned W_q, W_k, W_v</li>
+<li>Attention = softmax(QKᵀ/√d_k)V; √d_k prevents exploding gradients</li>
+<li>Multi-head heads ≈ CNN filters; concat then W_O → n×d_model</li>
+<li>Positional encoding uses sin and cos, added to embeddings</li>
+<li>Original: d_model 512, 8 heads, d_ff 2048, 6 layers each, vocab 37,000</li>
+<li>Residual connections preserve information and gradient flow; layer norm follows</li>
+<li>Teacher forcing = ground truth fed to decoder; masking = −∞ before softmax</li>
+<li>Decoder cross-attention: K,V from encoder, Q from decoder</li>
+<li>Encoder-only BERT (not generative, bidirectional); decoder-only GPT; enc-dec T5/BART</li>
+<li>BERT input = token + segment + position embeddings; [CLS] represents sequence; [SEP], [MASK]</li>
+<li>GPT-1 (2018): decoder-only, 117M params, 7,000 books</li>
+<li>BART = bidirectional encoder + L-to-R decoder; trained by corrupting then reconstructing text (5 noise types)</li>
+<li>Effective context &lt; advertised (retrieval degrades beyond 50–80% of max)</li>
+<li>Prompt anatomy = Instruction, Context, Input Data, Output Indicator</li>
+<li>ICL: zero/one/few-shot — no parameter update; soft prompts are learned vectors, model frozen</li>
+<li>CoT = linear; ToT = tree with branching/pruning via external controller; GoT = graph, two-stage with gated fusion</li>
+<li>Reasoning models: CoT trained in via RLVR/GRPO; don't prompt CoT on them; trace ≠ true computation</li>
+</ol>
+<hr>
+<h2>✅ Coverage check (both decks)</h2>
+<ul>
+<li><strong>Both decks used</strong>: Deck A recaps (tokenization, text-gen, embeddings, transformer, prompt-anatomy, temperature) + Deck B extras (CoT evolution, caveats, GPT-1 wording, GoT quiz answers) merged; Deck A/B differences flagged in F1–F8.</li>
+<li><strong>Included</strong>: GenAI/LLM basics, tokenization/BPE, generation params, embeddings (one-hot→Word2Vec→GloVe/PMI), RNN/LSTM/TF-IDF, full transformer walkthrough (dims, PE example, masking), BERT/GPT/BART, landscape table, prompt anatomy, all techniques, best practices, RLHF/RLAIF, reasoning-model caveats, all recap/quiz slides, hands-on (GPT-2 greedy code, OpenAI Tokenizer, Ollama, Game of 24).</li>
+<li><strong>Not examinable / omitted</strong>: syllabus/evaluation policy slides (Banana/Orange/Jackfruit), acknowledgements, &quot;THANK YOU&quot; slides.</li>
+</ul>
+
+</body></html>
