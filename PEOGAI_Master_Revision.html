@@ -237,6 +237,7 @@ PPMI = max(PMI, 0)</div><ul><li>Built from a corpus-wide co-occurrence matrix; w
 </div></section>
 
 <section class="sec" id="u1-d"><h2>4 · The Transformer</h2>
+<figure class="diagram" data-dg="tfarch"></figure>
 <figure class="diagram" data-dg="attnarrows"></figure>
 <figure class="diagram" data-dg="qkv"></figure>
 <figure class="diagram" data-dg="attention"></figure>
@@ -1933,6 +1934,25 @@ addDG('attnarrows', 1, 'Self-attention as arrows between words', 'Slide examples
   s += draw(['The', 'Law', 'will', 'never', 'be', 'perfect,', 'but', 'its', 'application', 'should', 'be', 'just'].slice(0, 9), 7, [[1, 0.7], [8, 0.35], [0, 0.08], [2, 0.05]], 235);
   s += txt(10, 295, '"its" refers to "Law" (high weight); the matrix of all such weights is the attention filter', { anchor: 'start', fs: 11.5 });
   return svgWrap(740, 310, s);
+});
+
+addDG('tfarch', 1, 'Transformer architecture (from the slides)', 'Slides 30–59. Encoder (left) turns "the dog safely" into context; decoder (right) is auto-regressive: it starts from <start>, feeds each predicted word back, and stops at <end>. Cross-attention takes K, V from the encoder and Q from the decoder. Original paper: 6 + 6 layers, d_model 512, 8 heads, d_ff 2048, vocabulary 37,000.', () => {
+  const bw = 230, ex = 30, dx = 350, W = 640, gap = 16, base = 512;
+  let s = '', pos = {};
+  const stack = (x, items, name) => { let y = base; items.forEach((it, i) => { const h = it.h; y -= h; s += box(x, y, bw, h, it.t, { fs: 10.5, alt: it.alt ? 1 : 0 }); pos[name + i] = { y, h }; if (i < items.length - 1) { s += arr(x + bw / 2, y, x + bw / 2, y - gap + 1); y -= gap; } }); return y; };
+  const enc = [{ t: 'Input embeddings (d_model = 512)\n"the dog safely" → vectors', h: 40 }, { t: 'Positional encoding (sin / cos) added', h: 30, alt: 1 }, { t: 'Multi-Head (Self) Attention\n8 heads, Q K V from the input', h: 44 }, { t: 'Add (residual) & Layer Norm', h: 26, alt: 1 }, { t: 'Feed-Forward Network\nlinear → ReLU → linear (d_ff 2048)', h: 44 }, { t: 'Add (residual) & Layer Norm', h: 26, alt: 1 }];
+  const dec = [{ t: 'Output embeddings\n<start>, "crossed", ...', h: 40 }, { t: 'Positional encoding added', h: 30, alt: 1 }, { t: 'Masked Multi-Head (Self) Attention\n−∞ on future words before softmax', h: 44 }, { t: 'Add & Layer Norm', h: 26, alt: 1 }, { t: 'Multi-Head (Cross) Attention\nQ from decoder · K, V from encoder', h: 44 }, { t: 'Add & Layer Norm', h: 26, alt: 1 }, { t: 'Feed-Forward Network', h: 34 }, { t: 'Add & Layer Norm', h: 26, alt: 1 }];
+  const etop = stack(ex, enc, 'e'), dtop = stack(dx, dec, 'd');
+  s += `<rect x="${ex - 12}" y="${etop - 28}" width="${bw + 24}" height="${base - etop + 40}" rx="10" fill="none" style="stroke:var(--c);stroke-dasharray:5 4"/>` + txt(ex + bw / 2, etop - 16, 'ENCODER  ×6 layers', { b: 1, fs: 12 });
+  s += `<rect x="${dx - 12}" y="${dtop - 28}" width="${bw + 24}" height="${base - dtop + 40}" rx="10" fill="none" style="stroke:var(--c);stroke-dasharray:5 4"/>` + txt(dx + bw / 2, dtop - 16, 'DECODER  ×6 layers', { b: 1, fs: 12 });
+  // encoder context to cross attention (decoder index 4)
+  const ca = pos['d4'], ey = etop - 40;
+  s += `<path d="M${ex + bw / 2} ${etop - 28} L ${ex + bw / 2} ${etop - 44} L ${dx - 20} ${etop - 44} L ${dx - 20} ${ca.y + ca.h / 2} L ${dx - 1} ${ca.y + ca.h / 2}" fill="none" class="arrow" marker-end="url(#ah)"/>` + txt(ex + bw + 36, etop - 56, 'context → K, V', { fs: 10.5, b: 1 });
+  // top of decoder
+  s += arr(dx + bw / 2, dtop - 28, dx + bw / 2, dtop - 44) + box(dx, dtop - 72, bw, 26, 'Linear (d_model × |V|)', { fs: 10.5, alt: 1 }) + arr(dx + bw / 2, dtop - 72, dx + bw / 2, dtop - 86) + box(dx, dtop - 112, bw, 26, 'Softmax → highest-probability word', { fs: 10.5 });
+  s += `<path d="M${dx + bw + 2} ${dtop - 99} L ${dx + bw + 22} ${dtop - 99} L ${dx + bw + 22} ${base + 6} L ${dx + bw / 2 + 20} ${base + 6} L ${dx + bw / 2 + 20} ${base - 1}" fill="none" class="arrow" marker-end="url(#ah)"/>` + txt(dx + bw + 8, base + 44, 'predicted word fed back until <end> (auto-regressive)', { fs: 10.5, anchor: 'end' });
+  s += txt(ex + bw / 2, base + 22, 'Training: decoder gets the ground-truth words (teacher forcing)', { fs: 10.5, anchor: 'start' }).replace('text-anchor="middle"', 'text-anchor="start"');
+  return svgWrap(W + 20, base + 60, s);
 });
 
 function fillDiagrams() {
