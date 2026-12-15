@@ -659,7 +659,12 @@ L_G  = −ln D(G(z))        (non-saturating)</div><p>Equilibrium D = 0.5, V = 2 
 <div class="card"><h3>Attention</h3><div class="formula">Attention(Q,K,V) = softmax(QKᵀ/√d_k) V
 Q = XWq, K = XWk, V = XWv</div></div>
 <div class="card"><h3>Positional encoding</h3><div class="formula">PE(pos,2i)   = sin(pos/10000^(2i/d))
-PE(pos,2i+1) = cos(pos/10000^(2i/d))</div></div>
+PE(pos,2i+1) = cos(pos/10000^(2i/d))
+even dims use sin, odd dims use cos; pos = word position
+slide d=4: dims 0,1 divisor 1; dims 2,3 divisor 100
+pos1 = [0.8415, 0.5403, 0.0100, 0.9999]
+pos2 = [0.9093, -0.4161, 0.0200, 0.9998]
+input = embedding + PE</div></div>
 <div class="card"><h3>Layer norm</h3><div class="formula">μ = mean(x), σ² = mean((x−μ)²)
 x̂ = (x − μ)/√(σ² + ε)
 y = γ x̂ + β</div></div>
@@ -936,6 +941,26 @@ Then \(\gamma\hat x+\beta\) (learned); "the" row: \(\mu=-4.1857,\sigma=14.5534\t
 <div class="step"><span class="n">5</span><div><b>Positional encoding</b> added before layer 1: \(PE_{(pos,2i)}=\sin\!\big(pos/10000^{2i/d}\big),\ PE_{(pos,2i+1)}=\cos\!\big(pos/10000^{2i/d}\big)\). Slide check, \(d=4\), pos 1: dims 0,1 use divisor 1 → \(\sin1=0.8415,\ \cos1=0.5403\); dims 2,3 use divisor 100 → \(\sin0.01=0.0100,\ \cos0.01=0.9999\).</div></div>
 <div class="step"><span class="n">6</span><div><b>Final layer:</b> \(\text{logits}=h_{last}W_D\) with \(W_D\in\mathbb R^{d_{model}\times|V|}\), \(P=\mathrm{softmax}(\text{logits})\); pick the argmax, append, repeat until &lt;end&gt;. Training loss with teacher forcing: cross-entropy \(-\sum_t\log P(y_t\mid y_{\lt t},x)\).</div></div>
 <div class="result"><b>Result.</b> Encoder layer = MHA + residual/LN + FFN + residual/LN; decoder layer adds masked self-attention and cross-attention; the top of the stack feeds Linear + Softmax.</div>
+</div></details>
+
+<details class="ans" open><summary>Positional encoding: formula, meaning and worked numbers <span class="pill">from slides (38–41)</span></summary><div class="body">
+<div class="step"><span class="n">1</span><div><b>Why it is needed.</b> Self-attention treats the input as a set: reorder the words and every score is unchanged. Slide example: "The coach praised the player because <b>he</b> worked hard" (he = player) vs "The coach because he worked hard praised the player" (he = coach). Only position differs, so position must be injected.</div></div>
+<div class="step"><span class="n">2</span><div><b>The formula.</b> For word position \(pos=0,1,2,\dots\) and dimension index \(i\) (model width \(d\)):
+$$PE_{(pos,\,2i)}=\sin\!\Big(\frac{pos}{10000^{2i/d}}\Big)\qquad PE_{(pos,\,2i+1)}=\cos\!\Big(\frac{pos}{10000^{2i/d}}\Big)$$
+Slide wording: "even position" / "odd position" means the <b>even and odd dimensions</b> of the vector (0, 2, … use sin; 1, 3, … use cos); \(pos\) is the word's position; \(d\) is the dimension.</div></div>
+<div class="step"><span class="n">3</span><div><b>Reading it.</b> Each pair of dimensions \((2i,\,2i+1)\) is a sine and cosine of one frequency \(\omega_i=1/10000^{2i/d}\). Small \(i\) gives fast waves (changes every position), large \(i\) gives slow waves (wavelengths up to \(2\pi\cdot10000\)). Together they give each position a unique pattern, like the digits of a clock with hands of different speeds.</div></div>
+<div class="step"><span class="n">4</span><div><b>Slide numbers: \(d=4\)</b> (so \(i=0\) for dims 0,1 and \(i=1\) for dims 2,3). Divisors: \(10000^{0}=1\) and \(10000^{2/4}=100\).
+$$PE_{(pos,0)}=\sin(pos),\quad PE_{(pos,1)}=\cos(pos),\quad PE_{(pos,2)}=\sin\!\big(\tfrac{pos}{100}\big),\quad PE_{(pos,3)}=\cos\!\big(\tfrac{pos}{100}\big)$$
+"the" (pos 0): \([\sin0,\cos0,\sin0,\cos0]=[0,\,1,\,0,\,1]\)<br>
+"dog" (pos 1): \([\sin1,\cos1,\sin0.01,\cos0.01]=[0.8415,\,0.5403,\,0.0100,\,0.9999]\)<br>
+"safely" (pos 2): \([\sin2,\cos2,\sin0.02,\cos0.02]=[0.9093,\,-0.4161,\,0.0200,\,0.9998]\)
+$$PE=\begin{bmatrix}0&1&0&1\\0.8415&0.5403&0.0100&0.9999\\0.9093&-0.4161&0.0200&0.9998\end{bmatrix}$$
+(angles are in radians.)</div></div>
+<div class="step"><span class="n">5</span><div><b>Add to the embeddings</b> (slide 41), same shape \(n\times d_{model}\), element-wise:
+$$X_{in}=H+PE=\begin{bmatrix}0.86&1.34&0.49&1.57\\1.2615&0.8803&0.35&1.4899\\1.4693&0.5639&0.88&1.4198\end{bmatrix}$$
+e.g. "dog": \(0.42+0.8415=1.2615,\ 0.34+0.5403=0.8803,\ 0.34+0.01=0.35,\ 0.49+0.9999=1.4899\).</div></div>
+<div class="step"><span class="n">6</span><div><b>Paper values:</b> \(d_{model}=512\), so \(i=0,\dots,255\); the divisor runs from \(1\) to nearly \(10000\). Position codes are fixed (not learned) and need no extra parameters; they can be computed for lengths not seen in training.</div></div>
+<div class="result"><b>Result.</b> \(PE_{(pos,2i)}=\sin(pos/10000^{2i/d}),\ PE_{(pos,2i+1)}=\cos(pos/10000^{2i/d})\); input to the first layer is embedding + PE.</div>
 </div></details>
 
 <details class="ans"><summary>Temperature limits of softmax</summary><div class="body">
