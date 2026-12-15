@@ -1,0 +1,3642 @@
+[
+ {
+  "unit": "2",
+  "deck": "1. Unit-2 Lec1-Structured Outputs + Summarization",
+  "slide": 24,
+  "q": "A company wants to store chatbot responses directly in a database without manual cleanup. Which LLM feature ensures predictability and consistency?",
+  "opts": [
+   [
+    "A",
+    "Free‑form prose generation"
+   ],
+   [
+    "B",
+    "Structured output (JSON/CSV)"
+   ],
+   [
+    "C",
+    "Creative writing mode"
+   ],
+   [
+    "D",
+    "Summarization pipelines"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "1. Unit-2 Lec1-Structured Outputs + Summarization",
+  "slide": 24,
+  "q": "A developer asks GPT‑4 for a list of 50 cities but finds extra commentary like “Sure, here is a list…” making parsing difficult. What is the issue?",
+  "opts": [
+   [
+    "A",
+    "Limited vocabulary"
+   ],
+   [
+    "B",
+    "Extra commentary in output"
+   ],
+   [
+    "C",
+    "Incorrect city names"
+   ],
+   [
+    "D",
+    "Lack of schema support"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "1. Unit-2 Lec1-Structured Outputs + Summarization",
+  "slide": 26,
+  "q": "A teacher wants exactly 10 bullet‑point names of rivers in India. How should the prompt be optimized?",
+  "opts": [
+   [
+    "A",
+    "Ask for “some rivers”"
+   ],
+   [
+    "B",
+    "Restrict list size and format as bullets"
+   ],
+   [
+    "C",
+    "Request a numbered list of 50 items"
+   ],
+   [
+    "D",
+    "Allow free‑form prose"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "1. Unit-2 Lec1-Structured Outputs + Summarization",
+  "slide": 26,
+  "q": "A developer wants weather data in JSON format for New York City. Which best practice ensures parseable output?",
+  "opts": [
+   [
+    "A",
+    "Wrap JSON in markdown backticks"
+   ],
+   [
+    "B",
+    "Add commentary before JSON"
+   ],
+   [
+    "C",
+    "Return only valid JSON with correct key‑value pairs"
+   ],
+   [
+    "D",
+    "Include explanations in prose"
+   ]
+  ],
+  "bold": "C",
+  "ans": "",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "2",
+  "deck": "1. Unit-2 Lec1-Structured Outputs + Summarization",
+  "slide": 28,
+  "q": "A researcher needs to condense a 20‑page report into a 1‑page digest. What is this process called?",
+  "opts": [
+   [
+    "A",
+    "Translation"
+   ],
+   [
+    "B",
+    "Summarization"
+   ],
+   [
+    "C",
+    "Classification"
+   ],
+   [
+    "D",
+    "Extraction"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "1. Unit-2 Lec1-Structured Outputs + Summarization",
+  "slide": 30,
+  "q": "A legal firm needs to summarize a 200‑page contract with limited context window. Which approach is best?",
+  "opts": [
+   [
+    "A",
+    "Feed entire document at once"
+   ],
+   [
+    "B",
+    "Map‑reduce summarization (chunk, summarize, merge)"
+   ],
+   [
+    "C",
+    "Extractive summarization only"
+   ],
+   [
+    "D",
+    "Manual reading"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "2. Unit-2 Lec2-Chunking text",
+  "slide": 31,
+  "q": "A research team feeds a 120‑page thesis into GPT‑4 without chunking. The model truncates halfway through. What principle was violated?",
+  "opts": [
+   [
+    "A",
+    "Over‑segmentation"
+   ],
+   [
+    "B",
+    "Context length fitting"
+   ],
+   [
+    "C",
+    "Sliding window overlap"
+   ],
+   [
+    "D",
+    "Topic coherence"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "2. Unit-2 Lec2-Chunking text",
+  "slide": 31,
+  "q": "A developer uses a window size of 200 tokens and step size of 50. What benefit does this overlapping provide?",
+  "opts": [
+   [
+    "A",
+    "Reduces token usage"
+   ],
+   [
+    "B",
+    "Preserves context across boundaries"
+   ],
+   [
+    "C",
+    "Eliminates redundancy"
+   ],
+   [
+    "D",
+    "Simplifies complexity segmentation"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "2. Unit-2 Lec2-Chunking text",
+  "slide": 33,
+  "q": "A developer wants precise control over token counts to avoid exceeding GPT‑4’s context window. Which strategy should be used?",
+  "opts": [
+   [
+    "A",
+    "Splitting by tokens"
+   ],
+   [
+    "B",
+    "Splitting by topic"
+   ],
+   [
+    "C",
+    "Splitting by sentence"
+   ],
+   [
+    "D",
+    "Splitting by complexity"
+   ]
+  ],
+  "bold": "A",
+  "ans": "",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "2",
+  "deck": "2. Unit-2 Lec2-Chunking text",
+  "slide": 33,
+  "q": "Why is tiktoken preferred over NLTK for GPT‑4 chunking?",
+  "opts": [
+   [
+    "A",
+    "Faster sentence splitting"
+   ],
+   [
+    "B",
+    "Accurate token breakdown for context limits"
+   ],
+   [
+    "C",
+    "Better semantic clustering"
+   ],
+   [
+    "D",
+    "Easier paragraph segmentation"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "2. Unit-2 Lec2-Chunking text",
+  "slide": 35,
+  "q": "A developer splits every phrase separately: “Chunking is… the process… of splitting text…” What’s the consequence?",
+  "opts": [
+   [
+    "A",
+    "Preserves coherence"
+   ],
+   [
+    "B",
+    "Destroys context"
+   ],
+   [
+    "C",
+    "Reduces token usage"
+   ],
+   [
+    "D",
+    "Improves summarization"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "2. Unit-2 Lec2-Chunking text",
+  "slide": 37,
+  "q": "An instructor wants to adapt a technical paper for undergraduates and PhD students separately. Which chunking method is most suitable?",
+  "opts": [
+   [
+    "A",
+    "Splitting by tokens"
+   ],
+   [
+    "B",
+    "Splitting by complexity"
+   ],
+   [
+    "C",
+    "Splitting by length"
+   ],
+   [
+    "D",
+    "Splitting by sentence"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "3. Unit-2 Lec3-Sentiment Analysis",
+  "slide": 20,
+  "q": "A company wants to monitor brand reputation using customer tweets. Which NLP technique is most suitable?",
+  "opts": [
+   [
+    "A",
+    "Machine translation"
+   ],
+   [
+    "B",
+    "Sentiment analysis"
+   ],
+   [
+    "C",
+    "Topic modeling"
+   ],
+   [
+    "D",
+    "Named entity recognition"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "3. Unit-2 Lec3-Sentiment Analysis",
+  "slide": 20,
+  "q": "A developer asks GPT‑4: “Analyze this review.” The model outputs vague prose. Which principle was violated?",
+  "opts": [
+   [
+    "A",
+    "Efficiency"
+   ],
+   [
+    "B",
+    "Clarity"
+   ],
+   [
+    "C",
+    "Scalability"
+   ],
+   [
+    "D",
+    "Accuracy"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "3. Unit-2 Lec3-Sentiment Analysis",
+  "slide": 22,
+  "q": "Why do businesses use LLMs like GPT‑4 for sentiment analysis?",
+  "opts": [
+   [
+    "A",
+    "To reduce spelling errors"
+   ],
+   [
+    "B",
+    "To predict market trends"
+   ],
+   [
+    "C",
+    "To remove stopwords"
+   ],
+   [
+    "D",
+    "To detect sarcasm"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "3. Unit-2 Lec3-Sentiment Analysis",
+  "slide": 22,
+  "q": "Why is Hugging Face’s DistilBERT model used in sentiment analysis?",
+  "opts": [
+   [
+    "A",
+    "It is lightweight and fine‑tuned for sentiment classification"
+   ],
+   [
+    "B",
+    "It removes stopwords"
+   ],
+   [
+    "C",
+    "It detects sarcasm"
+   ],
+   [
+    "D",
+    "It corrects spelling"
+   ]
+  ],
+  "bold": "A",
+  "ans": "",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "2",
+  "deck": "3. Unit-2 Lec3-Sentiment Analysis",
+  "slide": 24,
+  "q": "Why convert “Happy” and “happy” to lowercase?",
+  "opts": [
+   [
+    "A",
+    "To reduce duplication"
+   ],
+   [
+    "B",
+    "To detect sarcasm"
+   ],
+   [
+    "C",
+    "To remove stopwords"
+   ],
+   [
+    "D",
+    "To improve grammar"
+   ]
+  ],
+  "bold": "A",
+  "ans": "",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "2",
+  "deck": "3. Unit-2 Lec3-Sentiment Analysis",
+  "slide": 24,
+  "q": "Why is consistency in prompts critical for large‑scale sentiment analysis?",
+  "opts": [
+   [
+    "A",
+    "Prevents token truncation"
+   ],
+   [
+    "B",
+    "Ensures predictable outputs"
+   ],
+   [
+    "C",
+    "Improves spelling correction"
+   ],
+   [
+    "D",
+    "Detects sarcasm"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "4. Unit-2 Lec4-Prompting Tactics + Classification of LLMs",
+  "slide": 28,
+  "q": "A company asks GPT‑4 to analyze customer reviews but instructs: “Answer only using the enclosed article. If answer not found, reply ‘I could not find an answer.’” Which tactic is being applied?",
+  "opts": [
+   [
+    "A",
+    "Task decomposition"
+   ],
+   [
+    "B",
+    "Reference text grounding"
+   ],
+   [
+    "C",
+    "Inner monologue"
+   ],
+   [
+    "D",
+    "Majority vote"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "4. Unit-2 Lec4-Prompting Tactics + Classification of LLMs",
+  "slide": 28,
+  "q": "A user asks GPT‑4 to summarize a passage. Then instructs: “Review your answer and highlight missing facts.” Which tactic is applied?",
+  "opts": [
+   [
+    "A",
+    "Self‑evaluation"
+   ],
+   [
+    "B",
+    "Task decomposition"
+   ],
+   [
+    "C",
+    "Majority vote"
+   ],
+   [
+    "D",
+    "Reference grounding"
+   ]
+  ],
+  "bold": "A",
+  "ans": "",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "2",
+  "deck": "4. Unit-2 Lec4-Prompting Tactics + Classification of LLMs",
+  "slide": 30,
+  "q": "Given three labeled reviews (Positive, Negative, Neutral), the LLM classifies: “The staff were friendly” → Positive. Which strategy is applied?",
+  "opts": [
+   [
+    "A",
+    "Zero‑shot learning"
+   ],
+   [
+    "B",
+    "Few‑shot learning"
+   ],
+   [
+    "C",
+    "Majority vote"
+   ],
+   [
+    "D",
+    "Self‑evaluation"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "4. Unit-2 Lec4-Prompting Tactics + Classification of LLMs",
+  "slide": 30,
+  "q": "Why is majority vote classification more reliable but costly?",
+  "opts": [
+   [
+    "A",
+    "Requires fewer examples"
+   ],
+   [
+    "B",
+    "Needs multiple API calls"
+   ],
+   [
+    "C",
+    "Uses hidden reasoning"
+   ],
+   [
+    "D",
+    "Relies on citations"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "4. Unit-2 Lec4-Prompting Tactics + Classification of LLMs",
+  "slide": 32,
+  "q": "A financial analyst asks GPT‑4: “Summarize quarterly growth trends using only the enclosed report.” The model outputs numbers not present in the report. Which failure occurred?",
+  "opts": [
+   [
+    "A",
+    "Overfitting"
+   ],
+   [
+    "B",
+    "Hallucination due to ignoring reference grounding"
+   ],
+   [
+    "C",
+    "Poor task decomposition"
+   ],
+   [
+    "D",
+    "Lack of majority vote"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "4. Unit-2 Lec4-Prompting Tactics + Classification of LLMs",
+  "slide": 32,
+  "q": "A math tutor wants GPT‑4 to reason step‑by‑step but also hide reasoning from the student. Which combination of tactics is required?",
+  "opts": [
+   [
+    "A",
+    "Reference grounding + citations"
+   ],
+   [
+    "B",
+    "Critical thinking time + inner monologue"
+   ],
+   [
+    "C",
+    "Task decomposition + majority vote"
+   ],
+   [
+    "D",
+    "Self‑evaluation + reference grounding"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "5. Unit-2 Lec5-Text Generation with LangChain + Chat Models",
+  "slide": 50,
+  "q": "A novelist wants to generate characters, then a plot, then world-building.Which LangChain concept supports this?",
+  "opts": [
+   [
+    "A",
+    "Chains"
+   ],
+   [
+    "B",
+    "Agents"
+   ],
+   [
+    "C",
+    "Callbacks"
+   ],
+   [
+    "D",
+    "Embeddings"
+   ]
+  ],
+  "bold": "A",
+  "ans": "",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "2",
+  "deck": "5. Unit-2 Lec5-Text Generation with LangChain + Chat Models",
+  "slide": 50,
+  "q": "A developer wants to run LLMs locally for domain-specific tasks.Which platform supports this?",
+  "opts": [
+   [
+    "A",
+    "Ollama"
+   ],
+   [
+    "B",
+    "OpenAI"
+   ],
+   [
+    "C",
+    "Anthropic"
+   ],
+   [
+    "D",
+    "Weaviate"
+   ]
+  ],
+  "bold": "A",
+  "ans": "",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "2",
+  "deck": "5. Unit-2 Lec5-Text Generation with LangChain + Chat Models",
+  "slide": 52,
+  "q": "Why use .batch() instead of .invoke()?",
+  "opts": [
+   [
+    "A",
+    "To parallelize API requests"
+   ],
+   [
+    "B",
+    "To reduce token count"
+   ],
+   [
+    "C",
+    "To enforce JSON output"
+   ],
+   [
+    "D",
+    "To simplify metadata"
+   ]
+  ],
+  "bold": "A",
+  "ans": "",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "2",
+  "deck": "5. Unit-2 Lec5-Text Generation with LangChain + Chat Models",
+  "slide": 52,
+  "q": "A developer wants to run 5 tasks in parallel. Which setting is used?",
+  "opts": [
+   [
+    "A",
+    "RunnableConfig(max_concurrency=5)"
+   ],
+   [
+    "B",
+    "batch_size=5"
+   ],
+   [
+    "C",
+    "token_limit=5"
+   ],
+   [
+    "D",
+    "parallel=True"
+   ]
+  ],
+  "bold": "A",
+  "ans": "",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "2",
+  "deck": "5. Unit-2 Lec5-Text Generation with LangChain + Chat Models",
+  "slide": 54,
+  "q": "Why use placeholders like {topic} or {language}?",
+  "opts": [
+   [
+    "A",
+    "To dynamically insert variable content"
+   ],
+   [
+    "B",
+    "To reduce token count"
+   ],
+   [
+    "C",
+    "To enforce JSON output"
+   ],
+   [
+    "D",
+    "To simplify metadata"
+   ]
+  ],
+  "bold": "A",
+  "ans": "",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "2",
+  "deck": "5. Unit-2 Lec5-Text Generation with LangChain + Chat Models",
+  "slide": 54,
+  "q": "What happens if you write model | prompt instead of prompt | model?",
+  "opts": [
+   [
+    "A",
+    "Error due to incompatible input/output"
+   ],
+   [
+    "B",
+    "Reduced latency"
+   ],
+   [
+    "C",
+    "Metadata loss"
+   ],
+   [
+    "D",
+    "Token overflow"
+   ]
+  ],
+  "bold": "A",
+  "ans": "",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "2",
+  "deck": "6. Unit-2 Lec6-Output Parsers + Query Planning",
+  "slide": 17,
+  "q": "A developer wants GPT‑4 to output structured JSON with keys title and author. Sometimes the model adds extra text. Which parser ensures strict JSON compliance?",
+  "opts": [
+   [
+    "A",
+    "RegexParser"
+   ],
+   [
+    "B",
+    "StructuredOutputParser"
+   ],
+   [
+    "C",
+    "ListOutputParser"
+   ],
+   [
+    "D",
+    "BooleanOutputParser"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "6. Unit-2 Lec6-Output Parsers + Query Planning",
+  "slide": 17,
+  "q": "A recruiter wants GPT‑4o mini to output candidate skills as a Python list. Which parser ensures this?",
+  "opts": [
+   [
+    "A",
+    "ListOutputParser"
+   ],
+   [
+    "B",
+    "RegexParser"
+   ],
+   [
+    "C",
+    "BooleanOutputParser"
+   ],
+   [
+    "D",
+    "StructuredOutputParser"
+   ]
+  ],
+  "bold": "A",
+  "ans": "",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "2",
+  "deck": "6. Unit-2 Lec6-Output Parsers + Query Planning",
+  "slide": 19,
+  "q": "A researcher asks: “Summarize all PDFs, then rank them by relevance.”  Which concept applies?",
+  "opts": [
+   [
+    "A",
+    "Query Planning"
+   ],
+   [
+    "B",
+    "Stuff Chain"
+   ],
+   [
+    "C",
+    "RegexParser"
+   ],
+   [
+    "D",
+    "BooleanOutputParser"
+   ]
+  ],
+  "bold": "A",
+  "ans": "",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "2",
+  "deck": "6. Unit-2 Lec6-Output Parsers + Query Planning",
+  "slide": 19,
+  "q": "A student asks GPT‑4: “Find the definition of AI, then compare with ML.”  Why is query planning useful here?",
+  "opts": [
+   [
+    "A",
+    "It reduces token count"
+   ],
+   [
+    "B",
+    "It breaks tasks into sub-queries"
+   ],
+   [
+    "C",
+    "It embeds documents"
+   ],
+   [
+    "D",
+    "It filters metadata"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "6. Unit-2 Lec6-Output Parsers + Query Planning",
+  "slide": 21,
+  "q": "1. In a retrieval pipeline, why is query planning useful?",
+  "opts": [
+   [
+    "A",
+    "It decides which retriever to call for each sub-task"
+   ],
+   [
+    "B",
+    "It embeds documents"
+   ],
+   [
+    "C",
+    "It splits text into chunks"
+   ],
+   [
+    "D",
+    "It filters metadata"
+   ]
+  ],
+  "bold": "A",
+  "ans": "",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "2",
+  "deck": "6. Unit-2 Lec6-Output Parsers + Query Planning",
+  "slide": 21,
+  "q": "2. In advanced workflows, query planning can assign tasks to different agents. What is the benefit?",
+  "opts": [
+   [
+    "A",
+    "Parallel execution of sub-queries"
+   ],
+   [
+    "B",
+    "Reduced metadata"
+   ],
+   [
+    "C",
+    "Token overlap"
+   ],
+   [
+    "D",
+    "Simplified embeddings"
+   ]
+  ],
+  "bold": "A",
+  "ans": "",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "2",
+  "deck": "6. Unit-2 Lec6-Output Parsers + Query Planning",
+  "slide": 21,
+  "q": "3. A bank wants GPT‑4 to answer queries like “Summarize transactions, detect fraud, and generate compliance report.”  Which LangChain feature ensures reliable multi-step execution?",
+  "opts": [
+   [
+    "A",
+    "Query Planning"
+   ],
+   [
+    "B",
+    "RegexParser"
+   ],
+   [
+    "C",
+    "Retriever"
+   ],
+   [
+    "D",
+    "Vector Store"
+   ]
+  ],
+  "bold": "A",
+  "ans": "",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "2",
+  "deck": "7. Unit-2 Lec7-Document Loaders + Text Splitters",
+  "slide": 27,
+  "q": "A company wants to import PDFs, websites, and APIs into a single standardized format before processing. Which LangChain utility should they use?",
+  "opts": [
+   [
+    "A",
+    "Text Splitter"
+   ],
+   [
+    "B",
+    "Document Loader"
+   ],
+   [
+    "C",
+    "Retriever"
+   ],
+   [
+    "D",
+    "Vector Store"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "7. Unit-2 Lec7-Document Loaders + Text Splitters",
+  "slide": 27,
+  "q": "Why are document loaders considered the first step in Retrieval-Augmented Generation (RAG)?",
+  "opts": [
+   [
+    "A",
+    "They split text into chunks"
+   ],
+   [
+    "B",
+    "They normalize diverse data sources"
+   ],
+   [
+    "C",
+    "They embed documents into vectors"
+   ],
+   [
+    "D",
+    "They generate answers directly"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "7. Unit-2 Lec7-Document Loaders + Text Splitters",
+  "slide": 29,
+  "q": "A professor wants to load a PDF research paper into LangChain.Which loader should they use?",
+  "opts": [
+   [
+    "A",
+    "PyPDFLoader"
+   ],
+   [
+    "B",
+    "TextLoader"
+   ],
+   [
+    "C",
+    "CSVLoader"
+   ],
+   [
+    "D",
+    "JSONLoader"
+   ]
+  ],
+  "bold": "A",
+  "ans": "",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "2",
+  "deck": "7. Unit-2 Lec7-Document Loaders + Text Splitters",
+  "slide": 29,
+  "q": "A researcher wants to preserve meaning by splitting text at paragraphs first, then sentences, then words. Which splitter should they use?",
+  "opts": [
+   [
+    "A",
+    "CharacterTextSplitter"
+   ],
+   [
+    "B",
+    "TokenTextSplitter"
+   ],
+   [
+    "C",
+    "RecursiveCharacterTextSplitter"
+   ],
+   [
+    "D",
+    "MarkdownSplitter"
+   ]
+  ],
+  "bold": "C",
+  "ans": "",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "2",
+  "deck": "7. Unit-2 Lec7-Document Loaders + Text Splitters",
+  "slide": 31,
+  "q": "1. Which sequence correctly describes the workflow?",
+  "opts": [
+   [
+    "A",
+    "Splitter → Loader → Embeddings"
+   ],
+   [
+    "B",
+    "Loader → Splitter → Embeddings"
+   ],
+   [
+    "C",
+    "Embeddings → Loader → Splitter"
+   ],
+   [
+    "D",
+    "Retriever → Loader → Splitter"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "7. Unit-2 Lec7-Document Loaders + Text Splitters",
+  "slide": 31,
+  "q": "2. A law firm uploads 1,000-page contracts. To avoid exceeding the LLM’s context window, they split text into chunks before embedding. Which step ensures this?",
+  "opts": [
+   [
+    "A",
+    "Text Splitter"
+   ],
+   [
+    "B",
+    "Retriever"
+   ],
+   [
+    "C",
+    "Vector Store"
+   ],
+   [
+    "D",
+    "Embeddings"
+   ]
+  ],
+  "bold": "A",
+  "ans": "",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "2",
+  "deck": "7. Unit-2 Lec7-Document Loaders + Text Splitters",
+  "slide": 31,
+  "q": "3. Why is token-based splitting critical before embedding?",
+  "opts": [
+   [
+    "A",
+    "It ensures metadata retention"
+   ],
+   [
+    "B",
+    "It prevents exceeding model token limits"
+   ],
+   [
+    "C",
+    "It normalizes diverse sources"
+   ],
+   [
+    "D",
+    "It reduces API calls"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "8. Unit-2 Lec8 - Prompt Chaining",
+  "slide": 27,
+  "q": "A student wants to generate a fantasy story using LangChain. They first brainstorm characters, then create a plot, then write scenes, and finally compile the story. Which type of prompt chaining is being applied?",
+  "opts": [
+   [
+    "A",
+    "Map-Rerank Chain"
+   ],
+   [
+    "B",
+    "Sequential Chain"
+   ],
+   [
+    "C",
+    "Map-Reduce Chain"
+   ],
+   [
+    "D",
+    "Refine Chain"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "8. Unit-2 Lec8 - Prompt Chaining",
+  "slide": 27,
+  "q": "A researcher uploads 200 pages of reports to summarize. Since the text exceeds the LLM’s context window, they want each document summarized individually and then combined into one final summary. Which document chain should be used?",
+  "opts": [
+   [
+    "A",
+    "Stuff Chain"
+   ],
+   [
+    "B",
+    "Refine Chain"
+   ],
+   [
+    "C",
+    "Map-Reduce Chain"
+   ],
+   [
+    "D",
+    "Map-Rerank Chain"
+   ]
+  ],
+  "bold": "C",
+  "ans": "",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "2",
+  "deck": "8. Unit-2 Lec8 - Prompt Chaining",
+  "slide": 29,
+  "q": "A developer wants to extract \"sentiment\" from a dictionary without writing repetitive lambda functions. Which Python utility should they use?",
+  "opts": [
+   [
+    "A",
+    "Lambda Function"
+   ],
+   [
+    "B",
+    "itemgetter"
+   ],
+   [
+    "C",
+    "TextSplitter"
+   ],
+   [
+    "D",
+    "Stuff Chain"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "8. Unit-2 Lec8 - Prompt Chaining",
+  "slide": 29,
+  "q": "A lawyer asks GPT‑4: “Which clause specifies termination conditions?” The model runs the query on each document, scores answers, and selects the most confident one. Which chain is applied?",
+  "opts": [
+   [
+    "A",
+    "Stuff Chain"
+   ],
+   [
+    "B",
+    "Map-Rerank Chain"
+   ],
+   [
+    "C",
+    "Refine Chain"
+   ],
+   [
+    "D",
+    "Sequential Chain"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "8. Unit-2 Lec8 - Prompt Chaining",
+  "slide": 31,
+  "q": "Why is the Stuff Chain unsuitable for large document sets?",
+  "opts": [
+   [
+    "A",
+    "It requires multiple API calls"
+   ],
+   [
+    "B",
+    "It may exceed the LLM’s context window"
+   ],
+   [
+    "C",
+    "It hides reasoning from users"
+   ],
+   [
+    "D",
+    "It cannot handle dictionary outputs"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "2",
+  "deck": "8. Unit-2 Lec8 - Prompt Chaining",
+  "slide": 31,
+  "q": "A developer wants to isolate errors in a multi-step pipeline by checking outputs at each stage. Which benefit of prompt chaining is being used?",
+  "opts": [
+   [
+    "A",
+    "Complexity reduction"
+   ],
+   [
+    "B",
+    "Improved accuracy"
+   ],
+   [
+    "C",
+    "Structured workflow"
+   ],
+   [
+    "D",
+    "Scalability"
+   ]
+  ],
+  "bold": "C",
+  "ans": "",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "3",
+  "deck": "1. Unit 3-Vector_Databases",
+  "slide": 70,
+  "q": "A query q = (0.80, 0.40) is compared with document D = (0.70, 0.55) using cosine similarity. What is the cosine similarity, rounded to three decimals?",
+  "opts": [
+   [
+    "A",
+    "0.936"
+   ],
+   [
+    "B",
+    "0.980"
+   ],
+   [
+    "C",
+    "0.996"
+   ],
+   [
+    "D",
+    "0.622"
+   ]
+  ],
+  "bold": "",
+  "ans": "B",
+  "expl": "q·d = 0.56 + 0.22 = 0.780; ‖q‖ = 0.894, ‖d‖ = 0.890; cos = 0.780 / (0.894 × 0.890) ≈ 0.980.",
+  "final": "B"
+ },
+ {
+  "unit": "3",
+  "deck": "1. Unit 3-Vector_Databases",
+  "slide": 71,
+  "q": "Q2. An HNSW index is built with M = 4, and the layer is assigned using l = floor(−ln(u) × mL), where mL = 1/ln(M). A node draws u = 0.10. In which layers will this node appear?",
+  "opts": [
+   [
+    "A",
+    "Layer 0 only"
+   ],
+   [
+    "B",
+    "Layers 0 and 1"
+   ],
+   [
+    "C",
+    "Layers 0, 1 and 2"
+   ],
+   [
+    "D",
+    "Layers 1 and 2 only"
+   ]
+  ],
+  "bold": "",
+  "ans": "B",
+  "expl": "mL = 1/ln 4 = 0.7213; −ln(0.10) = 2.3026; 2.3026 × 0.7213 = 1.661; floor gives l = 1. The node appears in every layer from 0 up to 1.",
+  "final": "B"
+ },
+ {
+  "unit": "3",
+  "deck": "1. Unit 3-Vector_Databases",
+  "slide": 72,
+  "q": "Q3. A production RAG system uses an HNSW index. For a critical workload it needs higher recall, but the index cannot be rebuilt. Which change is most appropriate?",
+  "opts": [
+   [
+    "A",
+    "Increase M to add more links per node"
+   ],
+   [
+    "B",
+    "Lower nprobe to probe fewer clusters"
+   ],
+   [
+    "C",
+    "Increase ef_construct and rebuild graph"
+   ],
+   [
+    "D",
+    "Increase ef_search at query time"
+   ]
+  ],
+  "bold": "",
+  "ans": "D",
+  "expl": "ef_search sets the size of the candidate list during a query. It can be tuned at runtime without rebuilding the index. M and ef_construct are build-time parameters, and nprobe belongs to IVF.",
+  "final": "D"
+ },
+ {
+  "unit": "3",
+  "deck": "1. Unit 3-Vector_Databases",
+  "slide": 74,
+  "q": "Q5. A store holds 100,000 vectors, and 1,200 of them are from 2024. The query \"laptop battery reviews\" is run with top_k = 3 and the filter year = 2024. Which statement is correct?",
+  "opts": [
+   [
+    "A",
+    "Pre-filter searches all 100,000 vectors, then drops non-2024 ones"
+   ],
+   [
+    "B",
+    "Post-filter needs the filter supported inside the ANN index"
+   ],
+   [
+    "C",
+    "Post-filter may return under 3 hits; over-fetching fixes this"
+   ],
+   [
+    "D",
+    "Pre-filter may return under 3 hits; over-fetching fixes this"
+   ]
+  ],
+  "bold": "",
+  "ans": "C",
+  "expl": "Post-filtering runs the ANN search over all vectors first and then drops results that don't match. Fewer than k results may survive, and over-fetching (for example top-30, then filter) fixes this. Pre-filtering always returns k matches, but the filter must be supported inside the index.",
+  "final": "C"
+ },
+ {
+  "unit": "3",
+  "deck": "2. Embedding_Search_",
+  "slide": 26,
+  "q": "Q1. A transformer-based model gives the word “left\" a different embedding in “left side\" than in “left the phone.\" Why?",
+  "opts": [
+   [
+    "A",
+    "The model assigns each word one fixed vector"
+   ],
+   [
+    "B",
+    "Its representation depends on surrounding text"
+   ],
+   [
+    "C",
+    "The vocabulary stores separate entries per sentence"
+   ],
+   [
+    "D",
+    "Sparse vectors reset values for every new input"
+   ]
+  ],
+  "bold": "",
+  "ans": "B",
+  "expl": "Contextual embeddings change a word's representation based on its context. Older approaches gave each word a fixed representation.",
+  "final": "B"
+ },
+ {
+  "unit": "3",
+  "deck": "2. Embedding_Search_",
+  "slide": 27,
+  "q": "Q2. Which statement correctly describes sparse embeddings?",
+  "opts": [
+   [
+    "A",
+    "Most dimensions hold non-zero values in the vector"
+   ],
+   [
+    "B",
+    "Most values are zero; useful for keyword search"
+   ],
+   [
+    "C",
+    "They have few dimensions and capture broad context"
+   ],
+   [
+    "D",
+    "They are preferred because they need no storage space"
+   ]
+  ],
+  "bold": "",
+  "ans": "B",
+  "expl": "Sparse vectors can have a very large number of dimensions, but most of the values are zero, and they are especially useful for keyword-based search. Option A describes dense embeddings.",
+  "final": "B"
+ },
+ {
+  "unit": "3",
+  "deck": "2. Embedding_Search_",
+  "slide": 28,
+  "q": "When chunking documents for embedding search, what is the main risk of making chunks extremely small?",
+  "opts": [
+   [
+    "A",
+    "Each chunk may lose important surrounding context"
+   ],
+   [
+    "B",
+    "Each chunk may carry too much unrelated information"
+   ],
+   [
+    "C",
+    "The embedding model can no longer produce vectors"
+   ],
+   [
+    "D",
+    "Top-k retrieval will return every stored document"
+   ]
+  ],
+  "bold": "",
+  "ans": "A",
+  "expl": "Very small chunks may lose context. Option B is the risk with chunks that are too large.",
+  "final": "A"
+ },
+ {
+  "unit": "3",
+  "deck": "2. Embedding_Search_",
+  "slide": 29,
+  "q": "Which of the following is NOT a reason for using top-k retrieval in embedding search?",
+  "opts": [
+   [
+    "A",
+    "To control how much context is passed to the LLM"
+   ],
+   [
+    "B",
+    "To reduce token usage and computational cost"
+   ],
+   [
+    "C",
+    "To enforce exact keyword matching on results"
+   ],
+   [
+    "D",
+    "To avoid overwhelming the LLM with unneeded text"
+   ]
+  ],
+  "bold": "",
+  "ans": "C",
+  "expl": "Embedding search finds results by semantic similarity, not by exact keyword matching. Options A, B and D are all reasons for top-k",
+  "final": "C"
+ },
+ {
+  "unit": "3",
+  "deck": "3. RAG with LangChain",
+  "slide": 23,
+  "q": "1. Why are vector databases required in RAG systems?",
+  "opts": [
+   [
+    "A",
+    "To store tokens in sorted order"
+   ],
+   [
+    "B",
+    "To compute gradients efficiently"
+   ],
+   [
+    "C",
+    "To perform nearest-neighbor search"
+   ],
+   [
+    "D",
+    "To compress documents for storage"
+   ]
+  ],
+  "bold": "",
+  "ans": "C",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "3",
+  "deck": "3. RAG with LangChain",
+  "slide": 23,
+  "q": "2. Which component of RAG converts text chunks into numerical vectors during ingestion?",
+  "opts": [
+   [
+    "A",
+    "Chunking module"
+   ],
+   [
+    "B",
+    "Embedding model"
+   ],
+   [
+    "C",
+    "Vector database"
+   ],
+   [
+    "D",
+    "Retrieval module"
+   ]
+  ],
+  "bold": "",
+  "ans": "B",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "3",
+  "deck": "3. RAG with LangChain",
+  "slide": 24,
+  "q": "3. What is the primary purpose of chunking in RAG systems?",
+  "opts": [
+   [
+    "A",
+    "To increase model parameter size"
+   ],
+   [
+    "B",
+    "To reduce document redundancy"
+   ],
+   [
+    "C",
+    "To fit content within context limits"
+   ],
+   [
+    "D",
+    "To eliminate embedding errors"
+   ]
+  ],
+  "bold": "",
+  "ans": "C",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "3",
+  "deck": "3. RAG with LangChain",
+  "slide": 24,
+  "q": "4. In cosine similarity used in RAG, similarity increases when:",
+  "opts": [
+   [
+    "A",
+    "Vector magnitudes increase"
+   ],
+   [
+    "B",
+    "Dot product decreases"
+   ],
+   [
+    "C",
+    "Angle between vectors decreases"
+   ],
+   [
+    "D",
+    "Document length increases"
+   ]
+  ],
+  "bold": "",
+  "ans": "C",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "3",
+  "deck": "4. RAG Contd....",
+  "slide": 24,
+  "q": "In a self-querying retriever, what does the query translator do?",
+  "opts": [
+   [
+    "A",
+    "Splits the user question into a search string and a metadata filter"
+   ],
+   [
+    "B",
+    "Converts the generic filter into the syntax of the target database"
+   ],
+   [
+    "C",
+    "Ranks the retrieved documents by their semantic similarity scores"
+   ],
+   [
+    "D",
+    "Embeds the user's question into a dense vector representation"
+   ]
+  ],
+  "bold": "",
+  "ans": "B",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "3",
+  "deck": "4. RAG Contd....",
+  "slide": 24,
+  "q": "A user asks: \"Papers by Sharma on tokenization bias.\" How does a self-querying retriever with dual-layer retrieval handle this query?",
+  "opts": [
+   [
+    "A",
+    "Matches \"Sharma\" semantically; filters on topic = tokenization bias"
+   ],
+   [
+    "B",
+    "Matches \"tokenization bias\" semantically; filters on author Sharma"
+   ],
+   [
+    "C",
+    "Matches the whole query semantically; ignores all document metadata"
+   ],
+   [
+    "D",
+    "Filters on author = Sharma only; performs no semantic matching at all"
+   ]
+  ],
+  "bold": "",
+  "ans": "B",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "3",
+  "deck": "4. RAG Contd....",
+  "slide": 25,
+  "q": "In BM25, what does the \"saturation effect\" in the term frequency component mean?",
+  "opts": [
+   [
+    "A",
+    "Each extra occurrence of a term adds the same amount to the score"
+   ],
+   [
+    "B",
+    "Term frequency is ignored once a document exceeds the average length"
+   ],
+   [
+    "C",
+    "Terms that appear too often in a document are removed from the index"
+   ],
+   [
+    "D",
+    "Extra occurrences beyond a point add progressively less to the score"
+   ]
+  ],
+  "bold": "",
+  "ans": "",
+  "expl": "",
+  "final": "D"
+ },
+ {
+  "unit": "3",
+  "deck": "4. RAG Contd....",
+  "slide": 25,
+  "q": "The query is \"electric vehicle\" and a chunk contains \"EV battery performance improves\". Will BM25 retrieve this chunk?",
+  "opts": [
+   [
+    "A",
+    "Yes, since BM25 maps \"EV\" and \"electric vehicle\" to the same meaning"
+   ],
+   [
+    "B",
+    "Yes, since the IDF of rare terms like \"EV\" boosts the chunk's score"
+   ],
+   [
+    "C",
+    "No, since BM25 matches keywords and the chunk has no query terms"
+   ],
+   [
+    "D",
+    "No, since the chunk is shorter than the average document length"
+   ]
+  ],
+  "bold": "",
+  "ans": "C",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "3",
+  "deck": "5. Agents_with_Tools",
+  "slide": 38,
+  "q": "1. In ReAct, what follows a tool observation?",
+  "opts": [
+   [
+    "A",
+    "Stops immediately"
+   ],
+   [
+    "B",
+    "Forms a thought about the next action"
+   ],
+   [
+    "C",
+    "Retrains the model"
+   ],
+   [
+    "D",
+    "Deletes previous steps"
+   ]
+  ],
+  "bold": "",
+  "ans": "B",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "3",
+  "deck": "5. Agents_with_Tools",
+  "slide": 38,
+  "q": "2. What can OpenAI Functions do that ReAct can't?",
+  "opts": [
+   [
+    "A",
+    "Iterative thought process"
+   ],
+   [
+    "B",
+    "Sequential tool execution"
+   ],
+   [
+    "C",
+    "Parallel function calling"
+   ],
+   [
+    "D",
+    "Customizable prompt"
+   ]
+  ],
+  "bold": "",
+  "ans": "C",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "3",
+  "deck": "5. Agents_with_Tools",
+  "slide": 39,
+  "q": "In a LangChain agent, which component runs the loop and executes the chosen tool?",
+  "opts": [
+   [
+    "A",
+    "The Tool wrapper"
+   ],
+   [
+    "B",
+    "The AgentExecutor"
+   ],
+   [
+    "C",
+    "The prompt template"
+   ],
+   [
+    "D",
+    "The LLM itself"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "3",
+  "deck": "5. Agents_with_Tools",
+  "slide": 39,
+  "q": "What does a LangChain SQL Database agent need before it will run INSERT or UPDATE statements?",
+  "opts": [
+   [
+    "A",
+    "A higher top_k result limit"
+   ],
+   [
+    "B",
+    "The python_repl_ast tool added"
+   ],
+   [
+    "C",
+    "A custom SQL_PREFIX prompt"
+   ],
+   [
+    "D",
+    "A larger max_iterations value"
+   ]
+  ],
+  "bold": "",
+  "ans": "",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "3",
+  "deck": "6. Memory_in_LangChain_Final",
+  "slide": 30,
+  "q": "1. Which memory keeps only the last K interactions?",
+  "opts": [
+   [
+    "A",
+    "ConversationBufferMemory"
+   ],
+   [
+    "B",
+    "ConversationBufferWindowMemory"
+   ],
+   [
+    "C",
+    "ConversationSummaryMemory"
+   ],
+   [
+    "D",
+    "ConversationTokenBufferMemory"
+   ]
+  ],
+  "bold": "",
+  "ans": "B",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "3",
+  "deck": "6. Memory_in_LangChain_Final",
+  "slide": 30,
+  "q": "2. When does a chain write to memory?",
+  "opts": [
+   [
+    "A",
+    "Before reading user input"
+   ],
+   [
+    "B",
+    "Only when the session ends"
+   ],
+   [
+    "C",
+    "After running, before returning the answer"
+   ],
+   [
+    "D",
+    "Never; memory is read-only"
+   ]
+  ],
+  "bold": "",
+  "ans": "C",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "3",
+  "deck": "6. Memory_in_LangChain_Final",
+  "slide": 31,
+  "q": "With MongoDBChatMessageHistory, how is a conversation continued after the application restarts?",
+  "opts": [
+   [
+    "A",
+    "Use a new connection_string"
+   ],
+   [
+    "B",
+    "Clear and reload the collection"
+   ],
+   [
+    "C",
+    "Call add_ai_message() first"
+   ],
+   [
+    "D",
+    "Reuse the same session_id"
+   ]
+  ],
+  "bold": "",
+  "ans": "",
+  "expl": "",
+  "final": "D"
+ },
+ {
+  "unit": "3",
+  "deck": "6. Memory_in_LangChain_Final",
+  "slide": 31,
+  "q": "In an agent with memory, what does the agent_scratchpad placeholder hold?",
+  "opts": [
+   [
+    "A",
+    "The full chat history across all sessions"
+   ],
+   [
+    "B",
+    "A summary of older conversations"
+   ],
+   [
+    "C",
+    "Tool calls and results for this run"
+   ],
+   [
+    "D",
+    "The system message and agent role"
+   ]
+  ],
+  "bold": "",
+  "ans": "D",
+  "expl": "",
+  "final": "D"
+ },
+ {
+  "unit": "3",
+  "deck": "8. Programmatic_Prompt_Optimisation_Final",
+  "slide": 13,
+  "q": "1. What must you define before optimising a prompt?",
+  "opts": [
+   [
+    "A",
+    "A logo"
+   ],
+   [
+    "B",
+    "A metric"
+   ],
+   [
+    "C",
+    "A longer prompt"
+   ],
+   [
+    "D",
+    "A new model"
+   ]
+  ],
+  "bold": "",
+  "ans": "B",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "3",
+  "deck": "8. Programmatic_Prompt_Optimisation_Final",
+  "slide": 13,
+  "q": "2. Which set gives the final, unbiased score?",
+  "opts": [
+   [
+    "A",
+    "Train set"
+   ],
+   [
+    "B",
+    "Dev set"
+   ],
+   [
+    "C",
+    "Test set"
+   ],
+   [
+    "D",
+    "Any set"
+   ]
+  ],
+  "bold": "",
+  "ans": "C",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "4",
+  "deck": "1. Diffusion_Models_Image_Generation",
+  "slide": 20,
+  "q": "1. What do diffusion models learn during training?",
+  "opts": [
+   [
+    "A",
+    "To copy images from the dataset"
+   ],
+   [
+    "B",
+    "To reverse the noising process, guided by a caption"
+   ],
+   [
+    "C",
+    "To compress images into JPEG"
+   ],
+   [
+    "D",
+    "To search the web for images"
+   ]
+  ],
+  "bold": "",
+  "ans": "B",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "4",
+  "deck": "1. Diffusion_Models_Image_Generation",
+  "slide": 20,
+  "q": "2. Which model is open source and runs on a local GPU?",
+  "opts": [
+   [
+    "A",
+    "DALL-E"
+   ],
+   [
+    "B",
+    "Midjourney"
+   ],
+   [
+    "C",
+    "Stable Diffusion"
+   ],
+   [
+    "D",
+    "Imagen"
+   ]
+  ],
+  "bold": "",
+  "ans": "C",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "4",
+  "deck": "1. Diffusion_Models_Image_Generation",
+  "slide": 21,
+  "q": "3. Which prompt removes a frame from a painting?",
+  "opts": [
+   [
+    "A",
+    "oil painting --iw frame"
+   ],
+   [
+    "B",
+    "oil painting::frame"
+   ],
+   [
+    "C",
+    "oil painting --no frame"
+   ],
+   [
+    "D",
+    "oil painting --zoom frame"
+   ]
+  ],
+  "bold": "",
+  "ans": "C",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "4",
+  "deck": "1. Diffusion_Models_Image_Generation",
+  "slide": 21,
+  "q": "4. What does Vary Region (inpainting) do?",
+  "opts": [
+   [
+    "A",
+    "Regenerates only the selected part"
+   ],
+   [
+    "B",
+    "Zooms out around the border"
+   ],
+   [
+    "C",
+    "Reverses a prompt from an image"
+   ],
+   [
+    "D",
+    "Upscales to 4k"
+   ]
+  ],
+  "bold": "",
+  "ans": "A",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "4",
+  "deck": "2.Text_to_Video_Generation",
+  "slide": 10,
+  "q": "1. Why is video harder to generate than images?",
+  "opts": [
+   [
+    "A",
+    "Choosing one colour palette per clip"
+   ],
+   [
+    "B",
+    "Saving every output frame as a PNG file"
+   ],
+   [
+    "C",
+    "Writing prompts in a single language"
+   ],
+   [
+    "D",
+    "Keeping frames consistent in time"
+   ]
+  ],
+  "bold": "",
+  "ans": "D",
+  "expl": "",
+  "final": "D"
+ },
+ {
+  "unit": "4",
+  "deck": "2.Text_to_Video_Generation",
+  "slide": 10,
+  "q": "2. In image-to-video, what does the input image provide?",
+  "opts": [
+   [
+    "A",
+    "The audio track for the clip"
+   ],
+   [
+    "B",
+    "The starting frame and its look"
+   ],
+   [
+    "C",
+    "The total length of the video"
+   ],
+   [
+    "D",
+    "The frame rate used by the camera"
+   ]
+  ],
+  "bold": "",
+  "ans": "B",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "4",
+  "deck": "2.Text_to_Video_Generation",
+  "slide": 11,
+  "q": "3. What are “space-time patches” in Sora-style models?",
+  "opts": [
+   [
+    "A",
+    "Filters that remove noisy video frames"
+   ],
+   [
+    "B",
+    "Masks that mark regions for inpainting"
+   ],
+   [
+    "C",
+    "Small cubes of video used as tokens"
+   ],
+   [
+    "D",
+    "Audio segments matched to each frame"
+   ]
+  ],
+  "bold": "",
+  "ans": "C",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "4",
+  "deck": "2.Text_to_Video_Generation",
+  "slide": 11,
+  "q": "4. Which is an open-weight video model you can run locally?",
+  "opts": [
+   [
+    "A",
+    "Veo 3.1"
+   ],
+   [
+    "B",
+    "Kling 3.0"
+   ],
+   [
+    "C",
+    "Wan 2.2"
+   ],
+   [
+    "D",
+    "Runway Gen-4.5"
+   ]
+  ],
+  "bold": "",
+  "ans": "C",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "1",
+  "deck": "1. Unit-1 Lec1-Basics Generative AI + LLM Fundamentals",
+  "slide": 32,
+  "q": "A medical startup wants to build a system that can not only classify MRI scans but also reconstruct missing or damaged portions of the images. Which AI paradigm best suits this requirement?",
+  "opts": [
+   [
+    "A",
+    "Traditional AI with rule-based expert systems"
+   ],
+   [
+    "B",
+    "Machine Learning with supervised classification models"
+   ],
+   [
+    "C",
+    "Generative AI using Variational Autoencoders"
+   ],
+   [
+    "D",
+    "Deep Learning with CNNs only"
+   ]
+  ],
+  "bold": "C",
+  "ans": "",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "1",
+  "deck": "1. Unit-1 Lec1-Basics Generative AI + LLM Fundamentals",
+  "slide": 32,
+  "q": "A company is training a language model to understand legal documents. They first expose it to billions of general internet texts, then fine-tune it on legal corpora. Which two-step paradigm are they applying?",
+  "opts": [
+   [
+    "A",
+    "Supervised learning → Reinforcement learning"
+   ],
+   [
+    "B",
+    "Pretraining → Fine-tuning"
+   ],
+   [
+    "C",
+    "Rule-based programming → Self-supervised learning"
+   ],
+   [
+    "D",
+    "CNN feature extraction → RNN sequence modeling"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "1",
+  "deck": "1. Unit-1 Lec1-Basics Generative AI + LLM Fundamentals",
+  "slide": 34,
+  "q": "A research lab wants to generate high-quality synthetic audio by progressively refining noise into meaningful sound. Which generative model should they use?",
+  "opts": [
+   [
+    "A",
+    "GANs"
+   ],
+   [
+    "B",
+    "VAEs"
+   ],
+   [
+    "C",
+    "Diffusion models"
+   ],
+   [
+    "D",
+    "Transformers"
+   ]
+  ],
+  "bold": "C",
+  "ans": "",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "1",
+  "deck": "1. Unit-1 Lec1-Basics Generative AI + LLM Fundamentals",
+  "slide": 34,
+  "q": "A multimedia search engine must process queries like “Find me a video of a child singing while drawing.” Which type of LLM is most suitable?",
+  "opts": [
+   [
+    "A",
+    "Text-only LLM"
+   ],
+   [
+    "B",
+    "Multimodal LLM"
+   ],
+   [
+    "C",
+    "GAN-based model"
+   ],
+   [
+    "D",
+    "Small LLM optimized for edge devices"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "1",
+  "deck": "1. Unit-1 Lec1-Basics Generative AI + LLM Fundamentals",
+  "slide": 36,
+  "q": "A university research team wants to experiment with modifying LLM weights locally for custom applications. Which type of LLM should they adopt?",
+  "opts": [
+   [
+    "A",
+    "Proprietary closed-source models like GPT-4"
+   ],
+   [
+    "B",
+    "Open-source LLMs like LLaMA or Mistral"
+   ],
+   [
+    "C",
+    "Multimodal LLMs like CLIP"
+   ],
+   [
+    "D",
+    "Diffusion models like Stable Diffusion"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "1",
+  "deck": "1. Unit-1 Lec1-Basics Generative AI + LLM Fundamentals",
+  "slide": 38,
+  "q": "A startup wants to deploy natural language interaction on wearable devices with limited memory. Which category of models should they choose?",
+  "opts": [
+   [
+    "A",
+    "Proprietary LLMs with 175B+ parameters"
+   ],
+   [
+    "B",
+    "Small LLMs optimized for efficiency"
+   ],
+   [
+    "C",
+    "Diffusion models"
+   ],
+   [
+    "D",
+    "GANs"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "1",
+  "deck": "2. Unit-1 Lec2-Tokenization + Text generation principles + Word Embedding",
+  "slide": 64,
+  "q": "A chatbot misinterprets the word “unhappiness” as two separate tokens: “un” and “happiness.” What does this illustrate about tokenization in LLMs?",
+  "opts": [
+   [
+    "A",
+    "Tokens always map to entire words"
+   ],
+   [
+    "B",
+    "Tokenization can split words into subword units"
+   ],
+   [
+    "C",
+    "Tokenization ignores punctuation"
+   ],
+   [
+    "D",
+    "Tokenization requires manual rules"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "1",
+  "deck": "2. Unit-1 Lec2-Tokenization + Text generation principles + Word Embedding",
+  "slide": 64,
+  "q": "A creative writing assistant is set with temperature = 1.2, producing diverse but sometimes illogical sentences. What does this setting imply?",
+  "opts": [
+   [
+    "A",
+    "Low randomness, repetitive outputs"
+   ],
+   [
+    "B",
+    "High randomness, diverse outputs"
+   ],
+   [
+    "C",
+    "Restriction to top‑K tokens only"
+   ],
+   [
+    "D",
+    "CNN feature extraction → RNN sequence modeling"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "1",
+  "deck": "2. Unit-1 Lec2-Tokenization + Text generation principles + Word Embedding",
+  "slide": 66,
+  "q": "A dialogue system restricts choices to the top 5 tokens, while another adapts dynamically until cumulative probability reaches 90%. Which methods are being compared?",
+  "opts": [
+   [
+    "A",
+    "Greedy vs Sampling"
+   ],
+   [
+    "B",
+    "Autoregressive vs Reinforcement"
+   ],
+   [
+    "C",
+    "Top‑K vs Top‑P sampling"
+   ],
+   [
+    "D",
+    "CBOW vs Skip‑gram"
+   ]
+  ],
+  "bold": "C",
+  "ans": "",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "1",
+  "deck": "2. Unit-1 Lec2-Tokenization + Text generation principles + Word Embedding",
+  "slide": 66,
+  "q": "A sentiment analysis model improves accuracy by leveraging embeddings trained on co-occurrence statistics across billions of words. Which method is being applied?",
+  "opts": [
+   [
+    "A",
+    "Word2Vec"
+   ],
+   [
+    "B",
+    "GloVe"
+   ],
+   [
+    "C",
+    "CBOW"
+   ],
+   [
+    "D",
+    "Skip‑gram"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "1",
+  "deck": "2. Unit-1 Lec2-Tokenization + Text generation principles + Word Embedding",
+  "slide": 68,
+  "q": "A creative writing assistant produces different endings for the same prompt each time. Which principle explains this?",
+  "opts": [
+   [
+    "A",
+    "Greedy decoding"
+   ],
+   [
+    "B",
+    "Sampling"
+   ],
+   [
+    "C",
+    "Autoregressive decoding"
+   ],
+   [
+    "D",
+    "Rule-based generation"
+   ]
+  ],
+  "bold": "C",
+  "ans": "",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "1",
+  "deck": "2. Unit-1 Lec2-Tokenization + Text generation principles + Word Embedding",
+  "slide": 70,
+  "q": "Which statement best distinguishes Skip‑gram from CBOW in Word2Vec?",
+  "opts": [
+   [
+    "A",
+    "Skip‑gram predicts context words from a center word, while CBOW predicts the center   word from context"
+   ],
+   [
+    "B",
+    "Skip‑gram uses co-occurrence matrices, while CBOW uses PMI"
+   ],
+   [
+    "C",
+    "Skip‑gram requires labeled data, while CBOW is unsupervised"
+   ],
+   [
+    "D",
+    "Skip‑gram produces static embeddings, while CBOW produces contextual embeddings"
+   ]
+  ],
+  "bold": "A",
+  "ans": "",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "1",
+  "deck": "2. Unit-1 Lec2-Tokenization + Text generation principles + Word Embedding",
+  "slide": 72,
+  "q": "1. Which factor most strongly influences the semantic meaning captured by a co-occurrence matrix?",
+  "opts": [
+   [
+    "A",
+    "Vocabulary size"
+   ],
+   [
+    "B",
+    "Window size definition"
+   ],
+   [
+    "C",
+    "Sorting of vocabulary"
+   ],
+   [
+    "D",
+    "Token frequency alone"
+   ]
+  ],
+  "bold": "B",
+  "ans": "B",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "1",
+  "deck": "2. Unit-1 Lec2-Tokenization + Text generation principles + Word Embedding",
+  "slide": 72,
+  "q": "2. What does a negative PMI value between two words indicate?",
+  "opts": [
+   [
+    "A",
+    "They co-occur more than expected and hence negative"
+   ],
+   [
+    "B",
+    "They never appear together"
+   ],
+   [
+    "C",
+    "They co-occur less than chance expectation"
+   ],
+   [
+    "D",
+    "They are synonyms"
+   ]
+  ],
+  "bold": "C",
+  "ans": "C",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "1",
+  "deck": "2. Unit-1 Lec2-Tokenization + Text generation principles + Word Embedding",
+  "slide": 72,
+  "q": "3. Why is PPMI preferred over PMI in practical NLP systems?",
+  "opts": [
+   [
+    "A",
+    "PPMI normalizes probabilities"
+   ],
+   [
+    "B",
+    "PPMI amplifies frequent words"
+   ],
+   [
+    "C",
+    "PPMI removes unreliable negative associations"
+   ],
+   [
+    "D",
+    "PPMI converts counts to probabilities"
+   ]
+  ],
+  "bold": "",
+  "ans": "C",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "1",
+  "deck": "3. Unit 1-Lec3-Transformer +Attention",
+  "slide": 65,
+  "q": "A search engine ranks “powerful models” higher because “powerful” has high IDF. What limitation of TF‑IDF does this highlight?",
+  "opts": [
+   [
+    "A",
+    "Ignores word order and context"
+   ],
+   [
+    "B",
+    "Overweights rare words always"
+   ],
+   [
+    "C",
+    "Requires labeled data"
+   ],
+   [
+    "D",
+    "Cannot handle synonyms"
+   ]
+  ],
+  "bold": "A",
+  "ans": "",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "1",
+  "deck": "3. Unit 1-Lec3-Transformer +Attention",
+  "slide": 65,
+  "q": "In the sentence “The cat that chased the mouse sat on the mat,” why does an RNN struggle to connect “cat” with “sat”?",
+  "opts": [
+   [
+    "A",
+    "Lack of embeddings"
+   ],
+   [
+    "B",
+    "Vanishing gradient problem"
+   ],
+   [
+    "C",
+    "Overfitting"
+   ],
+   [
+    "D",
+    "Sparse vector representation"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "1",
+  "deck": "3. Unit 1-Lec3-Transformer +Attention",
+  "slide": 67,
+  "q": "Why are transformers faster than RNNs for long texts?",
+  "opts": [
+   [
+    "A",
+    "They use convolution kernels"
+   ],
+   [
+    "B",
+    "They process tokens in parallel via self-attention"
+   ],
+   [
+    "C",
+    "They reduce dimensionality"
+   ],
+   [
+    "D",
+    "They rely on teacher forcing"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "1",
+  "deck": "3. Unit 1-Lec3-Transformer +Attention",
+  "slide": 67,
+  "q": "Which mathematical functions are used in positional encoding?",
+  "opts": [
+   [
+    "A",
+    "Logarithms and exponentials"
+   ],
+   [
+    "B",
+    "Sine and cosine functions"
+   ],
+   [
+    "C",
+    "Dot product and SoftMax"
+   ],
+   [
+    "D",
+    "TF-IDF weighting"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "1",
+  "deck": "3. Unit 1-Lec3-Transformer +Attention",
+  "slide": 69,
+  "q": "How is multi-head attention similar to CNN filters?",
+  "opts": [
+   [
+    "A",
+    "Each head learns different relational features, like filters learn different patterns"
+   ],
+   [
+    "B",
+    "Both rely on convolutions"
+   ],
+   [
+    "C",
+    "Both reduce dimensionality"
+   ],
+   [
+    "D",
+    "Both enforce teacher forcing"
+   ]
+  ],
+  "bold": "A",
+  "ans": "",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "1",
+  "deck": "3. Unit 1-Lec3-Transformer +Attention",
+  "slide": 71,
+  "q": "In “I grew up in France. I speak fluent French,” why does LSTM succeed where vanilla RNN fails?",
+  "opts": [
+   [
+    "A",
+    "Uses convolution filters"
+   ],
+   [
+    "B",
+    "Maintains long-term memory via gates"
+   ],
+   [
+    "C",
+    "Ignores embeddings"
+   ],
+   [
+    "D",
+    "Relies on sparse vectors"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "1",
+  "deck": "4. Unit 1-Lec4-LLM Architectures and Models",
+  "slide": 26,
+  "q": "1. Why is BERT considered bidirectional?",
+  "opts": [
+   [
+    "A",
+    "It uses both encoder and decoder"
+   ],
+   [
+    "B",
+    "It reads tokens from both sides"
+   ],
+   [
+    "C",
+    "It supports multiple languages"
+   ],
+   [
+    "D",
+    "It trains on two datasets"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "1",
+  "deck": "4. Unit 1-Lec4-LLM Architectures and Models",
+  "slide": 26,
+  "q": "2. In “The bank is by the river”, why does BERT infer the correct meaning of bank?",
+  "opts": [
+   [
+    "A",
+    "It memorizes word meanings"
+   ],
+   [
+    "B",
+    "It checks only past words"
+   ],
+   [
+    "C",
+    "It uses surrounding context"
+   ],
+   [
+    "D",
+    "It searches a word list"
+   ]
+  ],
+  "bold": "C",
+  "ans": "",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "1",
+  "deck": "4. Unit 1-Lec4-LLM Architectures and Models",
+  "slide": 28,
+  "q": "3. What is the main role of the [CLS] token?",
+  "opts": [
+   [
+    "A",
+    "Mark sentence boundaries"
+   ],
+   [
+    "B",
+    "Replace masked tokens"
+   ],
+   [
+    "C",
+    "Represent whole sequence"
+   ],
+   [
+    "D",
+    "Encode word positions"
+   ]
+  ],
+  "bold": "C",
+  "ans": "",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "1",
+  "deck": "4. Unit 1-Lec4-LLM Architectures and Models",
+  "slide": 28,
+  "q": "4. Which statement best describes BART’s architecture?",
+  "opts": [
+   [
+    "A",
+    "Encoder-only bidirectional model"
+   ],
+   [
+    "B",
+    "Decoder-only autoregressive model"
+   ],
+   [
+    "C",
+    "Bidirectional encoder + L-to-R decoder"
+   ],
+   [
+    "D",
+    "Two independent encoders and a decoder"
+   ]
+  ],
+  "bold": "C",
+  "ans": "",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "1",
+  "deck": "4. Unit 1-Lec4-LLM Architectures and Models",
+  "slide": 30,
+  "q": "5. A translation system requires both input encoding and autoregressive output generation. Which architecture is best suited?",
+  "opts": [
+   [
+    "A",
+    "Encoder-only"
+   ],
+   [
+    "B",
+    "Decoder-only"
+   ],
+   [
+    "C",
+    "Encoder-decoder"
+   ],
+   [
+    "D",
+    "CNN-RNN hybrid"
+   ]
+  ],
+  "bold": "C",
+  "ans": "",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "1",
+  "deck": "4. Unit 1-Lec4-LLM Architectures and Models",
+  "slide": 30,
+  "q": "6. Which statement best describes BART’s design?",
+  "opts": [
+   [
+    "A",
+    "Encoder-only bidirectional model"
+   ],
+   [
+    "B",
+    "Decoder-only autoregressive model"
+   ],
+   [
+    "C",
+    "Bidirectional encoder + left-to-right decoder"
+   ],
+   [
+    "D",
+    "Two independent encoders and one decoder"
+   ]
+  ],
+  "bold": "C",
+  "ans": "",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "1",
+  "deck": "4. Unit 1-Lec4-LLM Architectures and Models",
+  "slide": 32,
+  "q": "7. Which factor primarily determines whether encoder-only or decoder-only models are chosen?",
+  "opts": [
+   [
+    "A",
+    "Size of dataset"
+   ],
+   [
+    "B",
+    "Type of task and context required"
+   ],
+   [
+    "C",
+    "Number of parameters"
+   ],
+   [
+    "D",
+    "Vendor preference"
+   ]
+  ],
+  "bold": "",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "1",
+  "deck": "4. Unit 1-Lec4-LLM Architectures and Models",
+  "slide": 32,
+  "q": "8. Claude Opus 4.7 advertises a 1M token context window but reliably recalls only ~600K. What does this illustrate?",
+  "opts": [
+   [
+    "A",
+    "Effective context is smaller than advertised"
+   ],
+   [
+    "B",
+    "Closed models always underperform"
+   ],
+   [
+    "C",
+    "Open models are superior"
+   ],
+   [
+    "D",
+    "Context windows are irrelevant"
+   ]
+  ],
+  "bold": "A",
+  "ans": "",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "1",
+  "deck": "5. Unit 1-Lec5-Basic Prompting Techniques",
+  "slide": 39,
+  "q": "An exam system asks: “What is the capital of France?” Which prompting style is used?",
+  "opts": [
+   [
+    "A",
+    "Open prompt"
+   ],
+   [
+    "B",
+    "Closed prompt"
+   ],
+   [
+    "C",
+    "Role prompt"
+   ],
+   [
+    "D",
+    "Instruction prompt"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "1",
+  "deck": "5. Unit 1-Lec5-Basic Prompting Techniques",
+  "slide": 39,
+  "q": "A hospital admin asks: “Summarize the patient’s discharge instructions in 5 bullet points for easy reference.” Which prompting technique is applied?",
+  "opts": [
+   [
+    "A",
+    "Role prompting"
+   ],
+   [
+    "B",
+    "Instruction-based prompting"
+   ],
+   [
+    "C",
+    "Few-shot prompting"
+   ],
+   [
+    "D",
+    "Open prompting"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "1",
+  "deck": "5. Unit 1-Lec5-Basic Prompting Techniques",
+  "slide": 41,
+  "q": "A doctor writes: “Summarize the following patient report in two sentences.” Which type of prompt is this?",
+  "opts": [
+   [
+    "A",
+    "Hard prompt"
+   ],
+   [
+    "B",
+    "Soft prompt"
+   ],
+   [
+    "C",
+    "Role prompt"
+   ],
+   [
+    "D",
+    "Closed prompt"
+   ]
+  ],
+  "bold": "A",
+  "ans": "",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "1",
+  "deck": "5. Unit 1-Lec5-Basic Prompting Techniques",
+  "slide": 41,
+  "q": "A bank modifies input templates like “Summarize the following loan application in one sentence” without changing model parameters. Which technique is this?",
+  "opts": [
+   [
+    "A",
+    "Fine-tuning"
+   ],
+   [
+    "B",
+    "Prompt tuning"
+   ],
+   [
+    "C",
+    "Role prompting"
+   ],
+   [
+    "D",
+    "Few-shot prompting"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "1",
+  "deck": "5. Unit 1-Lec5-Basic Prompting Techniques",
+  "slide": 43,
+  "q": "A student uploads a 10,000-word essay, but the model only processes the last 2,048 tokens. What limitation is this?",
+  "opts": [
+   [
+    "A",
+    "Max new tokens"
+   ],
+   [
+    "B",
+    "Context window limitation"
+   ],
+   [
+    "C",
+    "Temperature setting"
+   ],
+   [
+    "D",
+    "Greedy sampling"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "1",
+  "deck": "5. Unit 1-Lec5-Basic Prompting Techniques",
+  "slide": 45,
+  "q": "A financial forecasting assistant set at T=0.2 produces highly factual but repetitive predictions. What does this setting imply?",
+  "opts": [
+   [
+    "A",
+    "Low randomness"
+   ],
+   [
+    "B",
+    "High randomness"
+   ],
+   [
+    "C",
+    "Deterministic output"
+   ],
+   [
+    "D",
+    "Restricted context window"
+   ]
+  ],
+  "bold": "A",
+  "ans": "",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "1",
+  "deck": "6. Unit 1-Lec6-Advanced Prompting Techniques(CoT, ToT, GoT)",
+  "slide": 31,
+  "q": "You are designing a system where an AI must explore multiple possible solution paths for a math word problem, backtrack from dead ends, and keep the most promising partial solutions for further expansion. Which prompting technique most directly supports this search-style exploration with branching and pruning?",
+  "opts": [
+   [
+    "A",
+    "Graph of Thoughts (GoT) prompting"
+   ],
+   [
+    "B",
+    "Automatic Chain-of-Thought (Auto-CoT) prompting"
+   ],
+   [
+    "C",
+    "Chain-of-Thought (CoT) prompting"
+   ],
+   [
+    "D",
+    "Tree of Thoughts (ToT) prompting"
+   ]
+  ],
+  "bold": "D",
+  "ans": "",
+  "expl": "",
+  "final": "D"
+ },
+ {
+  "unit": "1",
+  "deck": "6. Unit 1-Lec6-Advanced Prompting Techniques(CoT, ToT, GoT)",
+  "slide": 35,
+  "q": "According to the diagram of GoT, what is the model doing in Stage 1 of the output?",
+  "opts": [
+   [
+    "A",
+    "Predict final answers directly"
+   ],
+   [
+    "B",
+    "Predict rationales first"
+   ],
+   [
+    "C",
+    "Classify the input modality"
+   ],
+   [
+    "D",
+    "Compute cross-attention weights only"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "1",
+  "deck": "6. Unit 1-Lec6-Advanced Prompting Techniques(CoT, ToT, GoT)",
+  "slide": 35,
+  "q": "In the architecture shown, what is the role of the Gated Fusion Layer?",
+  "opts": [
+   [
+    "A",
+    "To sequentially generate intermediate reasoning steps before the transformer decoder predicts the final output tokens"
+   ],
+   [
+    "B",
+    "To combine features from different encoders"
+   ],
+   [
+    "C",
+    "To reconstruct the graph structure using attention over textual and visual embeddings before fusion"
+   ],
+   [
+    "D",
+    "To calculate cross-modal alignment scores and propagate them back to the individual encoders"
+   ]
+  ],
+  "bold": "B",
+  "ans": "",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "4",
+  "deck": "4. Advanced techniques for image generation using LLM",
+  "slide": 27,
+  "q": "What does the denoising strength control in Img2Img?",
+  "opts": [
+   [
+    "A",
+    "Image size"
+   ],
+   [
+    "B",
+    "Noise added to the base image"
+   ],
+   [
+    "C",
+    "Number of GPUs"
+   ],
+   [
+    "D",
+    "Prompt length"
+   ]
+  ],
+  "bold": "",
+  "ans": "B",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "4",
+  "deck": "4. Advanced techniques for image generation using LLM",
+  "slide": 27,
+  "q": "Which ControlNet model is best for architecture and straight lines?",
+  "opts": [
+   [
+    "A",
+    "OpenPose"
+   ],
+   [
+    "B",
+    "Depth"
+   ],
+   [
+    "C",
+    "M-LSD"
+   ],
+   [
+    "D",
+    "Scribble"
+   ]
+  ],
+  "bold": "",
+  "ans": "C",
+  "expl": "",
+  "final": "C"
+ },
+ {
+  "unit": "4",
+  "deck": "4. Advanced techniques for image generation using LLM",
+  "slide": 28,
+  "q": "In ChatGPT, who writes the final prompt sent to DALL·E 3?",
+  "opts": [
+   [
+    "A",
+    "The user, word for word"
+   ],
+   [
+    "B",
+    "The LLM, by rewriting it"
+   ],
+   [
+    "C",
+    "A random prompt template"
+   ],
+   [
+    "D",
+    "The image model itself"
+   ]
+  ],
+  "bold": "",
+  "ans": "B",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "4",
+  "deck": "4. Advanced techniques for image generation using LLM",
+  "slide": 28,
+  "q": "Which text encoder helps SD 3 and FLUX read full sentences?",
+  "opts": [
+   [
+    "A",
+    "ResNet-50"
+   ],
+   [
+    "B",
+    "T5-XXL"
+   ],
+   [
+    "C",
+    "VGG-16"
+   ],
+   [
+    "D",
+    "BERT-tiny"
+   ]
+  ],
+  "bold": "",
+  "ans": "B",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "4",
+  "deck": "4. Advanced techniques for image generation using LLM",
+  "slide": 28,
+  "q": "In LLM-grounded diffusion, what does the LLM produce?",
+  "opts": [
+   [
+    "A",
+    "Boxes for each object"
+   ],
+   [
+    "B",
+    "Final pixel values"
+   ],
+   [
+    "C",
+    "A matching audio track"
+   ],
+   [
+    "D",
+    "Weights for a new LoRA"
+   ]
+  ],
+  "bold": "",
+  "ans": "A",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "4",
+  "deck": "6. Building AI powered applications",
+  "slide": 29,
+  "q": "Why does the pipeline interview the user?",
+  "opts": [
+   [
+    "A",
+    "To save tokens"
+   ],
+   [
+    "B",
+    "To add unique opinions (information gain)"
+   ],
+   [
+    "C",
+    "To choose the font"
+   ],
+   [
+    "D",
+    "To test GPT-4"
+   ]
+  ],
+  "bold": "",
+  "ans": "B",
+  "expl": "",
+  "final": "B"
+ },
+ {
+  "unit": "4",
+  "deck": "6. Building AI powered applications",
+  "slide": 29,
+  "q": "In the writing-style test, a lower embedding distance means…",
+  "opts": [
+   [
+    "A",
+    "The output is closer to the reference text"
+   ],
+   [
+    "B",
+    "The output used more tokens"
+   ],
+   [
+    "C",
+    "The output is more creative"
+   ],
+   [
+    "D",
+    "The model ran slower"
+   ]
+  ],
+  "bold": "",
+  "ans": "A",
+  "expl": "",
+  "final": "A"
+ },
+ {
+  "unit": "4",
+  "deck": "6. Building AI powered applications",
+  "slide": 29,
+  "q": "What does OnlyStoreAIMemory deliberately NOT store?",
+  "opts": [
+   [
+    "A",
+    "AI-written sections"
+   ],
+   [
+    "B",
+    "The retrieved documents"
+   ],
+   [
+    "C",
+    "A summary of earlier text"
+   ],
+   [
+    "D",
+    "Any conversation history"
+   ]
+  ],
+  "bold": "",
+  "ans": "B",
+  "expl": "",
+  "final": "B"
+ }
+]
