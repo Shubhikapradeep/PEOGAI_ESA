@@ -1,0 +1,44 @@
+<div class="hero"><div class="eyebrow">Prompt Engineering and Optimization for GenAI · UE24AM343AB5</div>
+<h1>Master revision guide</h1>
+<p>Everything from Arti ma'am's and Chetana ma'am's four unit decks and your two case-study assignments in one place: notes, diagrams, formulas, worked numericals, case studies, keywords, flashcards and practice papers.</p></div>
+
+<section class="sec"><h2>The ESA in one look</h2>
+<div class="stat"><div><b>4</b><span>questions, one per unit</span></div><div><b>25</b><span>marks each</span></div><div><b>7·7·6·5</b><span>marks per part</span></div><div><b>0</b><span>coding questions</span></div></div>
+<p>Each question mixes <b class="k">numerical problems</b> with <b class="k">conceptual reasoning</b>. Your Assignment 2 was written as a case study: a scenario, a small data table of "what went wrong", then questions that ask you to pick, compute, trace or fix. Expect the ESA to lean the same way.</p>
+<div class="callout tip"><b class="t">How to answer</b>State the formula, plug in numbers, give the result with units, then add one line of reasoning (why it matters). For scenario parts, name the technique, say why it fits the data in the table, and give the fix.</div></section>
+
+<section class="sec"><h2>Pick a unit</h2>
+<div class="unitcards">
+<a class="ucard" href="#unit-1" style="--tc:var(--u1)"><h3>Unit 1</h3><small>GenAI basics, tokens, embeddings, Transformers, prompting, CoT/ToT/GoT</small><div class="chips"><span class="chip hot">softmax + T</span><span class="chip hot">attention</span><span class="chip">PE</span></div></a>
+<a class="ucard" href="#unit-2" style="--tc:var(--u2)"><h3>Unit 2</h3><small>Structured output, chunking, sentiment, tactics, LangChain, chaining</small><div class="chips"><span class="chip hot">chunk maths</span><span class="chip hot">map-reduce</span><span class="chip">LCEL</span></div></a>
+<a class="ucard" href="#unit-3" style="--tc:var(--u3)"><h3>Unit 3</h3><small>Vector DBs, RAG, BM25, agents, memory, DSPy, TextGrad</small><div class="chips"><span class="chip hot">IVF / HNSW</span><span class="chip hot">BM25</span><span class="chip">ReAct</span></div></a>
+<a class="ucard" href="#unit-4" style="--tc:var(--u4)"><h3>Unit 4</h3><small>Diffusion, Midjourney, text-to-video, GANs, AI apps</small><div class="chips"><span class="chip hot">GAN loss</span><span class="chip hot">CFG + seed</span><span class="chip">ControlNet</span></div></a>
+</div></section>
+
+<section class="sec"><h2>Revision order that works</h2>
+<div class="grid">
+<div class="card"><h3>1. Read a unit once</h3><p>Open the unit tab, read the cards and look at each diagram. Tick <b>Mark unit as revised</b> at the bottom.</p></div>
+<div class="card"><h3>2. Drill the numbers</h3><p>Go to <a href="#numericals">Numericals</a>. Cover the answer, solve, then reveal. The calculators check your arithmetic.</p></div>
+<div class="card"><h3>3. Do the case studies</h3><p><a href="#cases">Case studies</a> has both real Assignment 2 case studies solved, plus the case-study paper.</p></div>
+<div class="card"><h3>4. Test recall</h3><p>Use <a href="#flashcards">Flashcards</a> and the <a href="#keywords">Keywords</a> search the night before.</p></div>
+<div class="card"><h3>5. Timed practice</h3><p><a href="#papers">Practice papers</a> follow the 7·7·6·5 pattern with full answers.</p></div>
+<div class="card"><h3>6. Last hour</h3><p>Reread the <a href="#formulas">Formula sheet</a> and each unit's red <b>Exam traps</b> boxes.</p></div>
+</div></section>
+
+<section class="sec"><h2>Where marks usually come from</h2>
+<div class="tablewrap"><table><tr><th>Unit</th><th>Likely numerical parts</th><th>Likely reasoning parts</th></tr>
+<tr><td><span class="pill" style="--c:var(--u1)">Unit 1</span></td><td>Softmax with T, Top-K / Top-P, 2-3 token attention, positional encoding, layer norm, PMI, BPE merges</td><td>Why scale by √d<sub>k</sub>, masking, BERT vs GPT vs T5, CoT vs ToT vs GoT, hard vs soft prompt</td></tr>
+<tr><td><span class="pill" style="--c:var(--u2)">Unit 2</span></td><td>Sliding window overlap and chunk count, map-reduce call count, majority vote probability, compression ratio</td><td>Chunking trade-offs, parser failure fix, hallucination tactics, chain type choice</td></tr>
+<tr><td><span class="pill" style="--c:var(--u3)">Unit 3</span></td><td>Cosine and Euclidean ranking, IVF with nprobe, HNSW layers and traces, BM25, memory token limit, FLAT memory</td><td>Index choice, BM25 vs dense, ReAct trace, memory choice, DSPy / AdalFlow / TextGrad</td></tr>
+<tr><td><span class="pill" style="--c:var(--u4)">Unit 4</span></td><td>GAN D and G loss, weighted prompt shares, DreamBooth steps and images</td><td>Seed and CFG, latent diffusion steps, ControlNet pick, video workflow, Midjourney fixes</td></tr></table></div>
+<p class="mini">Based on the slides' own worked examples and recap questions, and the style of Assignment 2. It is a prediction, not the paper.</p></section>
+
+<section class="sec"><h2>Slide coverage check</h2>
+<p>Every lecture deck in Arti ma'am's final decks was compared with this site: slide titles, slide text, abbreviations and the diagram/image slides (extracted from the PPTX files and viewed). Gaps found were added: the full "the dog safely" Transformer walk-through, TF-IDF, IVF/HNSW/BM25 slide examples, the GAN MSE example, CBOW/skip-gram and 10 more diagrams, API and code names, and about 100 abbreviations and terms.</p>
+<div class="tablewrap"><table><tr><th>Unit</th><th>Decks checked</th><th>Where covered</th><th>Not reproduced</th></tr>
+<tr><td>1</td><td>Lec 1-6 (GenAI, tokens/embeddings, Transformer, architectures, basic and advanced prompting)</td><td>Unit 1 tab, formulas, numericals, derivations</td><td>Photos, logos, hand-drawn scribbles on slides</td></tr>
+<tr><td>2</td><td>Lec 1-8 (structured output, chunking, sentiment, tactics/classification, LangChain, parsers, loaders, chaining)</td><td>Unit 2 tab incl. "Also in the slides"</td><td>Full Python listings (names and behaviour are covered)</td></tr>
+<tr><td>3</td><td>11 decks (vector DBs, pooling, RAG, BM25, agents, memory, advanced agents, optimisation, DSPy, AdalFlow, TextGrad)</td><td>Unit 3 tab incl. "Also in the slides"</td><td>Full code listings (API names and behaviour are covered)</td></tr>
+<tr><td>4</td><td>6 decks (diffusion, video, Midjourney, advanced SD, GANs, AI apps)</td><td>Unit 4 tab incl. "Also in the slides", derivations</td><td>Install steps, Gradio code, the Tom Yeh "GANs by hand" matrix pictures (the MSE batch question is solved)</td></tr></table></div>
+<p class="mini">The GAN loss equations on the slides are images, so the derivation tab rebuilds them from the text and the cited source. Slide-image-only content (hand-drawn diagrams, some tables) was not machine-readable; if a slide image matters to you, tell me which and I'll add it.</p></section>
+<section class="sec"><h2>Sources</h2><p class="mini">Arti Arya's final unit decks (Units 1-4), the combined decks of Arti Arya and Chetana Srinivas, the Unit 1+2 and Unit 3+4 numerical workings, and photos of Assignment 2 (19 Nov 2026). Worked answers marked "derived" are computed here, not copied from a marking scheme.</p></section>

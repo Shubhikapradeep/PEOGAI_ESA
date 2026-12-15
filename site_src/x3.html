@@ -1,0 +1,22 @@
+<section class="sec" id="more"><h2>Also in the slides (added after a coverage check)</h2>
+<div class="grid">
+<div class="card"><h3>Embedding search: <b class="k">pooling</b></h3><p>An embedding model gives <b>one vector per token</b> (e.g. 6 tokens × 768). The vector DB needs <b>one vector per chunk</b>, so pooling combines them.</p><ul><li><b>Mean pooling</b> (most common): average each dimension. Dim 1 of "MAMBA is a state space model": (0.2+0.1+0+0.5+0.4+0.3)/6 = <b>0.25</b>.</li><li><b>CLS pooling</b>, <b>max pooling</b>.</li></ul></div>
+<div class="card wide"><h3>Pinecone vs Milvus vs ChromaDB</h3><div class="tablewrap"><table><tr><th></th><th>Pinecone</th><th>Milvus</th><th>ChromaDB</th></tr>
+<tr><td>Type</td><td>Managed SaaS</td><td>Self-hosted / cloud</td><td>Self-hosted / OSS</td></tr>
+<tr><td>License</td><td>Proprietary</td><td>Apache 2.0</td><td>Apache 2.0</td></tr>
+<tr><td>Index types</td><td>HNSW (optimised)</td><td>HNSW, IVF, PQ, SCANN</td><td>HNSW (hnswlib)</td></tr>
+<tr><td>Scale</td><td>Billions (managed)</td><td>Billions (distributed)</td><td>Millions</td></tr>
+<tr><td>Best for</td><td>Production RAG</td><td>Large enterprise</td><td>Prototyping, LLM apps</td></tr>
+<tr><td>Metadata filter</td><td>Advanced</td><td>Scalar fields</td><td>where clause</td></tr>
+<tr><td>Hybrid search</td><td>Yes (sparse + dense)</td><td>Yes</td><td>Limited</td></tr>
+<tr><td>GPU</td><td>No (managed)</td><td>Yes (v2.3+)</td><td>No</td></tr>
+<tr><td>Cost / setup</td><td>Pay-per-use, very low effort</td><td>Free + infra, medium-high effort</td><td>Free, very low effort</td></tr></table></div></div>
+<div class="card"><h3>Real-world uses</h3><ul><li>Semantic search (Notion, Slack search): Pinecone.</li><li>RAG, ChatPDF, document Q&amp;A: Chroma / Milvus.</li><li>Recommendations (Spotify, Netflix): Milvus.</li><li>Example: 20M product embeddings in Pinecone with no servers to run.</li></ul></div>
+<div class="card"><h3>Why vector DBs in RAG</h3><p>Hallucination happens when the model lacks facts. The DB finds the closest chunks fast, so only relevant text enters the prompt, answers can cite sources, and no retraining is needed when documents change.</p></div>
+<div class="card"><h3>TF-IDF to BM25</h3><p>TF-IDF = term frequency × inverse document frequency. <b>BM25</b> is the improved version: saturating TF and length normalisation. Used by Elasticsearch, Solr and Lucene.</p></div>
+<div class="card"><h3>Choosing a retrieval method</h3><ul><li>Exact terms, IDs, rules: BM25.</li><li>Meaning and paraphrase: dense.</li><li>Natural questions with filters: self-querying.</li><li>Self-querying does not need a vector DB; it can sit on any store that supports metadata filters.</li></ul></div>
+<div class="card"><h3>Advanced agents and ToT</h3><p>ToT in agents explores several reasoning paths and keeps the best. Plan-and-Execute and BabyAGI are experimental in LangChain.</p></div>
+<div class="card"><h3>DSPy optimiser</h3><p><b>BootstrapFewShot</b> uses a <b>trainset</b> and a <b>metric</b> (e.g. exact match) to search prompt variations and few-shot demos and keep the best. Typical loop: signature, module, metric, optimiser, compile.</p></div>
+<div class="card"><h3>Challenges and trends</h3><ul><li>High-dimensional data weakens distance contrast ("curse of dimensionality").</li><li>Trade-offs: recall vs latency vs memory; keeping indexes fresh; filtering cost.</li><li>Trend: hybrid search, quantisation (PQ), GPU indexes, managed services.</li></ul></div>
+</div></section>
+

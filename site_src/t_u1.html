@@ -1,0 +1,92 @@
+<div class="hero"><div class="eyebrow">Unit 1 · Lectures 1-6</div><h1>Generative AI, LLMs and prompting basics</h1>
+<p>From what an LLM is, through tokens, embeddings and the Transformer, to prompting techniques and alignment.</p>
+<div class="toc"><a href="#unit-1" data-jump="u1-a">GenAI + LLMs</a><a href="#unit-1" data-jump="u1-b">Tokens + sampling</a><a href="#unit-1" data-jump="u1-c">Embeddings</a><a href="#unit-1" data-jump="u1-d">Transformer</a><a href="#unit-1" data-jump="u1-e">Architectures</a><a href="#unit-1" data-jump="u1-f">Prompting</a><a href="#unit-1" data-jump="u1-g">CoT / ToT / GoT</a></div></div>
+
+<section class="sec" id="u1-a"><h2>1 · GenAI and LLMs</h2>
+<figure class="diagram" data-dg="nlpline"></figure>
+<figure class="diagram" data-dg="attnwin"></figure>
+<figure class="diagram" data-dg="seqpar"></figure>
+<figure class="diagram" data-dg="nested"></figure>
+<div class="grid">
+<div class="card"><h3><b class="k">Generative AI</b></h3><ul><li>Creates new, original content: text, images, music, code.</li><li>Model families: <b>GANs</b>, <b>VAEs</b>, <b>Transformer</b>-based (GPT).</li><li>Analogy: an artist who learns styles and paints something new.</li></ul></div>
+<div class="card"><h3><b class="k">LLM</b> types</h3><ul><li><b>Multimodal</b>: text + image + audio + video (GPT-4, Flamingo, PaLM-E, CLIP).</li><li><b>Small LLMs</b> for edge devices.</li><li><b>Open</b> (Llama) vs <b>closed</b> (GPT, Gemini).</li><li>Context windows differ a lot; effective use is below the advertised size.</li></ul></div>
+<div class="card"><h3>Why LLMs matter</h3><ul><li>Plain-language interaction instead of code.</li><li>One model for generation, summarisation, translation, Q&amp;A.</li><li>Productivity boost for writing, analysis, coding.</li></ul></div>
+<div class="card"><h3>Training story</h3><ul><li><b class="k">Pre-training</b> on huge general text.</li><li><b class="k">Fine-tuning</b> on a smaller domain set (e.g. legal text).</li><li>Prompting needs no weight updates.</li></ul></div>
+</div></section>
+
+<section class="sec" id="u1-b"><h2>2 · Tokens and text generation</h2>
+<figure class="diagram" data-dg="tokpipe"></figure>
+<figure class="diagram" data-dg="bpeflow"></figure>
+<figure class="diagram" data-dg="textpipe"></figure>
+<div class="grid">
+<div class="card"><h3><b class="k">Tokenization</b> and <b class="k">BPE</b></h3><ol><li>Start with characters.</li><li>Count adjacent pairs.</li><li>Merge the most frequent pair into a new token.</li><li>Repeat; the merged units form the subword vocabulary.</li></ol><p><code>lowering → l o w e r i n g → low | er | ing</code></p><p>Pros: handles rare/unseen words, small vocabulary, keeps prefixes and suffixes. Used in GPT.</p></div>
+<div class="card"><h3>Choosing the next token</h3><ul><li><b class="k">Autoregressive</b>: one token at a time.</li><li><b>Greedy</b>: highest probability always.</li><li><b>Random</b> weighted sampling.</li><li><b class="k">Top-K</b>: sample only from the K best.</li><li><b class="k">Top-P</b>: smallest set whose cumulative probability reaches P.</li></ul></div>
+<div class="card"><h3><b class="k">Temperature</b></h3><div class="formula">P_i = exp(z_i / T) / Σ_j exp(z_j / T)</div><ul><li>T &lt; 1: sharper, deterministic (factual Q&amp;A).</li><li>T = 1: unchanged.</li><li>T &gt; 1: flatter, creative (poetry).</li></ul></div>
+<div class="card"><h3>Settings outside the prompt</h3><ul><li><b>Context window</b>: max tokens processed at once.</li><li><b>Max new tokens</b>: cap on generated length.</li><li>Temperature, Top-K, Top-P control randomness.</li></ul><p class="mini">A 2,048-token window with a longer story: only the latest 2,048 tokens are used.</p></div>
+</div>
+<figure class="diagram" data-dg="tempbars"></figure>
+<div class="callout trap"><b class="t">Exam trap</b>Two wordings appear in the slides. Definition: keep words whose cumulative probability is <b>≤ P</b> (P = 0.30: cake 0.20 + donut 0.10). Implementation note: sort and add tokens until the sum <b>reaches ≥ P</b>, with ties broken by a fixed order. Say which one you use. Probabilities are renormalised after Top-K or Top-P filtering.</div></section>
+
+<section class="sec" id="u1-c"><h2>3 · Word embeddings</h2>
+<figure class="diagram" data-dg="cbow"></figure>
+<figure class="diagram" data-dg="embspace"></figure>
+<div class="grid">
+<div class="card"><h3>Why embeddings?</h3><ul><li>Networks cannot read raw text.</li><li><b class="k">One-hot</b>: huge, sparse, every pair orthogonal, no similarity.</li><li><b>Encoding</b> = rule-based, no meaning. <b>Embedding</b> = learned, captures meaning.</li><li>Dense vectors: about 50-1000 dims (GPT-2 small 768; GPT-3 large 12,288).</li></ul></div>
+<div class="card"><h3>Sparse vs dense</h3><div class="tablewrap"><table><tr><th></th><th>Sparse</th><th>Dense</th></tr><tr><td>Length</td><td>20,000-50,000</td><td>50-1000</td></tr><tr><td>Values</td><td>mostly 0</td><td>mostly non-zero</td></tr><tr><td>Example</td><td>counts, TF-IDF</td><td>Word2Vec, GloVe</td></tr></table></div><p class="mini"><b>TF-IDF</b> = frequency × rarity; ignores meaning, order, context.</p></div>
+<div class="card"><h3><b class="k">Word2Vec</b></h3><ul><li><b>Skip-gram</b>: centre word → predict context.</li><li><b>CBOW</b>: context → predict centre word.</li><li>Hyper-parameters: corpus, context window, vector size.</li><li>Static: one vector per word.</li></ul></div>
+<div class="card"><h3>Methods to train word embeddings</h3><ul><li><b>Word2Vec</b>: first and most popular (Google, 2013).</li><li><b class="k">FastText</b>: like Word2Vec but trained on <b>character n-grams</b> instead of whole words.</li><li><b>GloVe</b>: builds a co-occurrence matrix, uses ratios of probabilities, trained with a log-bilinear regression model.</li></ul><p class="mini">Beyond the slide: n-gram pieces let FastText build vectors for rare or unseen words.</p></div>
+<div class="card"><h3>Why dense vectors?</h3><ul><li>Short vectors are easier to use as ML features (fewer weights to tune) and may generalise better than raw counts.</li><li>They capture <b>synonymy</b>: "car" and "automobile" are different dimensions in a count vector, but dense vectors place them close.</li><li>Word2Vec and Skip-gram/CBOW are <b>shallow</b> networks (one hidden layer), not deep.</li></ul></div>
+<div class="card"><h3><b class="k">GloVe</b>, PMI, PPMI</h3><div class="formula">PMI(w,c) = log [ P(w,c) / (P(w) P(c)) ]
+PPMI = max(PMI, 0)</div><ul><li>Built from a corpus-wide co-occurrence matrix; window size matters most.</li><li>Negative PMI = co-occur less than chance; unreliable, so PPMI zeroes it.</li></ul></div>
+</div></section>
+
+<section class="sec" id="u1-d"><h2>4 · The Transformer</h2>
+<figure class="diagram" data-dg="tfarch"></figure>
+<figure class="diagram" data-dg="attnarrows"></figure>
+<figure class="diagram" data-dg="qkv"></figure>
+<figure class="diagram" data-dg="attention"></figure>
+<figure class="diagram" data-dg="transformer"></figure>
+<div class="grid">
+<div class="card"><h3><b class="k">Self-attention</b></h3><div class="formula">A = softmax( Q Kᵀ / √d_k )      Z = A V</div><ol><li>Multiply Q by Kᵀ.</li><li>Divide by √d<sub>k</sub> (prevents exploding scores and gradients).</li><li>Softmax across each row.</li><li>Multiply by V.</li></ol></div>
+<div class="card"><h3><b class="k">Multi-head</b> attention</h3><ul><li>Each head has its own Wq, Wk, Wv.</li><li>Concatenate heads: n × (h·d<sub>v</sub>), then × W<sub>O</sub>.</li><li>Original paper: d<sub>model</sub> 512, 8 heads, d<sub>k</sub> = 64, d<sub>ff</sub> 2048, 6 + 6 layers, 37,000-token vocabulary.</li></ul></div>
+<div class="card"><h3><b class="k">Positional encoding</b></h3><div class="formula">PE(pos, 2i)   = sin( pos / 10000^(2i/d) )
+PE(pos, 2i+1) = cos( pos / 10000^(2i/d) )</div><p>It is <b>added</b> to the embedding. Without it, word order is lost ("he" changes referent when order changes).</p></div>
+<div class="card"><h3>Residual, <b class="k">LayerNorm</b>, FFN</h3><ul><li>Residual: x + sublayer(x).</li><li>LayerNorm: per token, mean 0 and std 1 (then γ, β).</li><li>FFN: ReLU(xW₁ + b₁)W₂ + b₂ at each position.</li></ul></div>
+<div class="card"><h3><b class="k">Masked</b> self-attention</h3><ul><li>Decoder sets future scores to −∞ <b>after scaling, before softmax</b>.</li><li>exp(−∞) = 0, so future tokens get probability 0.</li><li><b>Teacher forcing</b>: ground-truth previous tokens are fed in training.</li></ul></div>
+<div class="card"><h3>Why Transformers beat RNNs</h3><ul><li>Parallel over all tokens, so faster to train.</li><li>Direct long-range links, not passed step by step.</li></ul></div>
+</div>
+<div class="callout trap"><b class="t">Exam traps</b>Positional encoding is added, not concatenated. The mask is applied after scaling and before softmax. Cross-attention takes K and V from the <b>encoder</b>. Final decoder layer is Linear + Softmax.</div></section>
+
+<section class="sec" id="u1-e"><h2>5 · LLM architectures</h2>
+<figure class="diagram" data-dg="bertarch"></figure>
+<figure class="diagram" data-dg="gptarch"></figure>
+<figure class="diagram" data-dg="bartarch"></figure>
+<figure class="diagram" data-dg="bartnoise"></figure>
+<figure class="diagram" data-dg="bartft"></figure>
+<figure class="diagram" data-dg="bertin"></figure>
+<figure class="diagram" data-dg="archs"></figure>
+<div class="grid">
+<div class="card"><h3><b class="k">BERT</b> (encoder-only)</h3><ul><li>Bidirectional: sees left and right context (no causal mask).</li><li>[CLS] token summarises a sequence.</li><li>Fine-tune for downstream tasks: classification, NER, QA.</li></ul></div>
+<div class="card"><h3><b class="k">GPT</b> (decoder-only)</h3><ul><li>Causal masked attention; predicts the next token.</li><li>Generative: chat, writing, code.</li></ul></div>
+<div class="card"><h3><b class="k">BART / T5</b> (encoder-decoder)</h3><ul><li>Encoder reads, decoder writes.</li><li>BART pre-training: corrupt text (masking, deletion, infilling, sentence permutation, <b>document rotation</b>), then rebuild.</li><li>Translation, summarisation.</li></ul></div>
+<div class="card"><h3>Pick the model</h3><div class="tablewrap"><table><tr><th>Task</th><th>Use</th></tr><tr><td>Classify tickets</td><td>BERT</td></tr><tr><td>Chatbot replies</td><td>GPT</td></tr><tr><td>Translate</td><td>Encoder-decoder</td></tr><tr><td>Summarise</td><td>BART / T5</td></tr></table></div></div>
+</div></section>
+
+<section class="sec" id="u1-f"><h2>6 · Basic prompting</h2>
+<figure class="diagram" data-dg="ladder"></figure>
+<div class="grid">
+<div class="card"><h3>Anatomy of a <b class="k">prompt</b></h3><ul><li><b>Instruction</b> (task), <b>context</b>, <b>input data</b>, <b>output format</b>.</li><li><b>Prompt engineering</b> = crafting and refining prompts for accurate, relevant responses.</li><li><b class="k">In-context learning</b>: the model completes the task from the prompt alone.</li></ul></div>
+<div class="card"><h3>Shot styles</h3><ul><li><b>Zero-shot</b>: instruction only.</li><li><b>One-shot</b>: one example.</li><li><b>Few-shot</b>: several examples.</li><li><b>Instruction-based</b>: clear verbs (explain, list, summarise).</li><li><b>Role-based</b>: persona; risk of bias and stereotypes.</li></ul></div>
+<div class="card"><h3>Open / closed, hard / soft</h3><ul><li><b>Open</b> prompt: free-form. <b>Closed</b>: restricted answers.</li><li><b>Hard prompt</b>: human-written text.</li><li><b>Soft prompt</b>: learnable embeddings.</li><li><b class="k">Prompt tuning</b>: train only the soft prompt, model frozen.</li></ul></div>
+<div class="card"><h3>Best practices</h3><ul><li>Start zero-shot, then few-shot, then fine-tune if needed.</li><li>Be specific and put instructions first.</li><li>Give the format you want; state what to do, not only what not to do.</li></ul></div>
+</div></section>
+
+<section class="sec" id="u1-g"><h2>7 · Advanced prompting and alignment</h2>
+<div class="grid">
+<div class="card"><h3><b class="k">Chain of Thought</b></h3><ul><li>Step-by-step reasoning improves logic and arithmetic.</li><li>Zero-shot CoT: add "Let's think step by step".</li><li>Few-shot CoT: show worked examples.</li></ul><p class="mini">Pizza: 8 − 3 − 2 = 3 slices. Ratio 2:3 of 30 chairs → blue = 12.</p></div>
+<div class="card"><h3><b class="k">Tree of Thoughts</b></h3><ul><li>Branch several thoughts, evaluate, <b>backtrack</b>.</li><li>Game of 24 (4, 9, 10, 13): (10 − 4) × (13 − 9) = 24.</li><li>Use for search, planning, multi-constraint tasks.</li></ul></div>
+<div class="card"><h3><b class="k">Graph of Thoughts</b></h3><ul><li>Thoughts form a graph: merge, loop, refine.</li><li>An external controller orchestrates.</li></ul></div>
+</div>
+<figure class="diagram" data-dg="rlhf"></figure>
+<div class="callout"><b class="t">Alignment</b><b>RLHF</b> (OpenAI): human rankings train a reward model, then PPO. <b>RLAIF / Constitutional AI</b> (Anthropic): AI feedback guided by a constitution. Benefit: safer, more helpful, more honest behaviour.</div>
+<p><button class="btn" data-done="unit-1" type="button">Mark unit as revised</button></p></section>

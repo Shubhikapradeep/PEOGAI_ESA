@@ -1,0 +1,52 @@
+<div class="hero"><div class="eyebrow">Unit 2</div><h1>Structured output, chunking, LangChain and chaining</h1>
+<p>Getting reliable, machine-readable output from LLMs and handling documents longer than the context window.</p></div>
+
+<section class="sec"><h2>1 · Structured output and summarisation</h2>
+<div class="grid">
+<div class="card"><h3><b class="k">Structured output</b></h3><ul><li>Lists, <b>hierarchical lists</b>, JSON, CSV (mock data generation).</li><li>State the format and give a template or example row.</li><li>Always validate before use; parsers fix or retry.</li></ul></div>
+<div class="card"><h3><b class="k">Text summarisation</b></h3><ul><li><b>Extractive</b>: copy key sentences. <b>Abstractive</b>: rewrite.</li><li>Models: BART, T5, LLMs.</li><li>Compression ratio = original : summary (20 pages to 1 = 20:1, 95% reduction).</li></ul></div>
+</div></section>
+
+<section class="sec"><h2>2 · <b class="k">Chunking</b></h2>
+<figure class="diagram" data-dg="slide"></figure>
+<figure class="diagram" data-dg="chunktypes"></figure>
+<figure class="diagram" data-dg="recchunk"></figure>
+<figure class="diagram" data-dg="semshift"></figure>
+<figure class="diagram" data-dg="chunktrade"></figure>
+<div class="grid">
+<div class="card"><h3>Why chunk</h3><ul><li>Document exceeds context window or embedding limit.</li><li>Small chunks keep retrieval precise.</li><li><b>Granularity trade-off</b>: too large dilutes relevance; too small loses context.</li></ul></div>
+<div class="card"><h3>Sliding window maths</h3><div class="formula">overlap = W − S
+chunks   = ⌈(L − W) / S⌉ + 1
+last chunk starts at (n−1)·S</div><p>Worked: L = 2000, W = 400, S = 300 → overlap 100, chunks = ⌈1600/300⌉ + 1 = 7, last chunk = 200 tokens.</p></div>
+</div>
+<div class="callout trap"><b class="t">Exam trap</b>Check whether the question wants full chunks only (⌊(L−W)/S⌋+1) or counts the final partial chunk. Say which you use.</div></section>
+
+<section class="sec"><h2>3 · Sentiment, tactics, reliability</h2>
+<div class="grid">
+<div class="card"><h3><b class="k">Sentiment analysis</b></h3><ul><li>Positive / negative / neutral. DistilBERT or an LLM prompt.</li><li><b>Aspect-based</b>: sentiment per aspect (battery, screen).</li><li><b>Domain dependency</b>: "unpredictable" is good for a thriller, bad for a car.</li></ul></div>
+<div class="card"><h3>Prompting <b class="k">tactics</b></h3><ul><li>Give <b>reference text</b> and require answers only from it, with quotes.</li><li>Allow <b>thinking time</b>: reason before the answer.</li><li>Split complex tasks into subtasks.</li><li><b>Self-evaluation</b> pass to check answers.</li></ul></div>
+<div class="card"><h3><b class="k">Majority vote</b></h3><p>Run n times, take the most frequent answer (self-consistency).</p><div class="formula">P(majority of 3 correct) = 3p²(1−p) + p³
+p = 0.7 → 0.441 + 0.343 = 0.784</div><p class="mini">Assumes independent runs; real runs correlate, so the gain is smaller.</p></div>
+<div class="card"><h3><b class="k">Hallucination</b> controls</h3><ul><li>Low temperature, grounded reference text, citations, refusal option ("say I don't know"), verification step.</li></ul></div>
+</div></section>
+
+<section class="sec"><h2>4 · LangChain</h2>
+<figure class="diagram" data-dg="lcel"></figure>
+<div class="grid">
+<div class="card"><h3>Models and messages</h3><ul><li><b>SystemMessage</b> sets behaviour, <b>HumanMessage</b> is the user, <b>AIMessage</b> is the reply.</li><li>Local open models via <b>Ollama</b>.</li></ul></div>
+<div class="card"><h3><b class="k">Prompt templates</b></h3><ul><li>Reusable text with <code>{placeholders}</code>.</li><li><code>ChatPromptTemplate</code> builds role-based messages.</li></ul></div>
+<div class="card"><h3><b class="k">LCEL</b></h3><div class="formula">chain = prompt | model | parser</div><p>Supports streaming, batching, async.</p></div>
+<div class="card"><h3><b class="k">Output parsers</b></h3><ul><li>List, JSON, <b>Pydantic</b> (typed schema).</li><li><code>get_format_instructions()</code> text goes into the prompt.</li><li>If the model adds chatter or breaks JSON, the parser raises an error: add stricter instructions, lower T, or use a retry/fixing parser.</li></ul></div>
+<div class="card"><h3><b class="k">Query planning</b></h3><ul><li>Break a complex question into sub-queries, answer each, then combine.</li></ul></div>
+<div class="card"><h3>Loaders and splitters</h3><ul><li><b>Document loaders</b> (PDF via PyMuPDF, web, JSON) return Documents with text + metadata.</li><li><b>Splitters</b>: Token, Recursive character, etc.</li></ul></div>
+</div></section>
+
+<section class="sec"><h2>5 · Prompt chaining and document chains</h2>
+<figure class="diagram" data-dg="chains"></figure>
+<div class="tablewrap"><table><tr><th>Chain</th><th>How</th><th>LLM calls (n chunks)</th><th>Good for</th><th>Weak point</th></tr>
+<tr><td><b>Stuff</b></td><td>All docs in one prompt</td><td>1</td><td>Short inputs</td><td>Exceeds context</td></tr>
+<tr><td><b>Map-reduce</b></td><td>Summarise each, then merge</td><td>n + 1 (more if reduce overflows)</td><td>Large, parallel</td><td>Loses cross-chunk detail</td></tr>
+<tr><td><b>Refine</b></td><td>Update running answer per chunk</td><td>n (sequential)</td><td>Detail, order matters</td><td>Slow, no parallelism</td></tr>
+<tr><td><b>Map re-rank</b></td><td>Answer each with a score, pick best</td><td>n</td><td>Q&amp;A with one best passage</td><td>Cannot combine chunks</td></tr></table></div>
+<ul><li>Chaining styles: <b>sequential</b>, <b>router/branching</b>, <b>parallel</b>.</li><li>Worked: 200 pages, 12 pages per call → 17 map calls + 1 reduce = 18.</li></ul>
+<p><button class="btn" data-done="unit-2" type="button">Mark unit as revised</button></p></section>

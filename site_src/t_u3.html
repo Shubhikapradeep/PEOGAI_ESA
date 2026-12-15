@@ -1,0 +1,55 @@
+<div class="hero"><div class="eyebrow">Unit 3</div><h1>Vector databases, RAG, agents, memory and optimisation</h1>
+<p>The most numerical unit. Know FLAT / IVF / HNSW, BM25 vs dense, the ReAct trace and the memory classes.</p></div>
+
+<section class="sec"><h2>1 · Vector search and indexes</h2>
+<figure class="diagram" data-dg="indexchoice"></figure>
+<div class="grid">
+<div class="card"><h3><b class="k">Vector database</b></h3><ul><li>Stores embeddings plus metadata; fast similarity search.</li><li>Tools: <b>FAISS</b> (library), <b>Chroma</b> (simple), <b>Milvus</b> (distributed, self-managed), <b>Pinecone</b> (managed, HNSW).</li></ul></div>
+<div class="card"><h3>Similarity measures</h3><div class="formula">cos(q,d) = q·d / (‖q‖ ‖d‖)
+L2(q,d)  = √ Σ (q_i − d_i)²</div><p>Cosine compares direction; L2 compares position. Higher cosine = closer; lower L2 = closer.</p></div>
+<div class="card"><h3><b class="k">FLAT</b></h3><ul><li>Brute force, exact, 100% recall, O(N·d).</li><li>Use when N &lt; ~50K or exactness is required.</li><li>Memory = N × d × 4 bytes (1M × 1536 ≈ 6 GB).</li></ul></div>
+<div class="card"><h3><b class="k">IVF</b></h3><ul><li>k-means into k clusters; search the <b>nprobe</b> nearest centroids only.</li><li>k ≈ √N. Cost ≈ k + nprobe·(N/k).</li><li>Recall drops if the true neighbour sits in an unprobed cluster (near a boundary).</li></ul></div>
+<div class="card"><h3><b class="k">HNSW</b></h3><ul><li>Multi-layer graph, greedy descent, O(log N), 95-99% recall.</li><li>Params: <b>M</b>, <b>ef_construct</b> (build) and <b>ef_search</b> (query; raise for recall).</li><li>Costs: memory and build time.</li></ul></div>
+</div>
+<figure class="diagram" data-dg="ivf"></figure>
+<figure class="diagram" data-dg="hnsw"></figure>
+<div class="callout trap"><b class="t">Exam traps</b>nprobe = k is the same as FLAT. ef_search can be changed at query time; M and ef_construct need a rebuild. Post-filtering by metadata can return fewer than k results: over-fetch ≈ k / fraction matching.</div></section>
+
+<section class="sec"><h2>2 · RAG and retrieval</h2>
+<figure class="diagram" data-dg="rag"></figure>
+<div class="grid">
+<div class="card"><h3><b class="k">RAG</b> why</h3><ul><li>LLM knowledge cut-off, no private data, hallucination.</li><li>RAG injects retrieved chunks into the prompt.</li><li>The same embedding model must embed docs and queries.</li></ul></div>
+<div class="card"><h3><b class="k">BM25</b></h3><div class="formula">score = Σ IDF(t) · f(k1+1) / ( f + k1(1 − b + b·|d|/avgdl) )
+IDF = ln( (N − n + 0.5)/(n + 0.5) + 1 )</div><ul><li>Sparse keyword ranking. Rare words weigh more; TF saturates; b normalises length.</li><li>Typical k1 = 1.2, b = 0.75.</li></ul></div>
+<div class="card"><h3>BM25 vs <b class="k">dense</b></h3><div class="tablewrap"><table><tr><th></th><th>BM25</th><th>Dense</th></tr><tr><td>Matches</td><td>exact words</td><td>meaning</td></tr><tr><td>Strong at</td><td>codes, names, rules</td><td>paraphrase, synonyms</td></tr><tr><td>Fails on</td><td>synonyms</td><td>exact IDs, numbers</td></tr></table></div><p class="mini">Use <b>hybrid</b> retrieval (rank fusion). <b>ColBERT</b> = late-interaction dense.</p></div>
+<div class="card"><h3><b class="k">Self-querying</b></h3><ul><li>LLM converts the question into semantic query + metadata filter using a schema.</li><li>"Papers after 2022 on RAG" → query "RAG", filter year &gt; 2022.</li></ul></div>
+</div></section>
+
+<section class="sec"><h2>3 · Agents</h2>
+<figure class="diagram" data-dg="react"></figure>
+<figure class="diagram" data-dg="hotpot"></figure>
+<figure class="diagram" data-dg="plan"></figure>
+<div class="grid">
+<div class="card"><h3><b class="k">ReAct</b> format</h3><div class="formula">Thought: ...
+Action: tool name
+Action Input: ...
+Observation: ...
+... repeat ...
+Final Answer: ...</div></div>
+<div class="card"><h3>Agent pieces</h3><ul><li><b>Tools</b>: search, calculator, DB, CSV.</li><li><b>AgentExecutor</b> runs the loop.</li><li><b>OpenAI functions</b>: structured tool calls.</li><li><b>Callbacks</b> (BaseCallbackHandler) observe events; <code>get_openai_callback()</code> counts tokens and cost.</li></ul></div>
+<div class="card"><h3>Plan-and-Execute</h3><ul><li>Planner makes tasks, executor runs them, shared state.</li><li><b>BabyAGI</b>: execution + task-creation + prioritisation agents + vector DB. <b>AutoGPT</b> similar. Both experimental.</li></ul></div>
+</div></section>
+
+<section class="sec"><h2>4 · Memory</h2>
+<figure class="diagram" data-dg="memory"></figure>
+<div class="callout"><b class="t">Rule</b>Window memory forgets anything older than K turns, so facts like a roll number can vanish. Fix with <b>summary</b> / <b>summary-buffer</b> memory or a persistent store (chat history in MongoDB) and key facts kept in the prompt.</div></section>
+
+<section class="sec"><h2>5 · Programmatic prompt optimisation</h2>
+<figure class="diagram" data-dg="optloop"></figure>
+<div class="grid">
+<div class="card"><h3>Data splits</h3><ul><li><b>Train</b>: source of few-shot demos. <b>Dev</b>: compare prompts. <b>Test</b>: final score, used once.</li><li>Define a metric first.</li></ul></div>
+<div class="card"><h3><b class="k">DSPy</b></h3><p>Declare a <b>Signature</b> (inputs → outputs) and a module; an optimiser compiles prompts and demos to maximise the metric.</p></div>
+<div class="card"><h3><b class="k">AdalFlow</b></h3><p>Template with <code>{{blanks}}</code>, <b>Generator</b>, <b>Component</b>; prompt trained through a loss.</p></div>
+<div class="card"><h3><b class="k">TextGrad</b></h3><p>Textual gradient descent: an LLM's critique is the "gradient" used to rewrite a text <b>Variable</b>.</p></div>
+</div>
+<p><button class="btn" data-done="unit-3" type="button">Mark unit as revised</button></p></section>

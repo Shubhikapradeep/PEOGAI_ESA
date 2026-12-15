@@ -1,0 +1,158 @@
+<div class="hero"><div class="eyebrow">Exam tools</div><h1>Numericals</h1><p>Worked examples from the slides and recap questions, then live calculators. Cover the answer, solve, then open it.</p></div>
+
+<section class="sec" style="--c:var(--u1)"><h2>Unit 1</h2>
+<details class="ans"><summary>Softmax with temperature: logits [3, 2, 1, 0.5]</summary><div class="body"><div class="ansbox">T = 1: exp = 20.09, 7.389, 2.718, 1.649, sum 31.85 → <b>[0.6308, 0.2321, 0.0854, 0.0518]</b><br>T = 0.5 (logits ×2 = 6,4,2,1): → <b>[0.8618, 0.1166, 0.0158, 0.0058]</b><br>Lower T sharpens: the top token goes from 63% to 86%.</div></div></details>
+<details class="ans"><summary>Top-K / Top-P on the T = 1 distribution (P = 0.85)</summary><div class="body"><div class="ansbox">Top-K = 2 keeps A, B: renormalise 0.6308/0.8629 = <b>0.731</b>, 0.2321/0.8629 = <b>0.269</b>.<br>Top-P 0.85 ("add until cumulative ≥ P"): 0.6308, then 0.8629 ≥ 0.85 → keep A, B (same set). With P = 0.95 keep A, B, C. Under the slide's "cumulative ≤ P" wording only A would be kept; state your convention.</div></div></details>
+<details class="ans"><summary>Practice self-attention (my own small example, not on the slides): Q = [[1,0],[1,1]], K = [[1,0],[0,2]], V = [[2,0],[0,4]]</summary><div class="body"><div class="ansbox">QKᵀ = [[1,0],[1,2]]; d<sub>k</sub> = 2 so divide by 1.414: [[0.707,0],[0.707,1.414]]<br>Softmax rows: <b>A = [[0.6698,0.3302],[0.3302,0.6698]]</b><br>Z = A·V = <b>[[1.3395,1.3210],[0.6605,2.6790]]</b></div></div></details>
+<details class="ans"><summary>Positional encoding, pos = 2, d = 4</summary><div class="body"><div class="ansbox">i = 0: sin(2) = <b>0.9093</b>, cos(2) = <b>−0.4161</b><br>i = 1: divisor 10000^(2/4) = 100 → sin(0.02) = <b>0.0200</b>, cos(0.02) = <b>0.9998</b><br>PE = [0.9093, −0.4161, 0.0200, 0.9998]</div></div></details>
+<details class="ans"><summary>Practice layer norm of [2, 4, 6] (my example; population std. The slide example uses the sample std, see "the dog safely")</summary><div class="body"><div class="ansbox">μ = 4; σ² = (4+0+4)/3 = 2.667; σ = 1.633<br>Output = [−1.225, 0, 1.225]</div></div></details>
+<details class="ans"><summary>BPE merges</summary><div class="body"><div class="ansbox">Corpus "low low low lower lowest": pairs (l,o) and (o,w) tie highest → merge l o → "lo", then "lo w" → "low". Repeat for the next most frequent pair (e,r or e,s). Always state the pair counts at each step.</div></div></details>
+
+<details class="ans"><summary><b>Slide example · "the dog safely"</b>: full encoder walk-through (vocabulary of 5, d<sub>model</sub> = 4, 2 heads, d<sub>k</sub> = 2)</summary><div class="body">
+<div class="step"><span class="n">1</span><div><b>Vocabulary and embeddings</b> (random at start, learned in training):
+<div class="tablewrap"><table><tr><th>Token</th><th>ID</th><th>Embedding</th></tr><tr><td>crossed</td><td>0</td><td>[0.62, 0.79, 0.26, 0.43]</td></tr><tr><td>dog</td><td>1</td><td>[0.42, 0.34, 0.34, 0.49]</td></tr><tr><td>road</td><td>2</td><td>[0.04, 0.54, 0.51, 0.86]</td></tr><tr><td>safely</td><td>3</td><td>[0.56, 0.98, 0.86, 0.42]</td></tr><tr><td>the</td><td>4</td><td>[0.86, 0.34, 0.49, 0.57]</td></tr></table></div>
+Input "the dog safely" gives
+$$H=\begin{bmatrix}0.86&0.34&0.49&0.57\\0.42&0.34&0.34&0.49\\0.56&0.98&0.86&0.42\end{bmatrix}_{3\times4}$$</div></div>
+<div class="step"><span class="n">2</span><div><b>Positional encoding</b> (\(d_{model}=4\), positions 0, 1, 2):
+$$PE=\begin{bmatrix}0&1&0&1\\0.8415&0.5403&0.01&0.9999\\0.9093&-0.4161&0.02&0.9998\end{bmatrix}$$
+Even indices use sin, odd use cos: for dims 0,1 the divisor is \(10000^{0}=1\); for dims 2,3 it is \(10000^{2/4}=100\).
+$$H+PE=\begin{bmatrix}0.86&1.34&0.49&1.57\\1.2615&0.8803&0.35&1.4899\\1.4693&0.5639&0.88&1.4198\end{bmatrix}$$</div></div>
+<div class="step"><span class="n">3</span><div><b>Head 0:</b> \(Q_0=HW_q^0,\ K_0=HW_k^0,\ V_0=HW_v^0\) (random weights)
+$$Q_0=\begin{bmatrix}1.2922&1.6889\\1.2541&2.5407\\0.6617&2.7296\end{bmatrix},\ K_0=\begin{bmatrix}0.0182&0.4839\\0.5597&0.8135\\0.4560&1.2663\end{bmatrix},\ V_0=\begin{bmatrix}2.6708&-1.1731\\2.6051&-0.5519\\3.5441&-1.0239\end{bmatrix}$$</div></div>
+<div class="step"><span class="n">4</span><div><b>Scores, scale by \(\sqrt{d_k}=\sqrt2\), softmax:</b>
+$$Q_0K_0^{\top}=\begin{bmatrix}0.8408&2.0970&2.7278\\1.2523&2.7686&3.7890\\1.3330&2.5908&3.7582\end{bmatrix}\ \xrightarrow{/\sqrt2}\ \begin{bmatrix}0.5946&1.4828&1.9289\\0.8855&1.9577&2.6792\\0.9425&1.8320&2.6574\end{bmatrix}$$
+$$\mathrm{softmax}=\begin{bmatrix}0.1383&0.3363&0.5253\\0.1007&0.2941&0.6052\\0.1112&0.2707&0.6180\end{bmatrix}$$
+Check row 1: \(e^{0.5946}=1.812,\ e^{1.4828}=4.405,\ e^{1.9289}=6.883\), sum 13.10, so \(0.1383,\,0.3363,\,0.5253\).</div></div>
+<div class="step"><span class="n">5</span><div><b>Head output</b> \(=\mathrm{softmax}\cdot V_0\):
+$$\text{head}_0=\begin{bmatrix}3.1075&-0.8858\\3.1800&-0.9001\\3.1928&-0.9127\end{bmatrix},\quad \text{head}_1=\begin{bmatrix}0.3869&-4.1866\\0.3944&-4.2459\\0.4358&-4.4043\end{bmatrix}$$</div></div>
+<div class="step"><span class="n">6</span><div><b>Concatenate and multiply by \(W_O\)</b> (random; shapes \(3\times4\) times \(4\times4\)):
+$$\mathrm{Concat}=\begin{bmatrix}3.1075&-0.8858&0.3869&-4.1866\\3.1800&-0.9001&0.3944&-4.2459\\3.1928&-0.9127&0.4358&-4.4043\end{bmatrix}\ \to\ \begin{bmatrix}3.1521&3.9323&0.5346&-3.9235\\3.1898&3.9741&0.4894&-3.9718\\3.4267&4.1227&0.6870&-4.1507\end{bmatrix}$$
+The module output is \(n\times d_{model}\) again.</div></div>
+<div class="step"><span class="n">7</span><div><b>Feed-forward + residual.</b> \(FFN(x)=\max(0,xW_1+b_1)W_2+b_2\) per position; residual adds the input back. Result before normalisation:
+$$\begin{bmatrix}-2.3621&14.1629&-7.4911&-21.0523\\-2.2789&14.1132&-7.5580&-21.4520\\-2.5964&15.0122&-7.9764&-21.3564\end{bmatrix}$$</div></div>
+<div class="step"><span class="n">8</span><div><b>Layer norm</b> per token: \(\hat x=(x-\mu)/\sigma\). For "the": \(\mu=-4.1857,\ \sigma=14.5534\) (the slide divides by the sample standard deviation, \(n-1\)). For "dog": \(\mu=-4.2939,\ \sigma=14.6962\); "safely": \(\mu=-4.2293,\ \sigma=15.0586\).
+$$\mathrm{LN}=\begin{bmatrix}0.1253&1.2608&-0.2271&-1.1589\\0.1371&1.2525&-0.2221&-1.1675\\0.1084&1.2778&-0.2488&-1.1374\end{bmatrix}$$
+Check "the", first entry: \((-2.3621+4.1857)/14.5534=0.1253\).</div></div>
+<div class="step"><span class="n">9</span><div><b>Decoder, masked attention</b> (tokens &lt;start&gt;, crossed, the, road). Scaled scores, mask future with \(-\infty\) (after scaling, before softmax), then softmax:
+$$\begin{bmatrix}0.8408&-\infty&-\infty&-\infty\\0.1084&1.2778&-\infty&-\infty\\1.2523&2.7686&3.7890&-\infty\\1.2608&-0.2271&-1.1589&0.6870\end{bmatrix}\ \to\ \begin{bmatrix}1&0&0&0\\0.2370&0.7630&0&0\\0.0550&0.2504&0.6946&0\\0.5324&0.1202&0.0474&0.3000\end{bmatrix}$$
+Row 2 check: \(e^{0.1084}=1.1145,\ e^{1.2778}=3.589\), so \(0.2370,\,0.7630\).</div></div>
+<div class="step"><span class="n">10</span><div><b>Cross-attention</b> takes K, V from the encoder and Q from the masked block. <b>Final layer</b>: last embedding \(1\times d_{model}\) times \(W_D\) of size \(d_{model}\times|V|\) gives a score per vocabulary word, then softmax, pick the highest, feed it back (auto-regressive) until &lt;end&gt;.</div></div>
+<div class="result"><b>Result.</b> Flow: embed → add PE → multi-head attention → add &amp; norm → FFN → add &amp; norm; decoder adds a masked block and a cross-attention block, then Linear + Softmax.</div>
+</div></details>
+
+<details class="ans"><summary><b>Slide example · TF-IDF</b> and co-occurrence similarity</summary><div class="body">
+<div class="step"><span class="n">1</span><div><b>Co-occurrence of terms across 4 documents</b> (Apple, Banana, Fruit, Tech, Software):
+<div class="tablewrap"><table><tr><th></th><th>D1</th><th>D2</th><th>D3</th><th>D4</th></tr><tr><td>Apple</td><td>10</td><td>0</td><td>0</td><td>8</td></tr><tr><td>Banana</td><td>0</td><td>12</td><td>0</td><td>0</td></tr><tr><td>Fruit</td><td>7</td><td>5</td><td>0</td><td>5</td></tr><tr><td>Tech</td><td>0</td><td>0</td><td>15</td><td>3</td></tr><tr><td>Software</td><td>0</td><td>0</td><td>10</td><td>4</td></tr></table></div>
+$$\cos(\text{apple},\text{fruit})=\frac{10\cdot7+0\cdot5+0\cdot0+8\cdot5}{\sqrt{10^2+8^2}\,\sqrt{7^2+5^2+5^2}}=\frac{110}{\sqrt{164}\sqrt{99}}=0.863$$</div></div>
+<div class="step"><span class="n">2</span><div><b>TF-IDF with log-scaled TF</b>:
+$$TF_{t,d}=\begin{cases}1+\log f_{t,d}&f_{t,d}\gt0\\0&\text{otherwise}\end{cases}\qquad IDF_t=\log_2\frac{N}{n_t}\qquad \text{TF-IDF}=TF\cdot IDF$$
+Corpus (N = 4): D1 "The quick brown fox jumps over the lazy dog", D2 "The lazy dog sleeps all the day", D3 "The quick brown fox hunts in the forest", D4 "The lazy afternoon in forest".</div></div>
+<div class="step"><span class="n">3</span><div>Terms: the, lazy, dog, quick, fox.
+$$IDF(\text{the})=\log_2\tfrac44=0,\quad IDF(\text{lazy})=\log_2\tfrac43=0.415,\quad IDF(\text{dog})=IDF(\text{quick})=IDF(\text{fox})=\log_22=1$$
+"lazy" appears once in D1, D2, D4: TF-IDF(lazy, D1) \(=1\times0.415=0.415\), so its vector over D1..D4 is \([0.415,\ 0.415,\ 0,\ 0.415]\).</div></div>
+<div class="result"><b>Result.</b> TF-IDF = frequency × rarity. It ignores meaning and order (hence embeddings, then attention).</div>
+</div></details>
+
+<details class="ans"><summary><b>Slide example · Top-K and Top-P on the next-word distribution</b></summary><div class="body">
+<div class="step"><span class="n">1</span><div>Words: cake (0.20, highest), donut (0.10), banana, apple (smaller). <b>Greedy</b> picks cake. <b>Random sampling</b> can still pick banana.</div></div>
+<div class="step"><span class="n">2</span><div><b>Top-K, K = 3:</b> choose randomly among cake, donut, banana; apple is never chosen.</div></div>
+<div class="step"><span class="n">3</span><div><b>Top-P, P = 0.30:</b> keep the highest-probability words whose cumulative probability is \(\le P\): \(0.20+0.10=0.30\), so only cake and donut. The slide also notes the usual implementation: sort, add tokens until the cumulative sum reaches P, and ties are resolved by a fixed internal order.</div></div>
+<div class="step"><span class="n">4</span><div><b>Temperature:</b> T &lt; 1 gives a sharply peaked distribution (e.g. cake 40%), T &gt; 1 a flatter one, T = 1 leaves softmax unchanged. T ≈ 0 to 0.1 is very deterministic; APIs usually allow T in [0, 2] (some [0, 5]); beyond about 2 quality drops.</div></div>
+<div class="result"><b>Exam tip.</b> State which Top-P convention you use (≤ P from the slide's example, or "until cumulative ≥ P"). With [0.6308, 0.2321, 0.0854, 0.0518] and P = 0.85, the ≤ rule keeps only A (adding B reaches 0.8629 &gt; 0.85) while the ≥ rule keeps A and B.</div>
+</div></details>
+<div class="card wide" style="--c:var(--u1)"><h3>Softmax / Top-K / Top-P calculator</h3><div class="calc"><div>
+<label for="cs-z">Logits (comma-separated)</label><input id="cs-z" type="text" value="3,2,1,0.5">
+<label for="cs-t">Temperature <span id="cs-tv" class="m">1.00</span></label><input id="cs-t" type="range" min="0.1" max="3" step="0.05" value="1">
+<label for="cs-p">Top-P <span id="cs-pv" class="m">0.85</span></label><input id="cs-p" type="range" min="0.1" max="1" step="0.01" value="0.85">
+<label for="cs-k">Top-K</label><input id="cs-k" type="number" min="1" max="8" value="2"></div><div id="cs-out"></div></div></div></section>
+
+<section class="sec" style="--c:var(--u2)"><h2>Unit 2</h2>
+<details class="ans"><summary>Sliding window: L = 2000, W = 400, S = 300</summary><div class="body"><div class="ansbox">Overlap = 100 tokens (25%). Chunks = ⌈1600/300⌉ + 1 = 6 + 1 = <b>7</b>. Last chunk starts at 1800, size 200.</div></div></details>
+<details class="ans"><summary>Map-reduce: 200 pages, 12 pages per call</summary><div class="body"><div class="ansbox">⌈200/12⌉ = 17 map calls + 1 reduce = <b>18</b> LLM calls. Refine would be 17 sequential calls; stuff is impossible if 200 pages exceed the window.</div></div></details>
+<details class="ans"><summary>Majority vote, p = 0.7, 3 runs</summary><div class="body"><div class="ansbox">3(0.49)(0.3) + 0.343 = 0.441 + 0.343 = <b>0.784</b></div></div></details>
+<details class="ans"><summary>Compression ratio: 20 pages → 1 page</summary><div class="body"><div class="ansbox">20 : 1, which is a 95% reduction.</div></div></details>
+<div class="card wide" style="--c:var(--u2)"><h3>Chunking calculator</h3><div class="calc"><div>
+<label for="cc-l">Document length L (tokens)</label><input id="cc-l" type="number" value="2000">
+<label for="cc-w">Window W</label><input id="cc-w" type="number" value="400">
+<label for="cc-s">Step S</label><input id="cc-s" type="number" value="300"></div><div id="cc-out"></div></div></div></section>
+
+<section class="sec" style="--c:var(--u3)"><h2>Unit 3</h2>
+<details class="ans"><summary>Cosine ranking of four documents</summary><div class="body"><div class="ansbox">Slide example result: <b>D1 0.996 &gt; D2 0.980 &gt; D4 0.936 &gt; D3 0.622</b>. Method: dot product ÷ (‖q‖‖d‖) for each, then sort descending.</div></div></details>
+<details class="ans"><summary>IVF: centroids A(1.667, 1.667), B(8, 8.333), query (3, 2)</summary><div class="body"><div class="ansbox">Nearest centroid is A (distance ≈ 1.36 vs ≈ 8.9). With nprobe = 1 search only A's members → top-2 <b>D5, D2</b>. Risk: a closer vector in B would be missed (recall &lt; 100%).</div></div></details>
+<details class="ans"><summary>HNSW layer assignment: M = 4, u = 0.02</summary><div class="body"><div class="ansbox">mL = 1/ln 4 = 0.7213. ℓ = ⌊−ln(0.02) × 0.7213⌋ = ⌊3.912 × 0.7213⌋ = ⌊2.82⌋ = <b>2</b>. The node appears in layers 0, 1, 2.</div></div></details>
+<details class="ans"><summary>HNSW trace, ef_search = 2</summary><div class="body"><div class="ansbox">Start at the entry point of the top layer, move greedily to the neighbour closest to the query, drop a layer and repeat. At layer 0 keep the best ef candidates; final result {N5, N3}. State every hop and its distance.</div></div></details>
+<details class="ans"><summary>Memory and k: 1M vectors × 1536 dims; choose k</summary><div class="body"><div class="ansbox">1,000,000 × 1536 × 4 B = 6.14 GB (≈ 6 GB). k ≈ √1M = <b>1000</b> clusters, about 1000 vectors each. nprobe = 10 → 1000 + 10×1000 = 11,000 comparisons (≈ 91× fewer than FLAT).</div></div></details>
+<details class="ans"><summary>BM25 for "vector database" (k1 = 1.2, b = 0.75)</summary><div class="body"><div class="ansbox">Slide corpus: <b>D1 1.779, D2 0.499, D3 0</b>. D3 has neither term so it scores 0. Another practice set (|D| = 100, 50, 50): D1 1.445, D2 0.831, D3 0.524.</div></div></details>
+<details class="ans"><summary>Real case: late fine, ReAct arithmetic</summary><div class="body"><div class="ansbox">Policy: ₹150/day capped at ₹3,000; fee due ₹42,000. If the fine would exceed the cap it equals <b>₹3,000</b>, so total = 42,000 + 3,000 = <b>₹45,000</b>.</div></div></details>
+
+<details class="ans"><summary><b>Slide example · IVF with 5-dimensional documents</b> (nprobe = 1)</summary><div class="body">
+<div class="step"><span class="n">1</span><div>Documents and query:
+$$D_1=[1,2,1,0,1],\ D_2=[2,1,2,0,1],\ D_3=[8,7,8,9,8],\ D_4=[9,8,9,8,9],\quad Q=[2,2,1,1,1]$$
+k-means with 2 clusters gives centroids \(C_1=[1.5,1.5,1.5,0,1]\) and \(C_2=[8.5,7.5,8.5,8.5,8.5]\).</div></div>
+<div class="step"><span class="n">2</span><div><b>Pick the cluster:</b>
+$$d(Q,C_1)=\sqrt{0.25+0.25+0.25+1+0}=1.323,\qquad d(Q,C_2)=15.53$$
+Nearest centroid is \(C_1\), so with nprobe = 1 only \(D_1,D_2\) are searched.</div></div>
+<div class="step"><span class="n">3</span><div><b>FLAT inside the cluster:</b> \(d(Q,D_1)=\sqrt2=1.414\), \(d(Q,D_2)=\sqrt3=1.732\).</div></div>
+<div class="result"><b>Result.</b> Top-1 = \(D_1\). \(D_3,D_4\) were never compared; they are far away (14.9 and 16.2) so nothing was lost here.</div>
+</div></details>
+<details class="ans"><summary><b>Slide example · IVF on text documents</b> (4 docs, 5-D vectors, nprobe = 1)</summary><div class="body">
+<div class="step"><span class="n">1</span><div>Docs: D1 "deep learning tutorial", D2 "neural network basics", D3 "database indexing guide", D4 "SQL query optimisation". K-means (k = 2): Cluster A = {D1, D2}, Cluster B = {D3, D4}.</div></div>
+<div class="step"><span class="n">2</span><div>Centroids: A = (0.790, 0.180, 0.895, 0.395, 0.685), B = (0.095, 0.910, 0.210, 0.905, 0.160). Index step assigns each document to its nearest centroid by Euclidean distance.</div></div>
+<div class="step"><span class="n">3</span><div><b>Query</b> "how do machine learning models learn from labeled data?": nearest centroid is A (distance 0.00866 vs 1.4240 for B), so only cluster A is examined. FLAT inside A: \(d(Q,D_1)=0.0520\) (rank 1), \(d(Q,D_2)=0.0632\) (rank 2).</div></div>
+<div class="result"><b>Result.</b> Top result \(D_1\).</div>
+</div></details>
+<details class="ans"><summary><b>Slide example · HNSW search trace</b> (ef_search = 2) and layer assignment (M = 4)</summary><div class="body">
+<div class="step"><span class="n">1</span><div><b>Distances from the query</b> (7 nodes):
+<div class="tablewrap"><table><tr><th>Node</th><th>Coordinates</th><th class="n">Distance from Q</th></tr><tr><td>N5</td><td>(0.7, 0.4)</td><td class="n">0.2000 (nearest)</td></tr><tr><td>N3</td><td>(0.9, 0.7)</td><td class="n">0.2236 (2nd)</td></tr><tr><td>N2</td><td>(0.5, 0.8)</td><td class="n">0.2828</td></tr><tr><td>N4</td><td>(0.3, 0.5)</td><td class="n">0.4123</td></tr><tr><td>N7</td><td>(0.8, 0.1)</td><td class="n">0.5099</td></tr><tr><td>N1</td><td>(0.2, 0.9)</td><td class="n">0.5831</td></tr><tr><td>N6</td><td>(0.1, 0.2)</td><td class="n">0.7211</td></tr></table></div></div></div>
+<div class="step"><span class="n">2</span><div><b>Trace.</b> Layer 2: entry point is N2 (d = 0.2828), it has no neighbours there, so descend. Layer 1: N2 → N3 (d = 0.2236, closer); candidate list {N2, N3}, best so far N3. Layer 0: expand N3's neighbours (N2 visited; N5 0.2000, N4 0.4123, N7 0.5099 are new). Keep the best 2 (ef_search = 2): {N5, N3}; N4 and N7 are pruned. Search ends.</div></div>
+<div class="step"><span class="n">3</span><div><b>Layer assignment:</b> \(m_L=1/\ln4=0.7213\), \(\ell=\lfloor-\ln(u)\,m_L\rfloor\).
+$$A\,(u=0.04):\ 3.2189\times0.7213=2.32\to\ell=2$$
+$$B\,(u=0.20):\ 1.6094\times0.7213=1.16\to\ell=1,\qquad C\,(u=0.15):\ 1.8971\times0.7213=1.37\to\ell=1$$
+$$D\,(u=0.60):\ 0.5108\times0.7213=0.37\to\ell=0$$
+A node with max layer \(\ell\) appears in every layer from 0 up to \(\ell\): A in layers 0,1,2; B and C in 0,1; D in layer 0 only.</div></div>
+<div class="result"><b>Result.</b> Top-2 = {N5, N3}.</div>
+</div></details>
+<details class="ans"><summary><b>Slide example · BM25 on three documents</b> (N = 3, k<sub>1</sub> = 1.5, b = 0.75)</summary><div class="body">
+<div class="step"><span class="n">1</span><div>D1 "the cat sat on the mat", D2 "the cat sat on the hat", D3 "the dog lay on the floor". Query "cat mat". Every document has 6 words, so avgdl = 6 and \(|d|/avgdl=1\).</div></div>
+<div class="step"><span class="n">2</span><div><b>IDF:</b> \(n_{cat}=2,\ n_{mat}=1\).
+$$IDF(\text{cat})=\ln\!\Big(\frac{3-2+0.5}{2+0.5}+1\Big)=\ln1.6=0.470,\quad IDF(\text{mat})=\ln\!\Big(\frac{3-1+0.5}{1+0.5}+1\Big)=\ln2.667=0.981$$</div></div>
+<div class="step"><span class="n">3</span><div><b>TF component:</b> \(K=k_1(1-b+b\cdot1)=1.5\), so for \(f=1\): \(\dfrac{1\times2.5}{1+1.5}=1\); for \(f=0\): 0.</div></div>
+<div class="step"><span class="n">4</span><div><b>Scores:</b> D1 \(=0.470+0.981=\mathbf{1.451}\); D2 \(=0.470\); D3 \(=0\).</div></div>
+<div class="result"><b>Result.</b> Ranking D1 &gt; D2 &gt; D3.</div>
+</div></details>
+<div class="card wide" style="--c:var(--u3)"><h3>Index sizing calculator</h3><div class="calc"><div>
+<label for="ci-n">Vectors N</label><input id="ci-n" type="number" value="1200000">
+<label for="ci-d">Dimension d</label><input id="ci-d" type="number" value="1536">
+<label for="ci-np">nprobe</label><input id="ci-np" type="number" value="10"></div><div id="ci-out"></div></div></div>
+<div class="card wide" style="--c:var(--u3)"><h3>Cosine and Euclidean calculator</h3><div class="calc"><div>
+<label for="cv-a">Query vector</label><input id="cv-a" type="text" value="0.8,0.4">
+<label for="cv-b">Document vector</label><input id="cv-b" type="text" value="0.7,0.5"></div><div id="cv-out"></div></div></div>
+<div class="card wide" style="--c:var(--u3)"><h3>BM25 term calculator</h3><div class="calc"><div>
+<label for="cb-n">Corpus size N</label><input id="cb-n" type="number" value="3">
+<label for="cb-nt">Docs containing term n</label><input id="cb-nt" type="number" value="1">
+<label for="cb-f">Term frequency f</label><input id="cb-f" type="number" value="2">
+<label for="cb-dl">Doc length |d|</label><input id="cb-dl" type="number" value="10">
+<label for="cb-av">avgdl</label><input id="cb-av" type="number" value="10">
+<label for="cb-k">k1</label><input id="cb-k" type="number" step="0.1" value="1.2">
+<label for="cb-b">b</label><input id="cb-b" type="number" step="0.05" value="0.75"></div><div id="cb-out"></div></div></div></section>
+
+<section class="sec" style="--c:var(--u4)"><h2>Unit 4</h2>
+<details class="ans"><summary>GAN: D(x) = 0.9, D(G(z)) = 0.2</summary><div class="body"><div class="ansbox">V = ln 0.9 + ln 0.8 = −0.1054 − 0.2231 = <b>−0.3285</b>. L_G = −ln 0.2 = <b>1.609</b>. Equilibrium V = −1.386.</div></div></details>
+<details class="ans"><summary>GAN: D(x) = 0.8, D(G(z)) = 0.3 (Assignment 2)</summary><div class="body"><div class="ansbox">L_D = −(ln 0.8 + ln 0.7) = 0.223 + 0.357 = <b>0.580</b>. L_G = −ln 0.3 = <b>1.204</b>. D is winning, so the generator needs to improve.</div></div></details>
+<details class="ans"><summary>Midjourney weights: Van Gogh::0.8 Dali::0.2</summary><div class="body"><div class="ansbox">Shares = 0.8/1.0 and 0.2/1.0 → <b>80% / 20%</b>. <code>--no frame</code> ≡ <code>frame::-0.5</code>.</div></div></details>
+<details class="ans"><summary>DreamBooth: 20 training images, 800 steps</summary><div class="body"><div class="ansbox">Slide settings: 5-30 images (20-30 recommended), ~800 steps, learning rate 1e-6, prior preservation. 800 steps over 20 images = <b>40 passes per image</b>. Training from scratch reportedly took 150,000 GPU hours; DreamBooth takes ~45-60 min on one GPU.</div></div></details>
+<details class="ans"><summary><b>Slide example · GAN discriminator MSE on a batch of 8</b> (GANs-by-hand framework)</summary><div class="body">
+<div class="step"><span class="n">1</span><div>The discriminator outputs 2 values; target \([1,1]\) for real and \([0,0]\) for fake. Loss per sample:
+$$\mathrm{MSE}=\frac1n\sum_{i=1}^{n}(y_{pred,i}-y_{target,i})^2,\quad n=2$$
+Predictions: real \(X_1..X_4\): [1,1], [2,1], [3,2], [1,1]. Fake \(F_1..F_4\): [0,0], [5,3], [3,2], [2,1].</div></div>
+<div class="step"><span class="n">2</span><div><b>Real data</b> (target [1,1]):
+$$X_1:0,\quad X_2:\tfrac12[(2-1)^2+(1-1)^2]=0.5,\quad X_3:\tfrac12[(3-1)^2+(2-1)^2]=2.5,\quad X_4:0\ \Rightarrow\ 3.0$$</div></div>
+<div class="step"><span class="n">3</span><div><b>Fake data</b> (target [0,0]):
+$$F_1:0,\quad F_2:\tfrac12(25+9)=17,\quad F_3:\tfrac12(9+4)=6.5,\quad F_4:\tfrac12(4+1)=2.5\ \Rightarrow\ 26$$</div></div>
+<div class="step"><span class="n">4</span><div><b>Batch loss:</b>
+$$\frac{3+26}{8}=3.625$$</div></div>
+<div class="result"><b>Result.</b> Total batch MSE = 3.625. (The slide's other GAN example, "GANs by hand", uses 4 noise vectors in 2-D and 4 real vectors in 4-D; output-layer gradient = Y − Y<sub>D</sub> when sigmoid and cross-entropy are combined.)</div>
+</div></details>
+<div class="card wide" style="--c:var(--u4)"><h3>GAN loss calculator</h3><div class="calc"><div>
+<label for="cg-x">D(x) on a real sample</label><input id="cg-x" type="number" step="0.01" value="0.8">
+<label for="cg-g">D(G(z)) on a fake sample</label><input id="cg-g" type="number" step="0.01" value="0.3"></div><div id="cg-out"></div></div></div></section>

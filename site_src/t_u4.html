@@ -1,0 +1,50 @@
+<div class="hero"><div class="eyebrow">Unit 4</div><h1>Image, video and GAN generation</h1>
+<p>Diffusion and Stable Diffusion controls, Midjourney techniques, text-to-video, GAN maths and the AI blog pipeline.</p></div>
+
+<section class="sec"><h2>1 · Diffusion and Stable Diffusion</h2>
+<figure class="diagram" data-dg="diffusion"></figure>
+<figure class="diagram" data-dg="sd"></figure>
+<div class="grid">
+<div class="card"><h3><b class="k">Diffusion</b></h3><ul><li>Forward: add noise. Reverse: learned denoising, step by step.</li><li><b>Latent diffusion</b>: done in compressed latent space, cheaper than pixels.</li><li>U-Net predicts noise; VAE decoder makes the image; text encoder (CLIP, T5) conditions it.</li></ul></div>
+<div class="card"><h3><b class="k">Seed</b> and reproducibility</h3><p>Same <b>seed + prompt + model + sampler + steps + CFG + size</b> gives the same image. Change any one and the output changes. Ancestral ("a") samplers add noise each step, so they are less reproducible.</p></div>
+<div class="card"><h3><b class="k">CFG scale</b></h3><div class="tablewrap"><table><tr><th>CFG</th><th>Effect</th></tr><tr><td>1</td><td>ignores prompt</td></tr><tr><td>3</td><td>creative</td></tr><tr><td>7</td><td>balanced default</td></tr><tr><td>15</td><td>adheres, risk of artefacts</td></tr><tr><td>30</td><td>very strict, burnt colours</td></tr></table></div></div>
+<div class="card"><h3>Other controls</h3><ul><li><b>Steps</b>: more is slower, with diminishing returns.</li><li><b>Sampler</b>: Euler, DDIM, DPM++ 2M Karras, UniPC.</li><li><b>Denoising strength</b> (img2img): 0 = identical, 1 = replaced.</li><li><b>Inpainting / outpainting</b>, <b>X/Y/Z plot</b> to sweep settings, <b>SD Upscale</b> (low denoise 0.1-0.2).</li></ul></div>
+<div class="card"><h3><b class="k">ControlNet</b></h3><ul><li><b>OpenPose</b>: body pose. <b>Depth</b>: 3D layout. <b>M-LSD</b>: straight lines, architecture. <b>Scribble</b>: rough sketch.</li><li>Keeps structure while the prompt sets style.</li></ul></div>
+<div class="card"><h3>Text encoders</h3><ul><li>SD 1.5: CLIP, 77-token limit; long prompts truncated.</li><li>SD 3 / FLUX add T5-XXL to follow long sentences.</li></ul></div>
+</div>
+<figure class="diagram" data-dg="ft"></figure>
+<div class="callout"><b class="t">DreamBooth recipe</b>5-30 images of the subject, rare trigger token (e.g. <code>zwx</code>), instance + class prompts, prior preservation, ~800 steps. Slide settings: <code>--max_train_steps=800</code>, <code>--learning_rate=1e-6</code>, <code>--with_prior_preservation</code>, base model SD 1.5, then convert to .ckpt (fp16).</div>
+<div class="callout trap"><b class="t">Exam trap</b>.safetensors cannot run code; .ckpt can. Textual Inversion does not change weights; DreamBooth does.</div></section>
+
+<section class="sec"><h2>2 · Midjourney and commercial tools</h2>
+<figure class="diagram" data-dg="mj"></figure>
+<div class="grid">
+<div class="card"><h3>Prompt modifiers</h3><ul><li><b>Format</b> (oil painting, stock photo) changes style and objects.</li><li><b>Art style</b>: avoid naming living artists.</li><li><b>Quality boosters</b> go last.</li></ul></div>
+<div class="card"><h3>Parameters</h3><ul><li><code>--no frame</code> negative prompt = <code>frame::-0.5</code>.</li><li><code>::</code> weights: <code>Van Gogh::0.8 Dali::0.2</code> gives an 80/20 blend.</li><li><code>--seed</code>, <code>--ar</code>, <code>--stylize</code>, <code>--chaos</code>.</li></ul></div>
+<div class="card"><h3>Reverse and image prompting</h3><ul><li><b>/describe</b>: image → 4 prompt options.</li><li>Image URL in prompt guides content; <b>--iw</b> sets its weight.</li></ul></div>
+<div class="card"><h3>Edit tools</h3><ul><li><b>Inpainting</b> (Vary Region), <b>outpainting</b> (Zoom Out).</li><li>Consistent characters: reuse reference, seed, and side-by-side trick.</li></ul></div>
+<div class="card"><h3>LLM-native images</h3><ul><li>DALL·E 3 in ChatGPT rewrites your prompt.</li><li>GPT-4o and Gemini generate inside the LLM: multi-turn consistency, but no seed or LoRA.</li></ul></div>
+</div></section>
+
+<section class="sec"><h2>3 · Text-to-video</h2>
+<figure class="diagram" data-dg="video"></figure>
+<div class="grid">
+<div class="card"><h3>Core ideas</h3><ul><li><b>Space-time patches</b>: 3D cubes of video as tokens.</li><li><b>Temporal attention</b> keeps frames consistent.</li><li><b>3D VAE</b> compresses space and time.</li></ul></div>
+<div class="card"><h3>Consistent face workflow</h3><ol><li>Make and fix a reference still (seed, LoRA).</li><li>Use <b>image-to-video</b> from that still.</li><li>Short clips, repeat prompt wording, reuse seed.</li><li>Stitch and fix faces in post.</li></ol></div>
+</div></section>
+
+<section class="sec"><h2>4 · GANs</h2>
+<figure class="diagram" data-dg="gan"></figure>
+<div class="grid">
+<div class="card"><h3>Players</h3><ul><li><b class="k">Generator</b>: noise z → fake G(z).</li><li><b class="k">Discriminator</b>: binary classifier, real 1, fake 0.</li><li>Trained alternately.</li></ul></div>
+<div class="card"><h3>Losses</h3><div class="formula">V    = ln D(x) + ln(1 − D(G(z)))
+L_D  = −[ ln D(x) + ln(1 − D(G(z))) ]
+L_G  = −ln D(G(z))        (non-saturating)</div><p>Equilibrium D = 0.5, V = 2 ln 0.5 = −1.386.</p></div>
+<div class="card"><h3>Worked</h3><p>D(x) = 0.8, D(G(z)) = 0.3 → L_D = 0.223 + 0.357 = <b>0.580</b>, L_G = <b>1.204</b>.</p><p class="mini">ln 0.8 = −0.223, ln 0.7 = −0.357, ln 0.3 = −1.204.</p></div>
+<div class="card"><h3>GAN vs diffusion</h3><div class="tablewrap"><table><tr><th></th><th>GAN</th><th>Diffusion</th></tr><tr><td>Sampling</td><td>one pass</td><td>many steps</td></tr><tr><td>Training</td><td>unstable, mode collapse</td><td>stable</td></tr><tr><td>Text control</td><td>weak</td><td>strong</td></tr></table></div></div>
+</div></section>
+
+<section class="sec"><h2>5 · AI blog-writing pipeline</h2>
+<figure class="diagram" data-dg="blog"></figure>
+<p>One huge prompt gives generic output. Splitting into interview, research, outline, per-section writing, style variants and image prompts gives control and grounding. <b class="k">Meta-prompting</b> lets an LLM write the image prompt; <b>Corporate Memphis</b> style can be requested by name.</p>
+<p><button class="btn" data-done="unit-4" type="button">Mark unit as revised</button></p></section>

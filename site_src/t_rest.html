@@ -1,0 +1,22 @@
+<section class="tabpage" id="tab-diagrams" hidden>
+<div class="hero"><div class="eyebrow">Exam tools</div><h1>All diagrams</h1><p>Every diagram in one gallery. Redraw these from memory; labelled boxes and arrows earn marks.</p></div>
+<div class="filters" id="gal-filters"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="1" aria-pressed="false">Unit 1</button><button type="button" data-f="2" aria-pressed="false">Unit 2</button><button type="button" data-f="3" aria-pressed="false">Unit 3</button><button type="button" data-f="4" aria-pressed="false">Unit 4</button></div>
+<div id="gallery" data-f="all"></div></section>
+
+<section class="tabpage" id="tab-keywords" hidden>
+<div class="hero"><div class="eyebrow">Revise</div><h1>Keywords</h1><p>Search or filter every term from the four units.</p></div>
+<div class="search" style="max-width:none"><input id="gl-q" type="search" placeholder="Search a term or definition" aria-label="Search keywords"></div>
+<div class="filters" id="gl-filters"><button type="button" data-u="all" aria-pressed="true">All</button><button type="button" data-u="1" aria-pressed="false">Unit 1</button><button type="button" data-u="2" aria-pressed="false">Unit 2</button><button type="button" data-u="3" aria-pressed="false">Unit 3</button><button type="button" data-u="4" aria-pressed="false">Unit 4</button></div>
+<p class="mini" id="gl-count"></p><div class="gl" id="gl"></div></section>
+
+<section class="tabpage" id="tab-flashcards" hidden>
+<div class="hero"><div class="eyebrow">Revise</div><h1>Flashcards</h1><p>Click the card to flip. Arrow keys move, Space flips.</p></div>
+<div class="filters" id="fc-filters"><button type="button" data-u="all" aria-pressed="true">All units</button><button type="button" data-u="1" aria-pressed="false">Unit 1</button><button type="button" data-u="2" aria-pressed="false">Unit 2</button><button type="button" data-u="3" aria-pressed="false">Unit 3</button><button type="button" data-u="4" aria-pressed="false">Unit 4</button></div>
+<div class="flash"><div class="face" id="fc-face" tabindex="0" role="button" aria-label="Flip card"></div></div>
+<p style="text-align:center" class="mini" id="fc-pos"></p>
+<p style="text-align:center"><button class="btn ghost" id="fc-prev" type="button">Previous</button> <button class="btn" id="fc-know" type="button">I know this</button> <button class="btn ghost" id="fc-next" type="button">Next</button> <button class="btn ghost" id="fc-shuf" type="button">Shuffle</button> <button class="btn ghost" id="fc-reset" type="button">Reset known</button></p></section>
+
+<section class="tabpage" id="tab-papers" hidden>
+<div class="hero"><div class="eyebrow">Revise</div><h1>Practice papers</h1><p>Same pattern as the ESA: four questions, 25 marks each, split 7 + 7 + 6 + 5.</p></div>
+<div class="filters" id="pp-filters"><button type="button" data-k="B" aria-pressed="true">Paper 2</button><button type="button" data-k="C" aria-pressed="false">Paper 3</button><button type="button" data-k="D" aria-pressed="false">Paper 4</button><button type="button" data-k="A" aria-pressed="false">Case-study paper 5</button></div>
+<div id="paperlist"></div></section>
