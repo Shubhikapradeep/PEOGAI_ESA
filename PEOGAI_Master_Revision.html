@@ -182,7 +182,7 @@ svg text{font-family:var(--f-body);fill:var(--ink)}
 <tr><td><span class="pill" style="--c:var(--u1)">Unit 1</span></td><td>Softmax with T, Top-K / Top-P, 2-3 token attention, positional encoding, layer norm, PMI, BPE merges</td><td>Why scale by √d<sub>k</sub>, masking, BERT vs GPT vs T5, CoT vs ToT vs GoT, hard vs soft prompt</td></tr>
 <tr><td><span class="pill" style="--c:var(--u2)">Unit 2</span></td><td>Sliding window overlap and chunk count, map-reduce call count, majority vote probability, compression ratio</td><td>Chunking trade-offs, parser failure fix, hallucination tactics, chain type choice</td></tr>
 <tr><td><span class="pill" style="--c:var(--u3)">Unit 3</span></td><td>Cosine and Euclidean ranking, IVF with nprobe, HNSW layers and traces, BM25, memory token limit, FLAT memory</td><td>Index choice, BM25 vs dense, ReAct trace, memory choice, DSPy / AdalFlow / TextGrad</td></tr>
-<tr><td><span class="pill" style="--c:var(--u4)">Unit 4</span></td><td>GAN D and G loss, weighted prompt shares, DreamBooth steps per image</td><td>Seed and CFG, latent diffusion steps, ControlNet pick, video workflow, Midjourney fixes</td></tr></table></div>
+<tr><td><span class="pill" style="--c:var(--u4)">Unit 4</span></td><td>GAN D and G loss, weighted prompt shares, DreamBooth steps and images</td><td>Seed and CFG, latent diffusion steps, ControlNet pick, video workflow, Midjourney fixes</td></tr></table></div>
 <p class="mini">Based on the slides' own worked examples and recap questions, and the style of Assignment 2. It is a prediction, not the paper.</p></section>
 
 <section class="sec"><h2>Slide coverage check</h2>
@@ -436,7 +436,7 @@ Final Answer: ...</div></div>
 <div class="card"><h3>Text encoders</h3><ul><li>SD 1.5: CLIP, 77-token limit; long prompts truncated.</li><li>SD 3 / FLUX add T5-XXL to follow long sentences.</li></ul></div>
 </div>
 <figure class="diagram" data-dg="ft"></figure>
-<div class="callout"><b class="t">DreamBooth recipe</b>5-30 images of the subject, rare trigger token (e.g. <code>zwx</code>), instance + class prompts, prior preservation, ~800 steps. Steps ≈ 100 per image is a common rule in the slides' numericals.</div>
+<div class="callout"><b class="t">DreamBooth recipe</b>5-30 images of the subject, rare trigger token (e.g. <code>zwx</code>), instance + class prompts, prior preservation, ~800 steps. Slide settings: <code>--max_train_steps=800</code>, <code>--learning_rate=1e-6</code>, <code>--with_prior_preservation</code>, base model SD 1.5, then convert to .ckpt (fp16).</div>
 <div class="callout trap"><b class="t">Exam trap</b>.safetensors cannot run code; .ckpt can. Textual Inversion does not change weights; DreamBooth does.</div></section>
 
 <section class="sec"><h2>2 · Midjourney and commercial tools</h2>
@@ -597,7 +597,7 @@ L_G = −ln D(G(z))</div></div>
 <details class="ans"><summary>GAN: D(x) = 0.9, D(G(z)) = 0.2</summary><div class="body"><div class="ansbox">V = ln 0.9 + ln 0.8 = −0.1054 − 0.2231 = <b>−0.3285</b>. L_G = −ln 0.2 = <b>1.609</b>. Equilibrium V = −1.386.</div></div></details>
 <details class="ans"><summary>GAN: D(x) = 0.8, D(G(z)) = 0.3 (Assignment 2)</summary><div class="body"><div class="ansbox">L_D = −(ln 0.8 + ln 0.7) = 0.223 + 0.357 = <b>0.580</b>. L_G = −ln 0.3 = <b>1.204</b>. D is winning, so the generator needs to improve.</div></div></details>
 <details class="ans"><summary>Midjourney weights: Van Gogh::0.8 Dali::0.2</summary><div class="body"><div class="ansbox">Shares = 0.8/1.0 and 0.2/1.0 → <b>80% / 20%</b>. <code>--no frame</code> ≡ <code>frame::-0.5</code>.</div></div></details>
-<details class="ans"><summary>DreamBooth: 12 training images</summary><div class="body"><div class="ansbox">Rule ≈ 100 steps per image → 1,200 steps. With the slides' ~800 steps for a small set, say which rule you use and keep the trigger token rare (zwx).</div></div></details>
+<details class="ans"><summary>DreamBooth: 20 training images, 800 steps</summary><div class="body"><div class="ansbox">Slide settings: 5-30 images (20-30 recommended), ~800 steps, learning rate 1e-6, prior preservation. 800 steps over 20 images = <b>40 passes per image</b>. Training from scratch reportedly took 150,000 GPU hours; DreamBooth takes ~45-60 min on one GPU.</div></div></details>
 <div class="card wide" style="--c:var(--u4)"><h3>GAN loss calculator</h3><div class="calc"><div>
 <label for="cg-x">D(x) on a real sample</label><input id="cg-x" type="number" step="0.01" value="0.8">
 <label for="cg-g">D(G(z)) on a fake sample</label><input id="cg-g" type="number" step="0.01" value="0.3"></div><div id="cg-out"></div></div></div></section>
@@ -849,6 +849,121 @@ $$\hat\epsilon=\epsilon_\theta(x_t,\varnothing)+s\,\big[\epsilon_\theta(x_t,c)-\
 </div></details>
 </section>
 
+</section><section class="tabpage" id="tab-models" hidden><div class="hero"><div class="eyebrow">Exam tools</div><h1>Models and numbers</h1><p>Every model named in the four unit decks with its parameters, dimensions, context sizes and settings. Numbers are the ones on the slides. Rows tagged <span class="pill">paper value</span> are the published figures, not on the slides.</p>
+<div class="search" style="max-width:none;margin-top:12px"><input id="mq" type="search" placeholder="Filter all tables: try 768, BERT, SDXL, CFG, 1536" aria-label="Filter models"></div></div>
+
+<section class="sec" style="--c:var(--u1)"><h2>Unit 1 · Language models and Transformer</h2>
+<div class="tablewrap"><table class="mt"><tr><th>Model / item</th><th>Type</th><th>Numbers</th><th>Notes</th></tr>
+<tr><td><b>LLM (definition)</b></td><td>—</td><td>typically ≥ 10 billion parameters</td><td>"Large" = parameters and training data size</td></tr>
+<tr><td><b>BERT</b></td><td>Encoder-only</td><td>Slide: "only" 1.5 billion parameters. Trained on Wikipedia 2.5B words + BookCorpus 800M words</td><td>Quote the slide in this course. Published sizes are BERT-base about 110M and BERT-large about 340M <span class="pill">paper value</span>. Fine-tuned on SQuAD.</td></tr>
+<tr><td><b>RoBERTa</b> (Facebook), <b>MT-DNN</b> (Microsoft)</td><td>BERT variants</td><td>—</td><td>Encoder family</td></tr>
+<tr><td><b>GPT-1</b> (2018)</td><td>Decoder-only</td><td>117 million parameters; Book corpus of 7,000 books</td><td>First Generative Pre-trained Transformer</td></tr>
+<tr><td><b>GPT-2 (small)</b></td><td>Decoder-only</td><td>768 embedding dimensions</td><td>Used in the HuggingFace code example (<code>GPT2LMHeadModel</code>)</td></tr>
+<tr><td><b>GPT-3 (large)</b></td><td>Decoder-only</td><td>12,288 embedding dimensions</td><td></td></tr>
+<tr><td><b>ChatGPT window</b></td><td>—</td><td>about 128,000 tokens (slide, in the Word2Vec window discussion)</td><td></td></tr>
+<tr><td><b>BART</b></td><td>Encoder-decoder</td><td>—</td><td>Pre-trained by corruption (masking, deletion, infilling, permutation, document rotation); fine-tuning tasks include summarisation, translation</td></tr>
+<tr><td><b>T5</b></td><td>Encoder-decoder</td><td>—</td><td>Listed with BART for summarisation</td></tr>
+<tr><td><b>Original Transformer</b></td><td>Encoder-decoder</td><td>\(d_{model}=512\), 8 heads, 6 encoder + 6 decoder layers, vocabulary 37,000</td><td>\(d_k=d_v=512/8=64\) and \(d_{ff}=2048\) <span class="pill">paper value</span></td></tr>
+<tr><td><b>Worked example sizes</b></td><td>Slides</td><td>vocabulary of 5 words, 2 heads, small \(d\)</td><td>"crossed, dog, road, safely, the"</td></tr>
+<tr><td><b>Word embeddings</b></td><td>Dense vectors</td><td>dimensions range from 2 to thousands (typically 50-1000)</td><td>Sparse vectors: 20,000-50,000 long, mostly zeros</td></tr>
+<tr><td><b>Word2Vec / GloVe</b></td><td>Static embeddings</td><td>—</td><td>Skip-gram, CBOW; GloVe uses global co-occurrence</td></tr>
+<tr><td><b>Context window example</b></td><td>Slide</td><td>2,048 tokens: only the most recent 2,048 are used; PaLM-era models about 8,000 tokens</td><td>10,000-word essay vs 2,048-token window</td></tr>
+<tr><td><b>Token rule</b></td><td>—</td><td>about 0.75 words per token (English)</td><td><span class="pill">general rule, not on the slides</span></td></tr>
+</table></div>
+<h3 style="margin-top:18px">Landscape of major LLMs (slide table)</h3>
+<div class="tablewrap"><table class="mt"><tr><th>Model</th><th>Vendor</th><th>Open / closed</th><th class="n">Advertised context</th><th class="n">Effective context</th><th>Use cases</th></tr>
+<tr><td>GPT-5.6 Pro</td><td>OpenAI</td><td>Closed</td><td class="n">256K</td><td class="n">~200K</td><td>General text, coding, enterprise</td></tr>
+<tr><td>Gemini 3.2 Pro</td><td>Google</td><td>Closed</td><td class="n">2M</td><td class="n">~1.6M</td><td>Search integration, multimodal</td></tr>
+<tr><td>Llama 4.5 Scout</td><td>Meta</td><td>Open-weight</td><td class="n">10M</td><td class="n">~5-8M</td><td>Research, fine-tuning, open deployment</td></tr>
+<tr><td>Claude Opus 4.7</td><td>Anthropic</td><td>Closed</td><td class="n">1M</td><td class="n">~600-800K</td><td>Long-form synthesis, safety-aligned</td></tr>
+<tr><td>Qwen 3.7</td><td>Alibaba</td><td>Hybrid</td><td class="n">1M</td><td class="n">~700K</td><td>Multilingual, enterprise</td></tr>
+<tr><td>DeepSeek V4.1</td><td>DeepSeek</td><td>Hybrid</td><td class="n">1M</td><td class="n">~700K</td><td>RAG + long-context reasoning</td></tr></table></div>
+<p class="mini">Rule from the slides: effective context is not advertised context; retrieval quality degrades beyond 50-80% of the maximum. Llama 4.5 Scout has the largest window overall (open-weight); Gemini 3.2 Pro has the largest closed one.</p></section>
+
+<section class="sec" style="--c:var(--u2)"><h2>Unit 2 · Models used with LangChain</h2>
+<div class="tablewrap"><table class="mt"><tr><th>Model / item</th><th>Numbers</th><th>Notes</th></tr>
+<tr><td><b>GPT-4 / GPT-4o mini</b></td><td>—</td><td>Used in the slide examples: lists, sentiment, classification, parsers</td></tr>
+<tr><td><b>Ollama</b></td><td>installer about 5 MB; API at <code>localhost:11434</code></td><td>Runs open models locally</td></tr>
+<tr><td><b>llama3.2 (via Ollama)</b></td><td>about 4.7 GB download</td><td><code>ollama pull llama3.2</code>; <code>ChatOllama(model="llama3.2")</code></td></tr>
+<tr><td><b>mistral (via Ollama)</b></td><td>about 2.2 GB</td><td>Smaller footprint option</td></tr>
+<tr><td><b>DistilBERT</b></td><td>—</td><td>HuggingFace sentiment model; smaller and faster than BERT</td></tr>
+<tr><td><b>tiktoken</b></td><td>—</td><td>Fast BPE tokenizer for OpenAI models; token counts depend on the model (GPT-4 vs GPT-3.5)</td></tr>
+<tr><td><b>Chunk settings in slides</b></td><td>window 200, step 50 (overlap 150); 2,000 / 400 / 300 style examples</td><td>Overlap = window − step</td></tr>
+<tr><td><b>Majority vote</b></td><td>3 runs</td><td>Binomial example p = 0.7 gives 0.784</td></tr></table></div></section>
+
+<section class="sec" style="--c:var(--u3)"><h2>Unit 3 · Embeddings, vector indexes and tools</h2>
+<div class="tablewrap"><table class="mt"><tr><th>Model / item</th><th>Numbers</th><th>Notes</th></tr>
+<tr><td><b>BERT-family embedding model</b></td><td>768 dimensions</td><td>Length is fixed by the model whether the input is 5 words or 500</td></tr>
+<tr><td><b>OpenAI ada-002</b></td><td>1536 dimensions</td><td>1M × 1536 float32 ≈ 6 GB raw (exactly 6.14 GB)</td></tr>
+<tr><td><b>Sentence-transformer style</b></td><td>384 dimensions</td><td>Used in the FAISS example: 10,000 vectors of dim 384, k = 3</td></tr>
+<tr><td><b>Other dims mentioned</b></td><td>382, 768, 1536</td><td>"In reality it can be 382, 768 or 1536"; the toy example uses 4</td></tr>
+<tr><td><b>Mean pooling</b></td><td>6 tokens × 768 → 1 vector of 768</td><td>Average each dimension</td></tr>
+<tr><td><b>gpt-3.5-turbo</b></td><td>—</td><td>Chat model that answers from retrieved text in the RAG example</td></tr>
+<tr><td><b>Brute-force latency</b></td><td>1M vectors ≈ 5 s per query; 10M ≈ 50 s</td><td>Motivates ANN indexes (10-1000× faster)</td></tr>
+<tr><td><b>FLAT</b></td><td>best below 50K vectors; O(N·d); recall 100%</td><td>FAISS <code>IndexFlatL2(d)</code></td></tr>
+<tr><td><b>IVF</b></td><td>k ≈ √N; N = 1M → k = 1000; nprobe = k equals FLAT</td><td>FAISS <code>IndexIVFFlat</code></td></tr>
+<tr><td><b>HNSW</b></td><td>O(log N); recall 95-99%; M = 4 example; \(m_L=1/\ln M\)</td><td>FAISS <code>IndexHNSWFlat</code>; ef_search at query time</td></tr>
+<tr><td><b>Pinecone</b></td><td>billions (managed); example 20M product embeddings</td><td>HNSW optimised, pay-per-use</td></tr>
+<tr><td><b>Milvus</b></td><td>billions (distributed); GPU from v2.3</td><td>HNSW, IVF, PQ, SCANN</td></tr>
+<tr><td><b>ChromaDB</b></td><td>millions (local / server)</td><td>HNSW via hnswlib</td></tr>
+<tr><td><b>Metadata example</b></td><td>100,000 vectors, 1,200 from 2024, top_k = 3</td><td>Pre-filter leaves 1,200; post-filter may return under 3, so over-fetch</td></tr>
+<tr><td><b>Index merge example</b></td><td>index 1 IDs 0-999, add 500 from index 2 → IDs 1000-1499</td><td>Keep a mapping to preserve original IDs</td></tr>
+<tr><td><b>BM25</b></td><td>k1 = 1.2, b = 0.75 (typical)</td><td>Elasticsearch, Solr, Lucene</td></tr>
+<tr><td><b>ColBERT</b></td><td>—</td><td>Late-interaction dense retrieval on BERT token vectors</td></tr>
+<tr><td><b>Memory limits</b></td><td>ConversationBufferWindowMemory K; SummaryBuffer max_token_limit</td><td>Case study used K = 2</td></tr>
+<tr><td><b>DSPy BootstrapFewShot, AdalFlow, TextGrad</b></td><td>—</td><td>Optimisers; TextGrad uses <code>tg.TGD</code></td></tr></table></div></section>
+
+<section class="sec" style="--c:var(--u4)"><h2>Unit 4 · Image, video and GAN models</h2>
+<h3>Image models and release timeline</h3>
+<div class="tablewrap"><table class="mt"><tr><th>Model</th><th>Date</th><th>Numbers and facts</th></tr>
+<tr><td><b>DALL·E</b></td><td>Jan 2021</td><td>Origin of text-to-image; DALL·E 2 in 2022; DALL·E 3 inside ChatGPT (rewrites your prompt)</td></tr>
+<tr><td><b>Midjourney</b></td><td>open beta Jul 2022</td><td>Subscription (paid users own images), Discord only, no API; v5 fixed hands and eyes</td></tr>
+<tr><td><b>Stable Diffusion (open source)</b></td><td>Aug 2022</td><td>Released on Hugging Face</td></tr>
+<tr><td><b>SD 1.5</b></td><td>Oct 2022</td><td>0.98B parameters; 512×512 default; CLIP ViT-L/14 with a 77-token limit; basis for ControlNet</td></tr>
+<tr><td><b>SD 2.0</b></td><td>Nov 2022</td><td>LAION-5B aesthetic subset, NSFW filtered; censorship and anatomy complaints</td></tr>
+<tr><td><b>DeepFloyd</b></td><td>—</td><td>Better at real text in images</td></tr>
+<tr><td><b>SDXL 1.0</b></td><td>—</td><td>6.6B parameters (vs 0.98B); base + refiner; 1024×1024; OpenCLIP ViT-bigG + CLIP ViT-L; refiner switch at 0.6 with 30 steps (base steps 1-18, refiner 19-30)</td></tr>
+<tr><td><b>SD 3 / 3.5</b></td><td>—</td><td>2× CLIP + T5-XXL: reads full sentences, renders text in images</td></tr>
+<tr><td><b>FLUX.1</b></td><td>—</td><td>CLIP ViT-L + T5-XXL; FLUX.1 Kontext [dev] is the open instruction-editing model</td></tr>
+<tr><td><b>GPT-4o / Gemini image</b></td><td>—</td><td>Draw inside the LLM; closed APIs (no seed or LoRA)</td></tr>
+<tr><td><b>InstructPix2Pix</b></td><td>2023</td><td>GPT-3-written edit instructions</td></tr>
+<tr><td><b>Segment Anything (SAM)</b></td><td>—</td><td>11M images, 1.1B masks; weights <code>sam_vit_l_0b3195.pth</code> about 1.25 GB; 3 masks (0-2)</td></tr>
+<tr><td><b>ControlNet</b></td><td>—</td><td>Use with SD 1.5 (not all methods exist for SDXL); OpenPose, Depth, M-LSD, Scribble</td></tr>
+<tr><td><b>Training from scratch</b></td><td>—</td><td>about $600,000 and 150,000 GPU hours</td></tr>
+<tr><td><b>Startups</b></td><td>—</td><td>PhotoAI and InteriorAI &gt; $100k/month together; Headshot Pro</td></tr></table></div>
+
+<h3 style="margin-top:18px">Stable Diffusion settings and numbers</h3>
+<div class="tablewrap"><table class="mt"><tr><th>Setting</th><th>Values from slides</th></tr>
+<tr><td>CFG scale</td><td>1 ignores prompt · 3 creative · <b>7 default</b> · 15 adheres · 30 strict (same as <code>guidance_scale</code>)</td></tr>
+<tr><td>Samplers and steps</td><td>DPM++ 2M Karras and UniPC: 20-30 steps (robust, reproducible). DPM++ SDE Karras / DDIM: 10-15 steps (higher quality, slower, more random). Euler a is ancestral (adds noise).</td></tr>
+<tr><td>Diffusers code example</td><td><code>num_inference_steps=50</code></td></tr>
+<tr><td>Img2Img</td><td>denoising 0 = identical, 1 = replaced; start with Euler, 50 steps, CFG 20-30</td></tr>
+<tr><td>SD Upscale</td><td>150-200+ steps, CFG 8-15, denoising 0.1-0.2; default R-ESRGAN 4x+</td></tr>
+<tr><td>Seed</td><td>-1 = new random image each time; fixed seed = reproducible</td></tr>
+<tr><td>Prompt weights (A1111)</td><td><code>(pirate)</code> ×1.1 · <code>((pirate))</code> ×1.21 · <code>(pirate:1.5)</code> exact weight · <code>[hat]</code> ×0.9 · <code>[cat:dog:0.5]</code> switch at 50% of steps · <code>[cat|dog]</code> alternate each step</td></tr>
+<tr><td>Aspect ratios</td><td>SD 1.5: 512×512, 768×512, 403×716 · SDXL: 1024×1024, 1216×832, 768×1344</td></tr>
+<tr><td>DreamBooth</td><td>5-30 images (20-30 recommended), ~800 steps, learning rate 1e-6, prior preservation, ~2 GB model, 45-60 min on one GPU, instance prompt "photo of ukj person", class prompt "photo of a person"</td></tr>
+<tr><td>Midjourney weights</td><td><code>::</code> default weight 1; <code>--no x</code> = <code>x::-0.5</code>; Van Gogh::0.8 Dali::0.2 = 80/20</td></tr>
+<tr><td>Credit pricing example</td><td>1,000 credits ≈ $10 ≈ 5,000 images</td></tr>
+<tr><td>Local setup</td><td>Python 3.10.6 + Git; web UI at <code>127.0.0.1:7860</code>; files <code>sd_xl_base_1.0.safetensors</code> and <code>sd_xl_refiner_1.0.safetensors</code></td></tr></table></div>
+
+<h3 style="margin-top:18px">Video models (slide landscape, Oct 2026)</h3>
+<div class="tablewrap"><table class="mt"><tr><th>Model</th><th>Maker</th><th>What to know</th></tr>
+<tr><td>Veo 3.1</td><td>Google</td><td>Realistic video with native audio; Gemini, Flow, Vertex AI</td></tr>
+<tr><td>Kling 3.0</td><td>Kuaishou</td><td>Strong motion; multi-shot character consistency</td></tr>
+<tr><td>Runway Gen-4.5</td><td>Runway</td><td>Creator tools, editing, camera control</td></tr>
+<tr><td>Seedance 2.x</td><td>ByteDance</td><td>Multi-shot storytelling (Dreamina)</td></tr>
+<tr><td>Wan 2.2, HunyuanVideo, LTX-2</td><td>Alibaba, Tencent, Lightricks</td><td>Open weights; run locally with ComfyUI</td></tr>
+<tr><td>Sora 2</td><td>OpenAI</td><td>Launched 2025; shut down 2026 (app April, API September)</td></tr></table></div>
+<p class="mini">Typical clip length 5-15 s. Text encoder T5 / LLM; 3D VAE decoder; space-time patches are small area × a few frames.</p>
+
+<h3 style="margin-top:18px">GAN, blog pipeline and other numbers</h3>
+<div class="tablewrap"><table class="mt"><tr><th>Item</th><th>Numbers</th></tr>
+<tr><td>GAN equilibrium</td><td>D = 0.5 everywhere, V = −ln 4 = −1.386</td></tr>
+<tr><td>GAN by hand example</td><td>4 noise vectors in 2-D → 4 real data vectors in 4-D</td></tr>
+<tr><td>Assignment 2 GAN</td><td>D(x) = 0.8, D(G(z)) = 0.3 → L_D = 0.580, L_G = 1.204</td></tr>
+<tr><td>Blog pipeline</td><td>8 steps; LLM asks 5 interview questions; embedding distance uses OpenAI text-embedding-ada-002; GPT-4 describes writing style; Stable Diffusion XL via Stability AI API</td></tr>
+<tr><td>Gradio</td><td><code>demo.launch(share=True)</code> gives a public link</td></tr></table></div></section>
 </section><section class="tabpage" id="tab-cases" hidden><div class="hero"><div class="eyebrow">Exam tools</div><h1>Case studies</h1><p>The real Assignment 2 (19 Nov 2026) solved, how to answer, and a ready case-study paper. Unit 1 and 2 case studies from Assignment 1 are not added yet.</p></div>
 
 <section class="sec"><h2>Answering template</h2><div class="grid">
@@ -905,7 +1020,7 @@ $$\hat\epsilon=\epsilon_\theta(x_t,\varnothing)+s\,\big[\epsilon_\theta(x_t,c)-\
 {u:1,t:'Foundation model',d:'Large pre-trained model adapted to many tasks by prompting or fine-tuning.'},
 {u:1,t:'Pre-training',d:'Training on massive general text first (e.g. next-token prediction) before any task-specific step.'},
 {u:1,t:'Fine-tuning',d:'Further training a pre-trained model on a smaller task or domain dataset (e.g. legal text, BERT downstream tasks).'},
-{u:1,t:'Token',d:'The unit of text a model reads: a word, subword or character piece. Roughly 0.75 words per token in English.'},
+{u:1,t:'Token',d:'The unit of text a model reads: a word, subword or character piece. Rule of thumb (not on the slides): about 0.75 words per token in English.'},
 {u:1,t:'Tokenization',d:'Splitting text into tokens and mapping them to integer IDs. Deterministic, no learning of meaning.'},
 {u:1,t:'BPE (Byte Pair Encoding)',d:'Subword method: start from characters, repeatedly merge the most frequent adjacent pair, build a vocabulary. Handles rare/unseen words. Used by GPT.'},
 {u:1,t:'Autoregressive decoding',d:'Generate one token at a time, each conditioned on all previous tokens.'},
@@ -1128,6 +1243,7 @@ const TABS = [
   { id: 'unit-4', t: 'Unit 4: Image and GANs', g: 'Units', c: 'var(--u4)', u: 4 },
   { id: 'formulas', t: 'Formula sheet', g: 'Exam tools', c: 'var(--home)' },
   { id: 'numericals', t: 'Numericals', g: 'Exam tools', c: 'var(--home)' },
+  { id: 'models', t: 'Models and numbers', g: 'Exam tools', c: 'var(--home)' },
   { id: 'derivations', t: 'Derivations', g: 'Exam tools', c: 'var(--home)' },
   { id: 'cases', t: 'Case studies', g: 'Exam tools', c: 'var(--home)' },
   { id: 'diagrams', t: 'All diagrams', g: 'Exam tools', c: 'var(--home)' },
@@ -1423,5 +1539,6 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 <script>document.addEventListener('click',e=>{const a=e.target.closest('a[data-jump]');if(!a)return;e.preventDefault();const t=document.getElementById(a.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth'});});</script>
+<script>document.addEventListener('input',e=>{if(e.target.id!=='mq')return;const q=e.target.value.toLowerCase();document.querySelectorAll('#tab-models tr').forEach((r,i)=>{if(r.querySelector('th'))return;r.hidden=q&&!r.textContent.toLowerCase().includes(q)});});</script>
 <script>addEventListener('load',()=>{try{renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}});</script>
 </body></html>
