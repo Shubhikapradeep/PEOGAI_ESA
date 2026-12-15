@@ -258,6 +258,7 @@ PE(pos, 2i+1) = cos( pos / 10000^(2i/d) )</div><p>It is <b>added</b> to the embe
 <figure class="diagram" data-dg="gptarch"></figure>
 <figure class="diagram" data-dg="bartarch"></figure>
 <figure class="diagram" data-dg="bartnoise"></figure>
+<figure class="diagram" data-dg="bartft"></figure>
 <figure class="diagram" data-dg="bertin"></figure>
 <figure class="diagram" data-dg="archs"></figure>
 <div class="grid">
@@ -338,6 +339,9 @@ PE(pos, 2i+1) = cos( pos / 10000^(2i/d) )</div><p>It is <b>added</b> to the embe
 </div></section>
 <section class="sec"><h2>Unit 1 slides, more detail</h2>
 <div class="grid">
+<div class="card"><h3>BART in detail</h3><ul><li><b>Bidirectional and Auto-Regressive Transformers.</b> Combines the best of BERT and GPT: a standard seq2seq / machine-translation architecture with a <b>bidirectional encoder</b> (like BERT, reads corrupted text) and a <b>left-to-right autoregressive decoder</b> (like GPT, generates output text).</li><li><b>Pre-training:</b> (1) corrupt documents with noise: <b>token masking</b> (tokens → [MASK]), <b>token deletion</b>, <b>text infilling</b> (a span → one [MASK]), <b>sentence permutation</b>, <b>document rotation</b> (circular shift around a random token: "fox jumps over the lazy dog The quick brown"); (2) <b>reconstruct</b> the original.</li><li><b>Fine-tuning:</b> sequence classification (input to both encoder and decoder, final decoder token state used), generation (summarisation, dialogue), machine translation (BART as pre-trained decoder, new encoder learned for the source language).</li><li>Examples of encoder-decoder models: T5, BART, MarianMT, mBART; used for translation, summarisation, text-to-text, speech recognition.</li></ul></div>
+<div class="card"><h3>Three architectures, quick recap</h3><div class="tablewrap"><table><tr><th></th><th>Encoder-only</th><th>Decoder-only</th><th>Encoder-decoder</th></tr><tr><td>Examples</td><td>BERT, RoBERTa</td><td>GPT, GROVER</td><td>T5, BART, MarianMT, mBART</td></tr><tr><td>Context</td><td>bidirectional (masked LM)</td><td>left-to-right, autoregressive</td><td>bidirectional encoder + L-to-R decoder</td></tr><tr><td>Use</td><td>classification, NER, POS, MLM, QA; not generative</td><td>text/code generation, language modelling, dialogue</td><td>translation, summarisation, text-to-text, speech-to-text</td></tr></table></div><p class="mini">Quiz: translation needs input encoding + autoregressive output → <b>encoder-decoder</b>. Choice depends on the task and type of context required.</p></div>
+
 <div class="card"><h3>Evolution of NLP</h3><ul><li><b>TF-IDF</b> (1990s): statistical text representation, no meaning or order.</li><li><b>RNN</b> (2000s): sequential modelling; short reference window (forgets "it" = animal in long text).</li><li><b>LSTM / GRU</b> (2010s): better memory handling, slightly longer window.</li><li><b>Transformers</b> (2017+): self-attention over all words at once; parallel, long-range; foundation of GPT, BERT, T5.</li></ul></div>
 <div class="card"><h3>Attention intuition</h3><ul><li>"The animal didn't cross because <b>it</b> was too tired": attention gives "it" a high weight on "animal".</li><li><b>Self-attention</b>: between words of the same sentence. <b>Cross-attention</b>: between different sentences (e.g. "I want to eat" and its Hindi translation).</li><li>Search-engine analogy: keys = page titles, values = pages, query = your search; top-matching keys return their values.</li><li>\(d_q=d_k=d_v\lt d_{model}\) (smaller dimensions help performance); \(W_q,W_k,W_v\) are \(d_{model}\times d\).</li></ul></div>
 <div class="card"><h3>Transformer types and uses</h3><ul><li><b>Encoder only</b> (BERT): text classification, <b>NER</b>, token classification (<b>POS</b> tagging), <b>MLM</b>.</li><li><b>Decoder only</b> (GPT, GROVER): text generation, language modelling, code generation, dialogue systems.</li><li><b>Encoder + decoder</b>: translation, summarisation.</li><li>Dimensions: \(Q,K,V\) are \(n\times d\); attention matrix \(A\) is \(n\times n\); \(W_O\) is \((h\,d_v)\times d_{model}\).</li></ul></div>
@@ -2033,6 +2037,15 @@ addDG('tfarch', 1, 'Transformer architecture (from the slides)', 'Slides 30–59
     return svgWrap(680, 300, s);
   });
 })();
+
+addDG('bartft', 1, 'BART fine-tuning (three uses)', 'Slide: BART is versatile. Classification: the same input goes to both encoder and decoder and the final decoder token state is classified. Generation: fine-tune directly for summarisation and dialogue (autoregressive decoder). Translation: BART acts as a pre-trained decoder and a new encoder is learned for the source language.', () => {
+  const row = (y, title, parts, note) => { let s = txt(10, y, title, { anchor: 'start', b: 1, fs: 12 }); parts.forEach((p, i) => { const x = 10 + i * 160; s += box(x, y + 14, 138, 42, p, { fs: 10.5, alt: i % 2 }); if (i < parts.length - 1) s += arr(x + 140, y + 35, x + 158, y + 35); }); return s + txt(10 + parts.length * 160 + 6, y + 35, note, { anchor: 'start', fs: 10.5 }); };
+  let s = row(14, '1  Sequence classification', ['Input text', 'Encoder\n(input also to decoder)', 'Final decoder token state', 'Classifier → label'], '');
+  s += row(94, '2  Generation (summarisation, dialogue)', ['Source text', 'Encoder', 'Autoregressive decoder', 'Generated summary / reply'], '');
+  s += row(174, '3  Machine translation', ['Source language text', 'NEW encoder (learned)', 'Pre-trained BART decoder', 'Target language text'], '');
+  s += txt(10, 262, 'Pre-training: corrupt text (masking, deletion, infilling, sentence permutation, rotation) → reconstruct the original', { anchor: 'start', fs: 11 });
+  return svgWrap(700, 280, s);
+});
 
 function fillDiagrams() {
   $$('figure.diagram[data-dg]').forEach(f => { const d = DG[f.dataset.dg]; if (!d) return; f.innerHTML = `<h4>${d.title}</h4><div class="svgwrap">${d.fn()}</div><figcaption>${d.cap}</figcaption>`; });
