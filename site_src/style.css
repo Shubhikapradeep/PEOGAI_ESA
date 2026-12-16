@@ -161,3 +161,9 @@ svg text{font-family:var(--f-body);fill:var(--ink)}
 
 .pch{margin:14px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .cmp[hidden]{display:none}
+
+/* question bank */
+.qtopic{margin:.5rem 0;padding:.6rem .9rem}.qtopic>summary{cursor:pointer}
+.qitem{margin:.35rem 0 .35rem .6rem;border-left:3px solid var(--ac,var(--home));padding-left:.7rem}
+.qitem>summary{cursor:pointer;font-weight:600}.qans{margin-top:.4rem}.qans pre{overflow:auto}
+.qbq{padding:.3rem .7rem;line-height:1.5}.qtopic[hidden],.qitem[hidden]{display:none}
