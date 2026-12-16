@@ -172,6 +172,8 @@ svg text{font-family:var(--f-body);fill:var(--ink)}
 .qitem{margin:.35rem 0 .35rem .6rem;border-left:3px solid var(--ac,var(--home));padding-left:.7rem}
 .qitem>summary{cursor:pointer;font-weight:600}.qans{margin-top:.4rem}.qans pre{overflow:auto}
 .qbq{padding:.3rem .7rem;line-height:1.5}.qtopic[hidden],.qitem[hidden]{display:none}
+
+.sp[hidden]{display:none}.sp pre{white-space:pre-wrap;overflow:auto;font-size:.85em}
 </style></head><body>
 <div class="app"><nav class="rail" id="rail" aria-label="Sections"></nav><main>
 <div class="topbar"><label class="search"><input id="gsearch" type="search" placeholder="Search keywords, press Enter" aria-label="Search keywords"></label></div>
@@ -3374,7 +3376,255 @@ print(answer.gradients) </code></pre></div></details>
 <div class="qitem qbq"><b>Q5.</b> Three A fintech company wants a unique header illustration for every blog<br>post in a consistent brand style. Describe the image-generation stage: why<br>naming &quot;Corporate Memphis&quot; can be enough instead of a custom<br>DreamBooth model, how meta-prompting produces the image prompt from<br>the blog title (give the meta-prompt used), the four steps inside<br>create_image(), and the models/APIs involved.<br>Write the final prompt that would be sent to the image model for the title<br>&quot;How Neural Networks Learn&quot;.</div>
 <div class="qitem qbq"><b>Q6.</b> You must take the blog-writing service from a notebook to a first public test.<br>Plan the user interface and evaluation: describe the Gradio workflow (the<br>steps the user follows), how to share and host the demo, why Gradio is<br>chosen over a production stack a t this stage, and which feedback and<br>evaluation methods (thumbs up/down, embedding distance, DSPy, user<br>feedback) you would build in. Explain why human feedback is considered the<br>most valuable evaluation data.</div>
 </details>
-</section></section><section class="tabpage" id="tab-cases" hidden><div class="hero"><div class="eyebrow">Exam tools</div><h1>Case studies</h1><p>The real Assignment 2 (19 Nov 2026) solved, how to answer, and a ready case-study paper. Unit 1 and 2 case studies from Assignment 1 are not added yet.</p></div>
+</section></section><section class="tabpage" id="tab-prompts" hidden><div class="hero"><div class="eyebrow">Exam tools</div><h1>Sample prompts</h1><p>Ready-to-use prompts for every unit, each with its technique, settings, the prompt itself, what to expect and the exam point behind it. The ideas and settings come from the slides; the exact wordings and values are my worked examples, so treat them as models to adapt, not as slide quotes. Use the filter to find a technique.</p><label class="search" style="max-width:420px"><input id="pq" type="search" placeholder="Filter prompts (for example JSON, ReAct, --no)" aria-label="Filter prompts"></label><div class="toc"><a href="#prompts" data-jump="sp-u1">Unit 1 (7)</a><a href="#prompts" data-jump="sp-u2">Unit 2 (10)</a><a href="#prompts" data-jump="sp-u3">Unit 3 (11)</a><a href="#prompts" data-jump="sp-u4">Unit 4 (12)</a></div></div>
+<section class="sec" id="sp-u1" style="--ac:var(--u1)"><h2>Unit 1: LLM basics and prompting</h2><div class="grid">
+<div class="card sp" data-t="anatomy of a good prompt: summarise an article instruction + context + input data + output indicator instruction: summarise the article below for a first-year student.
+context: the reader knows basic ai but not transformers.
+input data: &quot;&quot;&quot;{article_text}&quot;&quot;&quot;
+output indicator: reply as exactly 3 bullet points, each under 20 words."><h3>Anatomy of a good prompt: summarise an article</h3><table class="tbl"><tr><th>Technique</th><td>Instruction + context + input data + output indicator</td></tr><tr><th>Settings</th><td>temperature 0.2 (factual), max new tokens ~150</td></tr><tr><th>Expect</th><td>Three short bullets, same wording style every run.</td></tr></table><pre><code>Instruction: Summarise the article below for a first-year student.
+Context: The reader knows basic AI but not transformers.
+Input data: &quot;&quot;&quot;{article_text}&quot;&quot;&quot;
+Output indicator: Reply as exactly 3 bullet points, each under 20 words.</code></pre><p><b>Why it works / exam point:</b> Uses all four prompt elements from the Lec 5 anatomy slides. Vague prompts like &quot;Tell me about this article&quot; give vague output; adding timeframe, length and task is what makes it specific.</p></div>
+<div class="card sp" data-t="zero-shot vs one-shot vs few-shot (sentiment) zero / one / few-shot prompting zero-shot
+classify the review as positive, negative or neutral: &quot;battery dies by noon.&quot;
+
+few-shot (3 examples)
+&quot;loved the camera.&quot; -&gt; positive
+&quot;arrived broken.&quot; -&gt; negative
+&quot;it is a phone.&quot; -&gt; neutral
+&quot;battery dies by noon.&quot; -&gt;"><h3>Zero-shot vs one-shot vs few-shot (sentiment)</h3><table class="tbl"><tr><th>Technique</th><td>Zero / one / few-shot prompting</td></tr><tr><th>Settings</th><td>temperature 0</td></tr><tr><th>Expect</th><td>Negative (few-shot also copies the one-word label format).</td></tr></table><pre><code>ZERO-SHOT
+Classify the review as Positive, Negative or Neutral: &quot;Battery dies by noon.&quot;
+
+FEW-SHOT (3 examples)
+&quot;Loved the camera.&quot; -&gt; Positive
+&quot;Arrived broken.&quot; -&gt; Negative
+&quot;It is a phone.&quot; -&gt; Neutral
+&quot;Battery dies by noon.&quot; -&gt;</code></pre><p><b>Why it works / exam point:</b> Zero-shot gives no examples, one-shot gives one, few-shot gives several. Examples teach the label set and format without changing the model weights (that is the difference from fine-tuning).</p></div>
+<div class="card sp" data-t="role + instruction prompt role prompting + instruction-based prompting you are a senior data-structures teacher. explain a hash table to a class 12 student.
+use one real-life analogy, then give a 5-line python example.
+do not use more than 150 words."><h3>Role + instruction prompt</h3><table class="tbl"><tr><th>Technique</th><td>Role prompting + instruction-based prompting</td></tr><tr><th>Settings</th><td>temperature 0.7</td></tr><tr><th>Expect</th><td>Teacher-style tone, analogy, short code, under the word limit.</td></tr></table><pre><code>You are a senior data-structures teacher. Explain a hash table to a Class 12 student.
+Use one real-life analogy, then give a 5-line Python example.
+Do not use more than 150 words.</code></pre><p><b>Why it works / exam point:</b> A role sets tone and expertise; the instruction sets the task and limits. Compare with a closed prompt (&quot;What is the capital of France?&quot;) that has one right answer.</p></div>
+<div class="card sp" data-t="chain-of-thought (cot) zero-shot cot / few-shot cot a classroom has two blue chairs for every three red chairs. there are 30 chairs in total. how many are blue?
+let&#x27;s think step by step."><h3>Chain-of-thought (CoT)</h3><table class="tbl"><tr><th>Technique</th><td>Zero-shot CoT / few-shot CoT</td></tr><tr><th>Settings</th><td>temperature 0 (reasoning must be repeatable)</td></tr><tr><th>Expect</th><td>Steps: ratio 2:3 gives 5 parts, 30 / 5 = 6 per part, blue = 2 x 6 = 12. Final answer 12.</td></tr></table><pre><code>A classroom has two blue chairs for every three red chairs. There are 30 chairs in total. How many are blue?
+Let&#x27;s think step by step.</code></pre><p><b>Why it works / exam point:</b> Asking for intermediate steps (rationale first, answer second) improves multi-step reasoning. Zero-shot CoT only adds the trigger phrase; few-shot CoT shows worked examples.</p></div>
+<div class="card sp" data-t="tree of thoughts (tot) planning prompt tot: generate, evaluate, keep best, expand, repeat problem: make 24 from the numbers 4, 7, 8, 8.
+step 1: propose 3 different first moves.
+step 2: rate each as sure / maybe / impossible.
+step 3: keep the best one and propose 3 next moves.
+repeat until you reach 24, then show the path."><h3>Tree of Thoughts (ToT) planning prompt</h3><table class="tbl"><tr><th>Technique</th><td>ToT: generate, evaluate, keep best, expand, repeat</td></tr><tr><th>Settings</th><td>temperature 0.8 for generating thoughts, 0 for evaluating</td></tr><tr><th>Expect</th><td>A small search tree with the dead ends pruned and one successful path.</td></tr></table><pre><code>Problem: make 24 from the numbers 4, 7, 8, 8.
+Step 1: Propose 3 different first moves.
+Step 2: Rate each as sure / maybe / impossible.
+Step 3: Keep the best one and propose 3 next moves.
+Repeat until you reach 24, then show the path.</code></pre><p><b>Why it works / exam point:</b> ToT explores several reasoning paths and can backtrack. CoT is a single chain; GoT (graph of thoughts) lets thoughts be merged and reused.</p></div>
+<div class="card sp" data-t="control the output with sampling settings temperature, top-k, top-p write a 4-line poem about monsoon in bengaluru.
+(api settings: temperature=1.2, top_p=0.9, max_tokens=80)"><h3>Control the output with sampling settings</h3><table class="tbl"><tr><th>Technique</th><td>Temperature, Top-K, Top-P</td></tr><tr><th>Settings</th><td>Creative: T = 1.0-1.2, top-p 0.9. Factual: T = 0.2, top-k 5</td></tr><tr><th>Expect</th><td>Varied, imaginative wording; running it twice gives different poems.</td></tr></table><pre><code>Write a 4-line poem about monsoon in Bengaluru.
+(API settings: temperature=1.2, top_p=0.9, max_tokens=80)</code></pre><p><b>Why it works / exam point:</b> High temperature flattens the softmax (more randomness); low temperature sharpens it. Top-K keeps a fixed number of tokens; Top-P keeps the smallest set whose cumulative probability reaches P.</p></div>
+<div class="card sp" data-t="soft vs hard prompt (prompt tuning) hard (text) prompt vs soft (learned vectors) prompt hard prompt (what you type):
+summarise the following loan application in one sentence: {text}
+
+soft prompt (not text):
+[v1][v2][v3]...[v20] + input   &lt;- vectors learned by gradient descent"><h3>Soft vs hard prompt (prompt tuning)</h3><table class="tbl"><tr><th>Technique</th><td>Hard (text) prompt vs soft (learned vectors) prompt</td></tr><tr><th>Settings</th><td>Hard: just text. Soft: trainable embeddings, model frozen</td></tr><tr><th>Expect</th><td>Hard prompts are readable; soft prompts are not.</td></tr></table><pre><code>HARD PROMPT (what you type):
+Summarise the following loan application in one sentence: {text}
+
+SOFT PROMPT (not text):
+[v1][v2][v3]...[v20] + input   &lt;- vectors learned by gradient descent</code></pre><p><b>Why it works / exam point:</b> Prompt engineering edits text, prompt tuning learns vectors with weights frozen, fine-tuning updates the model weights.</p></div>
+</div></section>
+<section class="sec" id="sp-u2" style="--ac:var(--u2)"><h2>Unit 2: Structured output, chunking, LangChain</h2><div class="grid">
+<div class="card sp" data-t="force json output structured output with schema and no commentary return the current weather for new york city as json only.
+use exactly these keys: &quot;city&quot; (string), &quot;temp_c&quot; (number), &quot;condition&quot; (string).
+do not add any text before or after the json. do not use markdown code fences."><h3>Force JSON output</h3><table class="tbl"><tr><th>Technique</th><td>Structured output with schema and no commentary</td></tr><tr><th>Settings</th><td>temperature 0</td></tr><tr><th>Expect</th><td>{&quot;city&quot;: &quot;New York&quot;, &quot;temp_c&quot;: 21, &quot;condition&quot;: &quot;Cloudy&quot;} and nothing else.</td></tr></table><pre><code>Return the current weather for New York City as JSON only.
+Use exactly these keys: &quot;city&quot; (string), &quot;temp_c&quot; (number), &quot;condition&quot; (string).
+Do not add any text before or after the JSON. Do not use markdown code fences.</code></pre><p><b>Why it works / exam point:</b> Output must pass json.loads(). Extra lines such as &quot;Sure, here is the JSON:&quot; make the payload invalid. State keys, types and &quot;JSON only&quot;.</p></div>
+<div class="card sp" data-t="fix the &#x27;list of 50 cities&#x27; problem constrain size and format list exactly 50 cities in india.
+format: one city name per line, no numbering, no commentary, no extra details."><h3>Fix the &#x27;list of 50 cities&#x27; problem</h3><table class="tbl"><tr><th>Technique</th><td>Constrain size and format</td></tr><tr><th>Settings</th><td>temperature 0</td></tr><tr><th>Expect</th><td>50 lines, only city names.</td></tr></table><pre><code>List exactly 50 cities in India.
+Format: one city name per line, no numbering, no commentary, no extra details.</code></pre><p><b>Why it works / exam point:</b> Unconstrained lists come back with an intro line, inconsistent formatting and extra detail. Restrict list size, format and extras.</p></div>
+<div class="card sp" data-t="map-reduce summary of a long contract chunk, summarise each, merge map prompt (run on each chunk):
+summarise this contract section in 3 bullets. keep clause numbers.
+{chunk}
+
+reduce prompt (run once on all chunk summaries):
+combine these section summaries into one 1-page summary under the headings parties, obligations, termination, risks.
+{summaries}"><h3>Map-reduce summary of a long contract</h3><table class="tbl"><tr><th>Technique</th><td>Chunk, summarise each, merge</td></tr><tr><th>Settings</th><td>chunk ~1,000 tokens, overlap ~100; temperature 0.2</td></tr><tr><th>Expect</th><td>One structured page built from many small summaries.</td></tr></table><pre><code>MAP prompt (run on each chunk):
+Summarise this contract section in 3 bullets. Keep clause numbers.
+{chunk}
+
+REDUCE prompt (run once on all chunk summaries):
+Combine these section summaries into one 1-page summary under the headings Parties, Obligations, Termination, Risks.
+{summaries}</code></pre><p><b>Why it works / exam point:</b> A 200-page contract exceeds the context window, so feed it in chunks. Map-reduce can run chunks in parallel; refine is sequential and carries context forward.</p></div>
+<div class="card sp" data-t="chunking with overlap (settings, not a prompt) sliding window chunking split the text into chunks of 200 tokens.
+move the window forward by 50 tokens each time.
+count tokens with tiktoken, not by words or characters."><h3>Chunking with overlap (settings, not a prompt)</h3><table class="tbl"><tr><th>Technique</th><td>Sliding window chunking</td></tr><tr><th>Settings</th><td>window 200 tokens, step 50 (overlap 150)</td></tr><tr><th>Expect</th><td>Overlapping chunks that keep context across the boundaries.</td></tr></table><pre><code>Split the text into chunks of 200 tokens.
+Move the window forward by 50 tokens each time.
+Count tokens with tiktoken, not by words or characters.</code></pre><p><b>Why it works / exam point:</b> Overlap preserves context across boundaries but costs extra tokens. Splitting by tokens gives precise control; tiktoken matches GPT-4&#x27;s tokenizer.</p></div>
+<div class="card sp" data-t="sentiment analysis prompt (consistent) clear instruction + label set + fixed format classify the sentiment of the review as exactly one of: positive, negative, neutral.
+then give a confidence from 0 to 1 and a reason of at most 15 words.
+reply as json: {&quot;label&quot;: ..., &quot;confidence&quot;: ..., &quot;reason&quot;: ...}
+review: &quot;oh great, another &#x27;amazing&#x27; monday morning in the office.&quot; "><h3>Sentiment analysis prompt (consistent)</h3><table class="tbl"><tr><th>Technique</th><td>Clear instruction + label set + fixed format</td></tr><tr><th>Settings</th><td>temperature 0</td></tr><tr><th>Expect</th><td>label Negative (sarcasm), with a short reason.</td></tr></table><pre><code>Classify the sentiment of the review as exactly one of: Positive, Negative, Neutral.
+Then give a confidence from 0 to 1 and a reason of at most 15 words.
+Reply as JSON: {&quot;label&quot;: ..., &quot;confidence&quot;: ..., &quot;reason&quot;: ...}
+Review: &quot;Oh great, another &#x27;amazing&#x27; Monday morning in the office.&quot; </code></pre><p><b>Why it works / exam point:</b> &quot;Analyze this review&quot; is too vague. Consistency across thousands of reviews needs a fixed label set and output format. Sarcasm is the usual failure case.</p></div>
+<div class="card sp" data-t="reference-text grounding + self-evaluation prompting tactics: reference text, citations, self-check answer the question using only the article between the triple quotes.
+if the answer is not in the article, reply &quot;not found&quot;.
+quote the supporting sentence. then review your answer and list any facts you may have missed.
+article: &quot;&quot;&quot;{article}&quot;&quot;&quot;
+question: {question}"><h3>Reference-text grounding + self-evaluation</h3><table class="tbl"><tr><th>Technique</th><td>Prompting tactics: reference text, citations, self-check</td></tr><tr><th>Settings</th><td>temperature 0</td></tr><tr><th>Expect</th><td>Answer, a quoted sentence, and a short self-check. &quot;Not found&quot; if absent.</td></tr></table><pre><code>Answer the question using only the article between the triple quotes.
+If the answer is not in the article, reply &quot;Not found&quot;.
+Quote the supporting sentence. Then review your answer and list any facts you may have missed.
+Article: &quot;&quot;&quot;{article}&quot;&quot;&quot;
+Question: {question}</code></pre><p><b>Why it works / exam point:</b> Grounding in a reference text reduces hallucination. Other tactics from the deck: task decomposition, inner monologue (hide the reasoning from the user), majority vote.</p></div>
+<div class="card sp" data-t="majority-vote classification several independent runs, take the most common label (run the same prompt 5 times)
+classify the ticket as billing, technical or other. reply with the label only.
+ticket: &quot;i was charged twice and the app crashes on login.&quot; "><h3>Majority-vote classification</h3><table class="tbl"><tr><th>Technique</th><td>Several independent runs, take the most common label</td></tr><tr><th>Settings</th><td>3 or 5 runs, temperature 0.7</td></tr><tr><th>Expect</th><td>Labels such as Technical, Billing, Technical, Technical, Billing -&gt; final Technical.</td></tr></table><pre><code>(run the same prompt 5 times)
+Classify the ticket as Billing, Technical or Other. Reply with the label only.
+Ticket: &quot;I was charged twice and the app crashes on login.&quot; </code></pre><p><b>Why it works / exam point:</b> More reliable than one run but costs more API calls.</p></div>
+<div class="card sp" data-t="langchain prompt template + parser prompttemplate, chatmodel, outputparser chained with | prompt = chatprompttemplate.from_template(
+  &quot;write a {tone} product description for {product}. return json with keys title and body.&quot;)
+chain = prompt | model | structuredoutputparser(...)
+chain.invoke({&quot;tone&quot;: &quot;friendly&quot;, &quot;product&quot;: &quot;steel water bottle&quot;})"><h3>LangChain prompt template + parser</h3><table class="tbl"><tr><th>Technique</th><td>PromptTemplate, ChatModel, OutputParser chained with |</td></tr><tr><th>Settings</th><td>temperature 0</td></tr><tr><th>Expect</th><td>A Python dict with title and body.</td></tr></table><pre><code>prompt = ChatPromptTemplate.from_template(
+  &quot;Write a {tone} product description for {product}. Return JSON with keys title and body.&quot;)
+chain = prompt | model | StructuredOutputParser(...)
+chain.invoke({&quot;tone&quot;: &quot;friendly&quot;, &quot;product&quot;: &quot;steel water bottle&quot;})</code></pre><p><b>Why it works / exam point:</b> {placeholders} are filled at run time. Order matters: model | prompt gives an error because the pipe goes prompt, then model, then parser. Use .batch() to run many inputs in parallel.</p></div>
+<div class="card sp" data-t="prompt chaining (sequential chain) output of one prompt feeds the next prompt 1: create 3 characters for a fantasy story.            -&gt; {characters}
+prompt 2: using {characters}, write a one-paragraph plot.         -&gt; {plot}
+prompt 3: using {characters} and {plot}, describe the world."><h3>Prompt chaining (sequential chain)</h3><table class="tbl"><tr><th>Technique</th><td>Output of one prompt feeds the next</td></tr><tr><th>Settings</th><td>temperature 0.8 for ideas, 0.2 for the final edit</td></tr><tr><th>Expect</th><td>A story built step by step.</td></tr></table><pre><code>Prompt 1: Create 3 characters for a fantasy story.            -&gt; {characters}
+Prompt 2: Using {characters}, write a one-paragraph plot.         -&gt; {plot}
+Prompt 3: Using {characters} and {plot}, describe the world.</code></pre><p><b>Why it works / exam point:</b> Chaining breaks a big task into small prompts, makes each step checkable and isolates errors.</p></div>
+<div class="card sp" data-t="query planning prompt decompose a complex query into sub-queries break this request into ordered sub-queries and say which depend on others:
+&quot;summarise all pdfs, then rank them by relevance and email the top one to john.&quot;
+return json: [{&quot;id&quot;: 1, &quot;query&quot;: ..., &quot;depends_on&quot;: []}, ...]"><h3>Query planning prompt</h3><table class="tbl"><tr><th>Technique</th><td>Decompose a complex query into sub-queries</td></tr><tr><th>Settings</th><td>temperature 0</td></tr><tr><th>Expect</th><td>Query 1 summarise, Query 2 rank (depends on 1), Query 3 email (depends on 2).</td></tr></table><pre><code>Break this request into ordered sub-queries and say which depend on others:
+&quot;Summarise all PDFs, then rank them by relevance and email the top one to John.&quot;
+Return JSON: [{&quot;id&quot;: 1, &quot;query&quot;: ..., &quot;depends_on&quot;: []}, ...]</code></pre><p><b>Why it works / exam point:</b> Independent sub-queries can run in parallel; dependent ones wait. Planning also helps choose which retriever or agent handles each part.</p></div>
+</div></section>
+<section class="sec" id="sp-u3" style="--ac:var(--u3)"><h2>Unit 3: RAG, agents, optimisation</h2><div class="grid">
+<div class="card sp" data-t="rag answer prompt retrieve, augment, generate system: answer only from the context. if the answer is not in the context, say &quot;i don&#x27;t know&quot;.
+context:
+{retrieved_chunk_1}
+{retrieved_chunk_2}
+{retrieved_chunk_3}
+question: {question}"><h3>RAG answer prompt</h3><table class="tbl"><tr><th>Technique</th><td>Retrieve, augment, generate</td></tr><tr><th>Settings</th><td>top_k 3-5, temperature 0</td></tr><tr><th>Expect</th><td>A grounded answer that uses only the supplied chunks.</td></tr></table><pre><code>System: Answer only from the context. If the answer is not in the context, say &quot;I don&#x27;t know&quot;.
+Context:
+{retrieved_chunk_1}
+{retrieved_chunk_2}
+{retrieved_chunk_3}
+Question: {question}</code></pre><p><b>Why it works / exam point:</b> RAG = retrieval + augmentation + generation. The &quot;I don&#x27;t know&quot; rule protects against hallucination. Same embedding model for documents and queries.</p></div>
+<div class="card sp" data-t="self-querying retriever llm splits a query into search string + metadata filter user: &quot;papers by sharma on tokenization bias after 2022&quot;
+parsed by the llm into:
+  query  = &quot;tokenization bias&quot;            (matched semantically)
+  filter = author == &quot;sharma&quot; and year &gt; 2022   (matched on metadata)"><h3>Self-querying retriever</h3><table class="tbl"><tr><th>Technique</th><td>LLM splits a query into search string + metadata filter</td></tr><tr><th>Settings</th><td>dual-layer retrieval; query translator converts the filter to the vector store&#x27;s syntax</td></tr><tr><th>Expect</th><td>Semantic match on the topic, exact filter on author and year.</td></tr></table><pre><code>User: &quot;Papers by Sharma on tokenization bias after 2022&quot;
+Parsed by the LLM into:
+  query  = &quot;tokenization bias&quot;            (matched semantically)
+  filter = author == &quot;Sharma&quot; AND year &gt; 2022   (matched on metadata)</code></pre><p><b>Why it works / exam point:</b> The query translator turns the generic filter into the database&#x27;s own syntax. Do not match &quot;Sharma&quot; semantically.</p></div>
+<div class="card sp" data-t="vector db query with filter (chroma) embedding search with metadata filter results = collection.query(
+    query_texts=[&quot;fast vector search&quot;],
+    n_results=3,
+    where={&quot;unit&quot;: 3})"><h3>Vector DB query with filter (Chroma)</h3><table class="tbl"><tr><th>Technique</th><td>Embedding search with metadata filter</td></tr><tr><th>Settings</th><td>k = 3; filter {&quot;unit&quot;: 3}</td></tr><tr><th>Expect</th><td>The 3 nearest chunks among those with unit = 3.</td></tr></table><pre><code>results = collection.query(
+    query_texts=[&quot;fast vector search&quot;],
+    n_results=3,
+    where={&quot;unit&quot;: 3})</code></pre><p><b>Why it works / exam point:</b> Pre-filtering applies the filter before search and always returns k results if enough exist. Post-filtering can return fewer than k; over-fetch (top-30, then filter) to fix it.</p></div>
+<div class="card sp" data-t="hnsw / ivf tuning cheat prompt (settings) index parameters need higher recall and the index cannot be rebuilt:
+  hnsw -&gt; raise ef_search  (query-time, no rebuild)
+  ivf  -&gt; raise nprobe     (nprobe = k searches every cluster, behaves like flat)"><h3>HNSW / IVF tuning cheat prompt (settings)</h3><table class="tbl"><tr><th>Technique</th><td>Index parameters</td></tr><tr><th>Settings</th><td>HNSW: M, ef_construct (build), ef_search (query). IVF: nprobe</td></tr><tr><th>Expect</th><td>Higher recall at the cost of slower queries.</td></tr></table><pre><code>Need higher recall and the index cannot be rebuilt:
+  HNSW -&gt; raise ef_search  (query-time, no rebuild)
+  IVF  -&gt; raise nprobe     (nprobe = k searches every cluster, behaves like FLAT)</code></pre><p><b>Why it works / exam point:</b> M and ef_construct are build-time parameters, so changing them needs a rebuild.</p></div>
+<div class="card sp" data-t="react agent prompt thought, action, observation loop answer the question using the tools below.
+tools: search_on_google(query), calculator(expression)
+use this format:
+thought: what to do next
+action: tool name
+action input: tool input
+observation: tool result
+... (repeat) ...
+final answer: the answer
+question: how many characters are in &quot;supercalifragilisticexpialidocious&quot;?"><h3>ReAct agent prompt</h3><table class="tbl"><tr><th>Technique</th><td>Thought, Action, Observation loop</td></tr><tr><th>Settings</th><td>temperature 0, max_iterations set, stop on Observation</td></tr><tr><th>Expect</th><td>Thought, then Action: count characters, Observation 34, Final Answer 34.</td></tr></table><pre><code>Answer the question using the tools below.
+Tools: search_on_google(query), calculator(expression)
+Use this format:
+Thought: what to do next
+Action: tool name
+Action Input: tool input
+Observation: tool result
+... (repeat) ...
+Final Answer: the answer
+Question: How many characters are in &quot;supercalifragilisticexpialidocious&quot;?</code></pre><p><b>Why it works / exam point:</b> The program parses Action and Action Input with a regex, runs the tool and feeds the Observation back. OpenAI function calling is the alternative: the model returns JSON and can call functions in parallel.</p></div>
+<div class="card sp" data-t="tool description (function calling) tool name + description the llm reads tool(name=&quot;calculator&quot;,
+      func=llm_math_chain.run,
+      description=&quot;useful for math questions. input is a math expression.&quot;,
+      return_direct=true)"><h3>Tool description (function calling)</h3><table class="tbl"><tr><th>Technique</th><td>Tool name + description the LLM reads</td></tr><tr><th>Settings</th><td>temperature 0</td></tr><tr><th>Expect</th><td>The agent picks Calculator for &quot;What is 5 + 5?&quot; and returns 10.</td></tr></table><pre><code>Tool(name=&quot;Calculator&quot;,
+      func=llm_math_chain.run,
+      description=&quot;Useful for math questions. Input is a math expression.&quot;,
+      return_direct=True)</code></pre><p><b>Why it works / exam point:</b> The description is the prompt the LLM uses to pick a tool; too many tools can confuse selection.</p></div>
+<div class="card sp" data-t="plan-and-execute agent planner llm + executor llm planner: objective: {objective}. list the ordered tasks needed.
+executor: do task {task} using the tools. previous results: {done}."><h3>Plan-and-Execute agent</h3><table class="tbl"><tr><th>Technique</th><td>Planner LLM + executor LLM</td></tr><tr><th>Settings</th><td>planner temperature 0</td></tr><tr><th>Expect</th><td>A task list, then each task carried out in order.</td></tr></table><pre><code>PLANNER: Objective: {objective}. List the ordered tasks needed.
+EXECUTOR: Do task {task} using the tools. Previous results: {done}.</code></pre><p><b>Why it works / exam point:</b> Separates planning from execution. A single ReAct agent plans and acts one step at a time. BabyAGI adds a vector database plus execution, task-creation and prioritisation agents.</p></div>
+<div class="card sp" data-t="memory prompt chat history placeholder system: you are a helpful tutor.
+{chat_history}      &lt;- last k messages (conversationbufferwindowmemory)
+human: {input}"><h3>Memory prompt</h3><table class="tbl"><tr><th>Technique</th><td>Chat history placeholder</td></tr><tr><th>Settings</th><td>window memory k = 3</td></tr><tr><th>Expect</th><td>Follow-up questions such as &quot;explain that again&quot; work because history is re-sent.</td></tr></table><pre><code>System: You are a helpful tutor.
+{chat_history}      &lt;- last K messages (ConversationBufferWindowMemory)
+Human: {input}</code></pre><p><b>Why it works / exam point:</b> LLM calls are independent, so memory is read before the run and written after it. Buffer keeps everything, window keeps the last K, summary compresses, token-buffer limits by tokens.</p></div>
+<div class="card sp" data-t="dspy: program, don&#x27;t prompt signature + module, optimiser finds the prompt class qa(dspy.signature):
+    &quot;&quot;&quot;answer questions in a few words.&quot;&quot;&quot;
+    question = dspy.inputfield()
+    answer = dspy.outputfield()
+qa = dspy.chainofthought(qa)
+optimizer = dspy.bootstrapfewshot(metric=exact_match)
+compiled = optimizer.compile(qa, trainset=train)"><h3>DSPy: program, don&#x27;t prompt</h3><table class="tbl"><tr><th>Technique</th><td>Signature + module, optimiser finds the prompt</td></tr><tr><th>Settings</th><td>metric defined; train / dev / test split</td></tr><tr><th>Expect</th><td>An optimised prompt with chosen few-shot examples.</td></tr></table><pre><code>class QA(dspy.Signature):
+    &quot;&quot;&quot;Answer questions in a few words.&quot;&quot;&quot;
+    question = dspy.InputField()
+    answer = dspy.OutputField()
+qa = dspy.ChainOfThought(QA)
+optimizer = dspy.BootstrapFewShot(metric=exact_match)
+compiled = optimizer.compile(qa, trainset=train)</code></pre><p><b>Why it works / exam point:</b> You declare inputs and outputs; the optimiser searches for the prompt. Define a metric first; the test set gives the final unbiased score.</p></div>
+<div class="card sp" data-t="adalflow template + strict wording generator = model client + template + kwargs strict_template = &quot;&quot;&quot;
+answer with exactly one word: positive, negative or neutral.
+sentence: {{sentence}}
+answer:
+&quot;&quot;&quot;
+gen = generator(model_client=client, model_kwargs=kwargs, template=strict_template)"><h3>AdalFlow template + strict wording</h3><table class="tbl"><tr><th>Technique</th><td>Generator = model client + template + kwargs</td></tr><tr><th>Settings</th><td>temperature 0</td></tr><tr><th>Expect</th><td>One word per sentence.</td></tr></table><pre><code>strict_template = &quot;&quot;&quot;
+Answer with exactly one word: positive, negative or neutral.
+Sentence: {{sentence}}
+Answer:
+&quot;&quot;&quot;
+gen = Generator(model_client=client, model_kwargs=kwargs, template=strict_template)</code></pre><p><b>Why it works / exam point:</b> Small wording changes change the answer. Fixing prompts by hand is what the AdalFlow optimiser later automates.</p></div>
+<div class="card sp" data-t="textgrad: loss and feedback in text text feedback acts like a gradient loss: &quot;critique this answer for correctness and concision. list what to fix.&quot;
+feedback (&quot;gradient&quot;) -&gt; optimiser rewrites the prompt / answer
+repeat for a few iterations."><h3>TextGrad: loss and feedback in text</h3><table class="tbl"><tr><th>Technique</th><td>Text feedback acts like a gradient</td></tr><tr><th>Settings</th><td>evaluator LLM, optimiser step</td></tr><tr><th>Expect</th><td>A revised prompt that fixes the critiqued problems.</td></tr></table><pre><code>Loss: &quot;Critique this answer for correctness and concision. List what to fix.&quot;
+Feedback (&quot;gradient&quot;) -&gt; optimiser rewrites the prompt / answer
+Repeat for a few iterations.</code></pre><p><b>Why it works / exam point:</b> TextGrad copies the backpropagation idea: the LLM&#x27;s written critique plays the role of the gradient.</p></div>
+</div></section>
+<section class="sec" id="sp-u4" style="--ac:var(--u4)"><h2>Unit 4: Image, video and GANs</h2><div class="grid">
+<div class="card sp" data-t="midjourney: subject + format + style structured image prompt a stock photo of a business meeting, bright office, natural light --ar 16:9"><h3>Midjourney: subject + format + style</h3><table class="tbl"><tr><th>Technique</th><td>Structured image prompt</td></tr><tr><th>Settings</th><td>--ar 16:9 --v 6 (aspect ratio, version)</td></tr><tr><th>Expect</th><td>A photo-like image. Changing the format modifier to &quot;oil painting&quot; changes the whole look.</td></tr></table><pre><code>a stock photo of a business meeting, bright office, natural light --ar 16:9</code></pre><p><b>Why it works / exam point:</b> The format modifier says what kind of image is wanted. The image carries what the format usually contains (an oil painting has no laptops). Earlier words have more effect.</p></div>
+<div class="card sp" data-t="remove an unwanted object (--no) negative prompt an oil painting of a countryside --no frame, wall"><h3>Remove an unwanted object (--no)</h3><table class="tbl"><tr><th>Technique</th><td>Negative prompt</td></tr><tr><th>Settings</th><td>--no frame</td></tr><tr><th>Expect</th><td>No gold frame or gallery wall.</td></tr></table><pre><code>an oil painting of a countryside --no frame, wall</code></pre><p><b>Why it works / exam point:</b> Concepts that are linked in the training data appear together (paintings come with frames). --no is shorthand for a weight of ::-0.5, and negative prompts are not always reliable.</p></div>
+<div class="card sp" data-t="prompt weights with :: multi-prompt weighting a lighthouse at night in the style of van gogh::0.8 dali::0.2"><h3>Prompt weights with ::</h3><table class="tbl"><tr><th>Technique</th><td>Multi-prompt weighting</td></tr><tr><th>Settings</th><td>weights 0.8 and 0.2</td></tr><tr><th>Expect</th><td>Mostly Van Gogh swirls with a touch of Dali.</td></tr></table><pre><code>a lighthouse at night in the style of Van Gogh::0.8 Dali::0.2</code></pre><p><b>Why it works / exam point:</b> Weights set how much each part counts. Subject first, then style.</p></div>
+<div class="card sp" data-t="image prompt and image weight reference image + --iw https://example.com/ref.jpg a castle on a cliff at sunset --iw 1.5"><h3>Image prompt and image weight</h3><table class="tbl"><tr><th>Technique</th><td>Reference image + --iw</td></tr><tr><th>Settings</th><td>--iw 1.5</td></tr><tr><th>Expect</th><td>A castle that follows the reference image&#x27;s look.</td></tr></table><pre><code>https://example.com/ref.jpg a castle on a cliff at sunset --iw 1.5</code></pre><p><b>Why it works / exam point:</b> Image prompts steer style and composition; --iw sets how strongly the picture counts versus the text. Vary Region (inpainting) regenerates only a selected part.</p></div>
+<div class="card sp" data-t="stable diffusion: positive + negative + settings text-to-image with sampler, steps, cfg, seed prompt: portrait of an elderly fisherman, dramatic lighting, 85mm photo, highly detailed
+negative prompt: blurry, extra fingers, watermark, low quality"><h3>Stable Diffusion: positive + negative + settings</h3><table class="tbl"><tr><th>Technique</th><td>Text-to-image with sampler, steps, CFG, seed</td></tr><tr><th>Settings</th><td>steps 25, CFG 7, sampler Euler a, seed 1234, 512x512 (SD 1.5) or 1024x1024 (SDXL)</td></tr><tr><th>Expect</th><td>A sharp portrait. The same seed with the same settings reproduces the image.</td></tr></table><pre><code>Prompt: portrait of an elderly fisherman, dramatic lighting, 85mm photo, highly detailed
+Negative prompt: blurry, extra fingers, watermark, low quality</code></pre><p><b>Why it works / exam point:</b> CFG (classifier-free guidance) controls how strictly the image follows the prompt: low is loose and creative, very high is rigid and over-saturated. The seed fixes the starting noise.</p></div>
+<div class="card sp" data-t="img2img with denoising strength edit an existing picture input image: sketch.png
+prompt: a watercolour painting of the same scene
+denoising strength: 0.5"><h3>Img2Img with denoising strength</h3><table class="tbl"><tr><th>Technique</th><td>Edit an existing picture</td></tr><tr><th>Settings</th><td>denoising strength 0.4 (small change) ... 0.9 (big change)</td></tr><tr><th>Expect</th><td>The layout of the sketch with a watercolour look.</td></tr></table><pre><code>Input image: sketch.png
+Prompt: a watercolour painting of the same scene
+Denoising strength: 0.5</code></pre><p><b>Why it works / exam point:</b> Denoising strength is how much noise is added to the base image: low keeps it, high ignores it.</p></div>
+<div class="card sp" data-t="controlnet conditioning add structure control to sd prompt: a modern glass office building at dusk
+control image: line drawing of the building
+controlnet model: m-lsd (straight lines; best for architecture)"><h3>ControlNet conditioning</h3><table class="tbl"><tr><th>Technique</th><td>Add structure control to SD</td></tr><tr><th>Settings</th><td>one ControlNet model per condition</td></tr><tr><th>Expect</th><td>The building follows the drawn lines exactly.</td></tr></table><pre><code>Prompt: a modern glass office building at dusk
+Control image: line drawing of the building
+ControlNet model: M-LSD (straight lines; best for architecture)</code></pre><p><b>Why it works / exam point:</b> OpenPose copies a human pose, Depth keeps 3D layout, Scribble follows rough sketches, M-LSD suits straight lines.</p></div>
+<div class="card sp" data-t="text-to-video prompt shot description for a video model aerial shot of a fishing village at sunrise, slow dolly-in, gulls flying over the shoreline, soft ambient sound, cinematic, 8 seconds."><h3>Text-to-video prompt</h3><table class="tbl"><tr><th>Technique</th><td>Shot description for a video model</td></tr><tr><th>Settings</th><td>duration 5-8 s, 24 fps, aspect 16:9</td></tr><tr><th>Expect</th><td>A short clip with camera motion and consistent frames.</td></tr></table><pre><code>Aerial shot of a fishing village at sunrise, slow dolly-in, gulls flying over the shoreline, soft ambient sound, cinematic, 8 seconds.</code></pre><p><b>Why it works / exam point:</b> Video prompts add camera movement, duration and action. Video is harder than images because frames must stay consistent in time. Image-to-video uses the input image as the starting frame.</p></div>
+<div class="card sp" data-t="dall-e 3 through chatgpt the llm rewrites your prompt user: a cat in a spaceship.
+chatgpt&#x27;s rewritten prompt to dall-e 3: a fluffy orange tabby cat sitting at the controls of a futuristic spaceship cockpit, stars visible through the window, warm cinematic lighting."><h3>DALL-E 3 through ChatGPT</h3><table class="tbl"><tr><th>Technique</th><td>The LLM rewrites your prompt</td></tr><tr><th>Settings</th><td>(no settings: ChatGPT writes the final prompt)</td></tr><tr><th>Expect</th><td>A more detailed image than the user&#x27;s short prompt.</td></tr></table><pre><code>User: A cat in a spaceship.
+ChatGPT&#x27;s rewritten prompt to DALL-E 3: A fluffy orange tabby cat sitting at the controls of a futuristic spaceship cockpit, stars visible through the window, warm cinematic lighting.</code></pre><p><b>Why it works / exam point:</b> In ChatGPT the LLM, not the user, writes the final prompt sent to DALL-E 3.</p></div>
+<div class="card sp" data-t="llm-grounded diffusion llm plans a layout, diffusion paints it prompt to llm: place a red car left and a tree right on a street. return bounding boxes as json.
+then feed the boxes + caption to the diffusion model."><h3>LLM-grounded diffusion</h3><table class="tbl"><tr><th>Technique</th><td>LLM plans a layout, diffusion paints it</td></tr><tr><th>Settings</th><td>LLM outputs boxes for objects</td></tr><tr><th>Expect</th><td>Objects placed where the boxes say.</td></tr></table><pre><code>Prompt to LLM: Place a red car left and a tree right on a street. Return bounding boxes as JSON.
+Then feed the boxes + caption to the diffusion model.</code></pre><p><b>Why it works / exam point:</b> The LLM produces boxes for each object, not pixels.</p></div>
+<div class="card sp" data-t="gan training step (loss written out) generator vs discriminator d tries to output 1 for real, 0 for fake.   g tries to make d output 1 for fakes.
+d loss = -[log d(x) + log(1 - d(g(z)))]
+g loss = -log d(g(z))"><h3>GAN training step (loss written out)</h3><table class="tbl"><tr><th>Technique</th><td>Generator vs discriminator</td></tr><tr><th>Settings</th><td>alternate G and D updates</td></tr><tr><th>Expect</th><td>G&#x27;s fakes get harder to tell apart over time.</td></tr></table><pre><code>D tries to output 1 for real, 0 for fake.   G tries to make D output 1 for fakes.
+D loss = -[log D(x) + log(1 - D(G(z)))]
+G loss = -log D(G(z))</code></pre><p><b>Why it works / exam point:</b> Two networks compete. Diffusion models instead learn to reverse a noising process guided by a caption.</p></div>
+<div class="card sp" data-t="blog pipeline: interview prompt add unique opinions (information gain) you are an editor. before writing, ask me 5 questions about my own experience with {topic}.
+wait for my answers. then write the section using only my answers and the retrieved notes."><h3>Blog pipeline: interview prompt</h3><table class="tbl"><tr><th>Technique</th><td>Add unique opinions (information gain)</td></tr><tr><th>Settings</th><td>temperature 0.7</td></tr><tr><th>Expect</th><td>Questions first, a section that contains the author&#x27;s own points.</td></tr></table><pre><code>You are an editor. Before writing, ask me 5 questions about my own experience with {topic}.
+Wait for my answers. Then write the section using only my answers and the retrieved notes.</code></pre><p><b>Why it works / exam point:</b> The pipeline interviews the user to add unique opinions; a style test measures embedding distance to a reference text (lower = closer). OnlyStoreAIMemory keeps AI sections, not the retrieved documents.</p></div>
+</div></section></section><section class="tabpage" id="tab-cases" hidden><div class="hero"><div class="eyebrow">Exam tools</div><h1>Case studies</h1><p>The real Assignment 2 (19 Nov 2026) solved, how to answer, and a ready case-study paper. Unit 1 and 2 case studies from Assignment 1 are not added yet.</p></div>
 
 <section class="sec"><h2>Answering template</h2><div class="grid">
 <div class="card"><h3>1 · Read the data table</h3><p>Every table row is a clue: a failed query, a wrong answer, a setting. Quote the row you use.</p></div>
@@ -3731,6 +3981,7 @@ const TABS = [
   { id: 'models', t: 'Models and numbers', g: 'Exam tools', c: 'var(--home)' },
   { id: 'compare', t: 'Comparisons', g: 'Exam tools', c: 'var(--home)' },
   { id: 'quiz', t: 'Slide quizzes', g: 'Exam tools', c: 'var(--home)' },
+  { id: 'prompts', t: 'Sample prompts', g: 'Exam tools', c: 'var(--home)' },
   { id: 'qbank', t: 'Question bank', g: 'Exam tools', c: 'var(--home)' },
   { id: 'derivations', t: 'Derivations', g: 'Exam tools', c: 'var(--home)' },
   { id: 'cases', t: 'Case studies', g: 'Exam tools', c: 'var(--home)' },
@@ -4209,6 +4460,6 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 <script>document.addEventListener('click',e=>{const a=e.target.closest('a[data-jump]');if(!a)return;e.preventDefault();const t=document.getElementById(a.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth'});});</script>
-<script>document.addEventListener('input',e=>{if(e.target.id==='qq'){const q=e.target.value.toLowerCase();document.querySelectorAll('#tab-qbank .qitem').forEach(c=>{c.hidden=!!q&&!c.textContent.toLowerCase().includes(q);});document.querySelectorAll('#tab-qbank .qtopic').forEach(d=>{const any=[...d.querySelectorAll('.qitem')].some(x=>!x.hidden);d.hidden=!!q&&!any;if(q&&any)d.open=true;});return;}if(e.target.id==='cq'){const q=e.target.value.toLowerCase();document.querySelectorAll('#tab-compare .cmp').forEach(c=>{c.hidden=!!q&&!c.dataset.t.includes(q);});return;}if(e.target.id!=='mq')return;const q=e.target.value.toLowerCase();document.querySelectorAll('#tab-models tr').forEach((r,i)=>{if(r.querySelector('th'))return;r.hidden=q&&!r.textContent.toLowerCase().includes(q)});});</script>
+<script>document.addEventListener('input',e=>{if(e.target.id==='pq'){const q=e.target.value.toLowerCase();document.querySelectorAll('#tab-prompts .sp').forEach(c=>{c.hidden=!!q&&!c.dataset.t.includes(q);});return;}if(e.target.id==='qq'){const q=e.target.value.toLowerCase();document.querySelectorAll('#tab-qbank .qitem').forEach(c=>{c.hidden=!!q&&!c.textContent.toLowerCase().includes(q);});document.querySelectorAll('#tab-qbank .qtopic').forEach(d=>{const any=[...d.querySelectorAll('.qitem')].some(x=>!x.hidden);d.hidden=!!q&&!any;if(q&&any)d.open=true;});return;}if(e.target.id==='cq'){const q=e.target.value.toLowerCase();document.querySelectorAll('#tab-compare .cmp').forEach(c=>{c.hidden=!!q&&!c.dataset.t.includes(q);});return;}if(e.target.id!=='mq')return;const q=e.target.value.toLowerCase();document.querySelectorAll('#tab-models tr').forEach((r,i)=>{if(r.querySelector('th'))return;r.hidden=q&&!r.textContent.toLowerCase().includes(q)});});</script>
 <script>addEventListener('load',()=>{try{renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}});</script>
 </body></html>

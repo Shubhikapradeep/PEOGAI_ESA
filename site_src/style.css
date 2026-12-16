@@ -167,3 +167,5 @@ svg text{font-family:var(--f-body);fill:var(--ink)}
 .qitem{margin:.35rem 0 .35rem .6rem;border-left:3px solid var(--ac,var(--home));padding-left:.7rem}
 .qitem>summary{cursor:pointer;font-weight:600}.qans{margin-top:.4rem}.qans pre{overflow:auto}
 .qbq{padding:.3rem .7rem;line-height:1.5}.qtopic[hidden],.qitem[hidden]{display:none}
+
+.sp[hidden]{display:none}.sp pre{white-space:pre-wrap;overflow:auto;font-size:.85em}

@@ -18,6 +18,7 @@ const TABS = [
   { id: 'models', t: 'Models and numbers', g: 'Exam tools', c: 'var(--home)' },
   { id: 'compare', t: 'Comparisons', g: 'Exam tools', c: 'var(--home)' },
   { id: 'quiz', t: 'Slide quizzes', g: 'Exam tools', c: 'var(--home)' },
+  { id: 'prompts', t: 'Sample prompts', g: 'Exam tools', c: 'var(--home)' },
   { id: 'qbank', t: 'Question bank', g: 'Exam tools', c: 'var(--home)' },
   { id: 'derivations', t: 'Derivations', g: 'Exam tools', c: 'var(--home)' },
   { id: 'cases', t: 'Case studies', g: 'Exam tools', c: 'var(--home)' },
