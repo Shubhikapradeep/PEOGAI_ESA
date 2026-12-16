@@ -176,6 +176,30 @@ svg text{font-family:var(--f-body);fill:var(--ink)}
 .sp[hidden]{display:none}.sp pre{white-space:pre-wrap;overflow:auto;font-size:.85em}
 
 .kc[hidden]{display:none}.kc{margin:.7rem 0}.kc pre{overflow:auto;font-size:.82em;line-height:1.5}
+/* --- formatting fixes: no sideways overflow on small screens --- */
+html,body{overflow-x:hidden;max-width:100%}
+main,.tabpage,.part,.card,details{min-width:0}
+main svg,main img,.diagram svg{max-width:100%;height:auto}
+main pre,main code{max-width:100%}
+main pre{overflow-x:auto;white-space:pre}
+main table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+h1,h2,h3,p,li,summary{overflow-wrap:break-word}
+td,th{overflow-wrap:normal;word-break:normal}
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .partnav{position:static}
+  .partnav .pill{max-width:none;flex:1 1 140px}
+  .topbar{flex-wrap:wrap}.search{max-width:none}
+  main{padding-left:14px;padding-right:14px}
+}
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+.katex-display>.katex{white-space:nowrap}
+.hero input[type=search],.hero input[type=text],.hero .filter,#cq,#mq,#qq,#pq,#kq{margin-top:12px}
+main pre{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;line-height:1.5;tab-size:4}
+main pre code{display:block;background:none;border:0;padding:0;font-size:inherit;white-space:pre}
+.sp pre{white-space:pre-wrap}
+.sp pre code{white-space:pre-wrap}
+#cq,#mq,#qq,#pq,#kq{padding:9px 14px;line-height:1.3;height:auto;box-sizing:border-box;max-width:100%}
 </style></head><body>
 <div class="app"><nav class="rail" id="rail" aria-label="Sections"></nav><main>
 <div class="topbar"><label class="search"><input id="gsearch" type="search" placeholder="Search keywords, press Enter" aria-label="Search keywords"></label></div>
