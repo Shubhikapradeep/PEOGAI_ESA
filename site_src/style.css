@@ -169,3 +169,5 @@ svg text{font-family:var(--f-body);fill:var(--ink)}
 .qbq{padding:.3rem .7rem;line-height:1.5}.qtopic[hidden],.qitem[hidden]{display:none}
 
 .sp[hidden]{display:none}.sp pre{white-space:pre-wrap;overflow:auto;font-size:.85em}
+
+.kc[hidden]{display:none}.kc{margin:.7rem 0}.kc pre{overflow:auto;font-size:.82em;line-height:1.5}

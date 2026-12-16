@@ -1,0 +1,1077 @@
+<div class="hero"><div class="eyebrow">Exam tools</div><h1>Code</h1><p>50 code examples, starting with how to <b>define your own LangChain tool</b> (and your own callback, memory, loader, parser, DSPy signature and AdalFlow component), then each unit's code. <span class="pill">slide</span> = the code is on the slides (the deck and slide number are in the note), <span class="pill">added</span> = standard code I wrote that is not on the slides. LangChain, DSPy and diffusers change often: the slide versions use the older imports shown on the slides, so check the current docs before running them. None of this code was run here (I only checked that it parses as valid Python).</p><label class="search" style="max-width:420px"><input id="kq" type="search" placeholder="Filter code (for example Tool, FAISS, memory)" aria-label="Filter code"></label><div class="toc"><a href="#code" data-jump="cd-own">Build your own (15)</a><a href="#code" data-jump="cd-u1">Unit 1 (5)</a><a href="#code" data-jump="cd-u2">Unit 2 (10)</a><a href="#code" data-jump="cd-u3">Unit 3 (16)</a><a href="#code" data-jump="cd-u4">Unit 4 (4)</a></div></div>
+<section class="sec" id="cd-own" style="--ac:var(--u3)"><h2>Build your own: tools, callbacks, memory, loaders, parsers, DSPy and AdalFlow components</h2>
+<div class="card kc" data-t="define your own tool: tool.from_function (slide version) def count_characters_in_string(string):
+    return len(string)
+
+tools = [tool.from_function(
+    func=count_characters_in_string,
+    name=&quot;count characters in a text string&quot;,
+    description=&quot;count the number of characters in a text string&quot;)]
+
+prompt = hub.pull(&quot;hwchase17/react&quot;)                 # ready-made react prompt
+agent = create_react_agent(model, tools, prompt)     # llm + tools + prompt
+agent_executor = agentexecutor(agent=agent, tools=tools, verbose=true)
+agent_executor.invoke({&quot;input&quot;: &#x27;how many characters are in the word &quot;supercalifragilisticexpialidocious&quot;?&#x27;})
+# thought -&gt; action -&gt; observation: 34 -&gt; final answer: 34"><h3>Define your own tool: Tool.from_function (slide version) <span class="pill">slide</span></h3><p>Wrap any Python function with a name and a description. The LLM reads the description to decide when to call it. Source: Unit 3 Agents with Tools deck, slide 24.</p><pre><code>def count_characters_in_string(string):
+    return len(string)
+
+tools = [Tool.from_function(
+    func=count_characters_in_string,
+    name=&quot;Count Characters in a text string&quot;,
+    description=&quot;Count the number of characters in a text string&quot;)]
+
+prompt = hub.pull(&quot;hwchase17/react&quot;)                 # ready-made ReAct prompt
+agent = create_react_agent(model, tools, prompt)     # LLM + tools + prompt
+agent_executor = AgentExecutor(agent=agent, tools=tools, verbose=True)
+agent_executor.invoke({&quot;input&quot;: &#x27;How many characters are in the word &quot;supercalifragilisticexpialidocious&quot;?&#x27;})
+# Thought -&gt; Action -&gt; Observation: 34 -&gt; Final Answer: 34</code></pre></div>
+<div class="card kc" data-t="define your own tool: @tool decorator from langchain_core.tools import tool
+
+@tool
+def count_characters(text: str) -&gt; int:
+    &quot;&quot;&quot;count the number of characters in a text string.&quot;&quot;&quot;
+    return len(text)
+
+print(count_characters.name)          # count_characters
+print(count_characters.description)   # count the number of characters in a text string.
+print(count_characters.invoke({&quot;text&quot;: &quot;hello&quot;}))   # 5"><h3>Define your own tool: @tool decorator <span class="pill">added</span></h3><p>Shortest way in current LangChain. The function name becomes the tool name, the docstring becomes the description, and the type hints become the argument schema. Not on the slides.</p><pre><code>from langchain_core.tools import tool
+
+@tool
+def count_characters(text: str) -&gt; int:
+    &quot;&quot;&quot;Count the number of characters in a text string.&quot;&quot;&quot;
+    return len(text)
+
+print(count_characters.name)          # count_characters
+print(count_characters.description)   # Count the number of characters in a text string.
+print(count_characters.invoke({&quot;text&quot;: &quot;hello&quot;}))   # 5</code></pre></div>
+<div class="card kc" data-t="define your own tool: structuredtool with a schema from pydantic import basemodel, field
+from langchain_core.tools import structuredtool
+
+class areainput(basemodel):
+    length: float = field(description=&quot;length in cm&quot;)
+    width: float = field(description=&quot;width in cm&quot;)
+
+def area(length: float, width: float) -&gt; float:
+    return length * width
+
+area_tool = structuredtool.from_function(
+    func=area, name=&quot;rectangle_area&quot;,
+    description=&quot;area of a rectangle in square cm&quot;,
+    args_schema=areainput)
+area_tool.invoke({&quot;length&quot;: 4, &quot;width&quot;: 2.5})   # 10.0"><h3>Define your own tool: StructuredTool with a schema <span class="pill">added</span></h3><p>Use when the tool takes several typed arguments. The Pydantic schema tells the LLM what to pass.</p><pre><code>from pydantic import BaseModel, Field
+from langchain_core.tools import StructuredTool
+
+class AreaInput(BaseModel):
+    length: float = Field(description=&quot;length in cm&quot;)
+    width: float = Field(description=&quot;width in cm&quot;)
+
+def area(length: float, width: float) -&gt; float:
+    return length * width
+
+area_tool = StructuredTool.from_function(
+    func=area, name=&quot;rectangle_area&quot;,
+    description=&quot;Area of a rectangle in square cm&quot;,
+    args_schema=AreaInput)
+area_tool.invoke({&quot;length&quot;: 4, &quot;width&quot;: 2.5})   # 10.0</code></pre></div>
+<div class="card kc" data-t="define your own tool: subclass basetool from langchain_core.tools import basetool
+
+class wordcount(basetool):
+    name: str = &quot;word_count&quot;
+    description: str = &quot;count the words in a piece of text&quot;
+
+    def _run(self, text: str) -&gt; int:
+        return len(text.split())
+
+wordcount().invoke({&quot;text&quot;: &quot;to be or not to be&quot;})   # 6"><h3>Define your own tool: subclass BaseTool <span class="pill">added</span></h3><p>Full control: add state, async support or error handling.</p><pre><code>from langchain_core.tools import BaseTool
+
+class WordCount(BaseTool):
+    name: str = &quot;word_count&quot;
+    description: str = &quot;Count the words in a piece of text&quot;
+
+    def _run(self, text: str) -&gt; int:
+        return len(text.split())
+
+WordCount().invoke({&quot;text&quot;: &quot;to be or not to be&quot;})   # 6</code></pre></div>
+<div class="card kc" data-t="mix custom and prepackaged tools (search + calculator) def google_search(query: str) -&gt; str:
+    return &quot;james phoenix is 31 years old.&quot;       # stub; a real tool would call a search api
+
+tools = [
+    tool(func=llm_math_chain.run, name=&quot;calculator&quot;,
+         description=&quot;useful for when you need to answer math questions&quot;),
+    tool(func=google_search, name=&quot;google_search&quot;,
+         description=&quot;useful for when you need to search google...&quot;)]
+
+agent = create_openai_functions_agent(llm=model, tools=tools, prompt=prompt)
+agent_executor = agentexecutor(agent=agent, tools=tools, verbose=true)
+agent_executor.invoke({&quot;input&quot;: &quot;task: google search for james phoenix&#x27;s age. then square it.&quot;})
+# &#x27;james phoenix is 31 years old. squaring his age, we get 961.&#x27;"><h3>Mix custom and prepackaged tools (search + calculator) <span class="pill">slide</span></h3><p>The agent calls google_search first, then the Calculator. Source: Unit 3 Agents with Tools deck, slide 27.</p><pre><code>def google_search(query: str) -&gt; str:
+    return &quot;James Phoenix is 31 years old.&quot;       # stub; a real tool would call a search API
+
+tools = [
+    Tool(func=llm_math_chain.run, name=&quot;Calculator&quot;,
+         description=&quot;useful for when you need to answer math questions&quot;),
+    Tool(func=google_search, name=&quot;google_search&quot;,
+         description=&quot;useful for when you need to search google...&quot;)]
+
+agent = create_openai_functions_agent(llm=model, tools=tools, prompt=prompt)
+agent_executor = AgentExecutor(agent=agent, tools=tools, verbose=True)
+agent_executor.invoke({&quot;input&quot;: &quot;Task: Google search for James Phoenix&#x27;s age. Then square it.&quot;})
+# &#x27;James Phoenix is 31 years old. Squaring his age, we get 961.&#x27;</code></pre></div>
+<div class="card kc" data-t="openai function-calling agent llm_math_chain = llmmathchain.from_llm(llm=model, verbose=true)
+prompt = hub.pull(&quot;hwchase17/openai-functions-agent&quot;)
+tools = [tool(name=&quot;calculator&quot;, func=llm_math_chain.run,
+              description=&quot;useful for math questions&quot;, return_direct=true)]
+
+agent = create_openai_functions_agent(llm=model, tools=tools, prompt=prompt)
+agentexecutor(agent=agent, tools=tools).invoke({&quot;input&quot;: &quot;what is 5 + 5?&quot;})   # 10"><h3>OpenAI function-calling agent <span class="pill">slide</span></h3><p>The model is fine-tuned to output JSON function calls instead of ReAct text that must be parsed. Source: Unit 3 Agents with Tools deck, slide 26.</p><pre><code>llm_math_chain = LLMMathChain.from_llm(llm=model, verbose=True)
+prompt = hub.pull(&quot;hwchase17/openai-functions-agent&quot;)
+tools = [Tool(name=&quot;Calculator&quot;, func=llm_math_chain.run,
+              description=&quot;useful for math questions&quot;, return_direct=True)]
+
+agent = create_openai_functions_agent(llm=model, tools=tools, prompt=prompt)
+AgentExecutor(agent=agent, tools=tools).invoke({&quot;input&quot;: &quot;What is 5 + 5?&quot;})   # 10</code></pre></div>
+<div class="card kc" data-t="bind tools to a chat model directly model_with_tools = model.bind_tools([count_characters, area_tool])
+msg = model_with_tools.invoke(&quot;what is the area of a 4 by 2.5 rectangle?&quot;)
+print(msg.tool_calls)
+# [{&#x27;name&#x27;: &#x27;rectangle_area&#x27;, &#x27;args&#x27;: {&#x27;length&#x27;: 4, &#x27;width&#x27;: 2.5}, &#x27;id&#x27;: &#x27;...&#x27;}]
+result = area_tool.invoke(msg.tool_calls[0][&quot;args&quot;])"><h3>Bind tools to a chat model directly <span class="pill">added</span></h3><p>The slides list bind_tools as a chat-model method. The model returns tool_calls; your code runs them.</p><pre><code>model_with_tools = model.bind_tools([count_characters, area_tool])
+msg = model_with_tools.invoke(&quot;What is the area of a 4 by 2.5 rectangle?&quot;)
+print(msg.tool_calls)
+# [{&#x27;name&#x27;: &#x27;rectangle_area&#x27;, &#x27;args&#x27;: {&#x27;length&#x27;: 4, &#x27;width&#x27;: 2.5}, &#x27;id&#x27;: &#x27;...&#x27;}]
+result = area_tool.invoke(msg.tool_calls[0][&quot;args&quot;])</code></pre></div>
+<div class="card kc" data-t="define your own callback handler from langchain_core.callbacks import basecallbackhandler
+
+class toollogger(basecallbackhandler):
+    def on_tool_start(self, serialized, input_str, **kwargs):
+        print(&quot;tool start:&quot;, serialized.get(&quot;name&quot;), input_str)
+    def on_tool_end(self, output, **kwargs):
+        print(&quot;tool end:&quot;, output)
+    def on_tool_error(self, error, **kwargs):
+        print(&quot;tool error:&quot;, error)
+
+# attach to one request (request-specific):
+agent_executor.invoke({&quot;input&quot;: &quot;...&quot;}, {&quot;callbacks&quot;: [toollogger()]})
+# or to every call on this object (constructor / global):
+agent_executor = agentexecutor(agent=agent, tools=tools, callbacks=[toollogger()])"><h3>Define your own callback handler <span class="pill">added</span></h3><p>Capture only tool starts, ends and errors instead of printing everything with verbose=True. The slides cover StdOutCallbackHandler and where callbacks can be attached.</p><pre><code>from langchain_core.callbacks import BaseCallbackHandler
+
+class ToolLogger(BaseCallbackHandler):
+    def on_tool_start(self, serialized, input_str, **kwargs):
+        print(&quot;TOOL START:&quot;, serialized.get(&quot;name&quot;), input_str)
+    def on_tool_end(self, output, **kwargs):
+        print(&quot;TOOL END:&quot;, output)
+    def on_tool_error(self, error, **kwargs):
+        print(&quot;TOOL ERROR:&quot;, error)
+
+# attach to ONE request (request-specific):
+agent_executor.invoke({&quot;input&quot;: &quot;...&quot;}, {&quot;callbacks&quot;: [ToolLogger()]})
+# or to every call on this object (constructor / global):
+agent_executor = AgentExecutor(agent=agent, tools=tools, callbacks=[ToolLogger()])</code></pre></div>
+<div class="card kc" data-t="define your own memory class (onlystoreaimemory) class onlystoreaimemory(conversationsummarybuffermemory):
+    def save_context(self, inputs, outputs) -&gt; none:
+        input_str, output_str = self._get_input_output(inputs, outputs)
+        self.chat_memory.add_ai_message(output_str)
+# memory holds what the model already wrote, not what it read."><h3>Define your own memory class (OnlyStoreAIMemory) <span class="pill">slide</span></h3><p>Stores only AI-written text so retrieved documents do not bloat the history. Source: Unit 4 Building AI apps deck, slide 15.</p><pre><code>class OnlyStoreAIMemory(ConversationSummaryBufferMemory):
+    def save_context(self, inputs, outputs) -&gt; None:
+        input_str, output_str = self._get_input_output(inputs, outputs)
+        self.chat_memory.add_ai_message(output_str)
+# Memory holds what the model already wrote, not what it read.</code></pre></div>
+<div class="card kc" data-t="define your own document loader (subclass chromiumloader) class chromiumloader(asyncchromiumloader):
+    async def load(self):
+        raw_text = [await self.ascrape_playwright(url) for url in self.urls]
+        return [document(page_content=text) for text in raw_text]
+
+loader = chromiumloader(urls)
+docs = await loader.load()"><h3>Define your own document loader (subclass ChromiumLoader) <span class="pill">slide</span></h3><p>Scrape many pages asynchronously in a real Chrome browser. Source: Unit 4 Building AI apps deck, slide 9.</p><pre><code>class ChromiumLoader(AsyncChromiumLoader):
+    async def load(self):
+        raw_text = [await self.ascrape_playwright(url) for url in self.urls]
+        return [Document(page_content=text) for text in raw_text]
+
+loader = ChromiumLoader(urls)
+docs = await loader.load()</code></pre></div>
+<div class="card kc" data-t="define your own output parser from langchain_core.output_parsers import baseoutputparser
+
+class commalist(baseoutputparser[list[str]]):
+    def parse(self, text: str) -&gt; list[str]:
+        return [t.strip() for t in text.split(&quot;,&quot;) if t.strip()]
+
+chain = prompt | model | commalist()
+chain.invoke({&quot;topic&quot;: &quot;fruits&quot;})     # [&#x27;apple&#x27;, &#x27;banana&#x27;, &#x27;mango&#x27;]"><h3>Define your own output parser <span class="pill">added</span></h3><p>Turn raw model text into the Python object your code needs.</p><pre><code>from langchain_core.output_parsers import BaseOutputParser
+
+class CommaList(BaseOutputParser[list[str]]):
+    def parse(self, text: str) -&gt; list[str]:
+        return [t.strip() for t in text.split(&quot;,&quot;) if t.strip()]
+
+chain = prompt | model | CommaList()
+chain.invoke({&quot;topic&quot;: &quot;fruits&quot;})     # [&#x27;apple&#x27;, &#x27;banana&#x27;, &#x27;mango&#x27;]</code></pre></div>
+<div class="card kc" data-t="define your own step inside an lcel chain from langchain_core.runnables import runnablelambda
+
+def shout(text: str) -&gt; str:
+    return text.upper()
+
+chain = prompt | model | stroutputparser() | runnablelambda(shout)"><h3>Define your own step inside an LCEL chain <span class="pill">slide</span></h3><p>RunnableLambda turns any function into a chain step. Source: Unit 3 Memory deck, slide 15 (used to load memory).</p><pre><code>from langchain_core.runnables import RunnableLambda
+
+def shout(text: str) -&gt; str:
+    return text.upper()
+
+chain = prompt | model | StrOutputParser() | RunnableLambda(shout)</code></pre></div>
+<div class="card kc" data-t="define your own structured output (pydantic) class subheading(basemodel):
+    title: str
+
+class blogoutline(basemodel):
+    title: str
+    sub_headings: list[subheading]
+
+# lcel chain: prompt -&gt; model -&gt; parser
+self.outline_chain = (self.chat_prompt
+                      | chatopenai(...)
+                      | self.parser)      # returns a blogoutline object"><h3>Define your own structured output (Pydantic) <span class="pill">slide</span></h3><p>A Pydantic model makes the parser return an object, so the next chain can use it directly. Source: Unit 4 Building AI apps deck, slide 12.</p><pre><code>class SubHeading(BaseModel):
+    title: str
+
+class BlogOutline(BaseModel):
+    title: str
+    sub_headings: List[SubHeading]
+
+# LCEL chain: prompt -&gt; model -&gt; parser
+self.outline_chain = (self.chat_prompt
+                      | ChatOpenAI(...)
+                      | self.parser)      # returns a BlogOutline object</code></pre></div>
+<div class="card kc" data-t="define your own dspy signature, module use and metric class sentiment(dspy.signature):
+    &#x27;&#x27;&#x27;classify the sentiment of a sentence&#x27;&#x27;&#x27;
+    sentence = dspy.inputfield()
+    sentiment = dspy.outputfield(desc=&#x27;positive, negative, or neutral&#x27;)
+
+classify = dspy.predict(sentiment)
+result = classify(sentence=&quot;i am in awe of the odyssey by christopher nolan...&quot;)
+print(result.sentiment)       # e.g. positive
+
+def exact_match(example, pred, trace=none):        # your own metric
+    return example.solution.strip().lower() in pred.solution.strip().lower()"><h3>Define your own DSPy signature, module use and metric <span class="pill">slide</span></h3><p>Declare inputs and outputs; the optimiser finds the prompt. Source: Unit 3 DSPy deck, slides 63-71.</p><pre><code>class Sentiment(dspy.Signature):
+    &#x27;&#x27;&#x27;Classify the sentiment of a sentence&#x27;&#x27;&#x27;
+    sentence = dspy.InputField()
+    sentiment = dspy.OutputField(desc=&#x27;positive, negative, or neutral&#x27;)
+
+classify = dspy.Predict(Sentiment)
+result = classify(sentence=&quot;I am in awe of the Odyssey by Christopher Nolan...&quot;)
+print(result.sentiment)       # e.g. positive
+
+def exact_match(example, pred, trace=None):        # your own metric
+    return example.solution.strip().lower() in pred.solution.strip().lower()</code></pre></div>
+<div class="card kc" data-t="define your own adalflow component (pipeline) class summarizethenclassify(af.component):
+    def __init__(self):
+        super().__init__()
+        self.summarizer = generator(model_client=model_client, model_kwargs=model_kwargs,
+                                    template=&quot;summarize in one sentence: {{text}}&quot;)
+        self.classifier = generator(model_client=model_client, model_kwargs=model_kwargs,
+                                    template=template)
+    def call(self, text):
+        summary = self.summarizer(prompt_kwargs={&quot;text&quot;: text})
+        return self.classifier(prompt_kwargs={&quot;sentence&quot;: summary.data})
+
+pipeline = summarizethenclassify()
+print(pipeline(text=input(&quot;enter some text: &quot;)).data)"><h3>Define your own AdalFlow component (pipeline) <span class="pill">slide</span></h3><p>Two Generators joined in one Component. Source: Unit 3 AdalFlow deck, slides 69-70.</p><pre><code>class SummarizeThenClassify(af.Component):
+    def __init__(self):
+        super().__init__()
+        self.summarizer = Generator(model_client=model_client, model_kwargs=model_kwargs,
+                                    template=&quot;Summarize in one sentence: {{text}}&quot;)
+        self.classifier = Generator(model_client=model_client, model_kwargs=model_kwargs,
+                                    template=template)
+    def call(self, text):
+        summary = self.summarizer(prompt_kwargs={&quot;text&quot;: text})
+        return self.classifier(prompt_kwargs={&quot;sentence&quot;: summary.data})
+
+pipeline = SummarizeThenClassify()
+print(pipeline(text=input(&quot;Enter some text: &quot;)).data)</code></pre></div>
+</section>
+<section class="sec" id="cd-u1" style="--ac:var(--u1)"><h2>Unit 1: sampling, attention, positional encoding, embeddings</h2>
+<div class="card kc" data-t="softmax with temperature, top-k and top-p import numpy as np
+
+def softmax(z, t=1.0):
+    z = np.array(z) / t
+    e = np.exp(z - z.max())
+    return e / e.sum()
+
+def top_k(p, k):
+    keep = np.argsort(p)[-k:]
+    q = np.zeros_like(p); q[keep] = p[keep]
+    return q / q.sum()
+
+def top_p(p, p):
+    idx = np.argsort(p)[::-1]
+    cum = np.cumsum(p[idx])
+    cut = np.searchsorted(cum, p) + 1           # smallest set whose cumulative prob reaches p
+    q = np.zeros_like(p); q[idx[:cut]] = p[idx[:cut]]
+    return q / q.sum()
+
+logits = [2.0, 1.0, 0.1]
+print(softmax(logits, t=1.0))     # [0.659 0.242 0.099]
+print(softmax(logits, t=0.5))     # sharper
+print(softmax(logits, t=2.0))     # flatter"><h3>Softmax with temperature, Top-K and Top-P <span class="pill">added</span></h3><p>Shows the sampling ideas from Lecture 2 in code. Written by me, not on the slides.</p><pre><code>import numpy as np
+
+def softmax(z, T=1.0):
+    z = np.array(z) / T
+    e = np.exp(z - z.max())
+    return e / e.sum()
+
+def top_k(p, k):
+    keep = np.argsort(p)[-k:]
+    q = np.zeros_like(p); q[keep] = p[keep]
+    return q / q.sum()
+
+def top_p(p, P):
+    idx = np.argsort(p)[::-1]
+    cum = np.cumsum(p[idx])
+    cut = np.searchsorted(cum, P) + 1           # smallest set whose cumulative prob reaches P
+    q = np.zeros_like(p); q[idx[:cut]] = p[idx[:cut]]
+    return q / q.sum()
+
+logits = [2.0, 1.0, 0.1]
+print(softmax(logits, T=1.0))     # [0.659 0.242 0.099]
+print(softmax(logits, T=0.5))     # sharper
+print(softmax(logits, T=2.0))     # flatter</code></pre></div>
+<div class="card kc" data-t="scaled dot-product attention import numpy as np
+
+def attention(q, k, v, mask=none):
+    d_k = q.shape[-1]
+    scores = q @ k.t / np.sqrt(d_k)
+    if mask is not none:
+        scores = np.where(mask, scores, -1e9)     # masked self-attention (decoder)
+    w = np.exp(scores - scores.max(axis=-1, keepdims=true))
+    w = w / w.sum(axis=-1, keepdims=true)
+    return w @ v, w
+
+n = 4
+causal = np.tril(np.ones((n, n), dtype=bool))      # token i sees tokens &lt;= i"><h3>Scaled dot-product attention <span class="pill">added</span></h3><p>Attention(Q,K,V) = softmax(QK^T / sqrt(d_k)) V, with an optional causal mask.</p><pre><code>import numpy as np
+
+def attention(Q, K, V, mask=None):
+    d_k = Q.shape[-1]
+    scores = Q @ K.T / np.sqrt(d_k)
+    if mask is not None:
+        scores = np.where(mask, scores, -1e9)     # masked self-attention (decoder)
+    w = np.exp(scores - scores.max(axis=-1, keepdims=True))
+    w = w / w.sum(axis=-1, keepdims=True)
+    return w @ V, w
+
+n = 4
+causal = np.tril(np.ones((n, n), dtype=bool))      # token i sees tokens &lt;= i</code></pre></div>
+<div class="card kc" data-t="sinusoidal positional encoding import numpy as np
+
+def positional_encoding(max_len, d):
+    pe = np.zeros((max_len, d))
+    pos = np.arange(max_len)[:, none]
+    i = np.arange(0, d, 2)[none, :]
+    angle = pos / (10000 ** (i / d))
+    pe[:, 0::2] = np.sin(angle)
+    pe[:, 1::2] = np.cos(angle)
+    return pe
+
+print(positional_encoding(4, 4).round(3))"><h3>Sinusoidal positional encoding <span class="pill">added</span></h3><p>PE(pos,2i) = sin(pos / 10000^(2i/d)), PE(pos,2i+1) = cos(pos / 10000^(2i/d)).</p><pre><code>import numpy as np
+
+def positional_encoding(max_len, d):
+    pe = np.zeros((max_len, d))
+    pos = np.arange(max_len)[:, None]
+    i = np.arange(0, d, 2)[None, :]
+    angle = pos / (10000 ** (i / d))
+    pe[:, 0::2] = np.sin(angle)
+    pe[:, 1::2] = np.cos(angle)
+    return pe
+
+print(positional_encoding(4, 4).round(3))</code></pre></div>
+<div class="card kc" data-t="cosine similarity and token counting import numpy as np, tiktoken
+
+def cosine(a, b):
+    a, b = np.array(a), np.array(b)
+    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
+
+print(round(cosine([0.80, 0.40], [0.70, 0.55]), 3))      # 0.98 (the slide example)
+
+enc = tiktoken.encoding_for_model(&quot;gpt-4&quot;)
+print(len(enc.encode(&quot;prompt engineering is fun.&quot;)))       # token count, not word count"><h3>Cosine similarity and token counting <span class="pill">added</span></h3><p>Used for embeddings (Unit 1) and vector search (Unit 3).</p><pre><code>import numpy as np, tiktoken
+
+def cosine(a, b):
+    a, b = np.array(a), np.array(b)
+    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
+
+print(round(cosine([0.80, 0.40], [0.70, 0.55]), 3))      # 0.98 (the slide example)
+
+enc = tiktoken.encoding_for_model(&quot;gpt-4&quot;)
+print(len(enc.encode(&quot;Prompt engineering is fun.&quot;)))       # token count, not word count</code></pre></div>
+<div class="card kc" data-t="call a chat model with sampling settings from openai import openai
+client = openai()
+resp = client.chat.completions.create(
+    model=&quot;gpt-4&quot;,
+    messages=[{&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;you are a concise tutor.&quot;},
+              {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;explain top-p sampling in 2 lines.&quot;}],
+    temperature=0.2,
+    top_p=0.9,
+    max_tokens=120)
+print(resp.choices[0].message.content)"><h3>Call a chat model with sampling settings <span class="pill">added</span></h3><p>Where temperature, top_p and max tokens go in an API call.</p><pre><code>from openai import OpenAI
+client = OpenAI()
+resp = client.chat.completions.create(
+    model=&quot;gpt-4&quot;,
+    messages=[{&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;You are a concise tutor.&quot;},
+              {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Explain top-p sampling in 2 lines.&quot;}],
+    temperature=0.2,
+    top_p=0.9,
+    max_tokens=120)
+print(resp.choices[0].message.content)</code></pre></div>
+</section>
+<section class="sec" id="cd-u2" style="--ac:var(--u2)"><h2>Unit 2: structured output, chunking, LangChain basics</h2>
+<div class="card kc" data-t="parse llm json and write a csv import json, csv
+
+llm_response = &#x27;&#x27;&#x27;
+[
+{&quot;id&quot;: 1, &quot;name&quot;: &quot;alice&quot;, &quot;department&quot;: &quot;hr&quot;, &quot;salary&quot;: 50000},
+{&quot;id&quot;: 2, &quot;name&quot;: &quot;bob&quot;, &quot;department&quot;: &quot;it&quot;, &quot;salary&quot;: 60000},
+{&quot;id&quot;: 3, &quot;name&quot;: &quot;charlie&quot;, &quot;department&quot;: &quot;finance&quot;, &quot;salary&quot;: 55000}
+]
+&#x27;&#x27;&#x27;
+employees = json.loads(llm_response)          # fails if the model added commentary
+
+with open(&quot;employees.csv&quot;, &quot;w&quot;, newline=&quot;&quot;) as csvfile:
+    fieldnames = [&quot;id&quot;, &quot;name&quot;, &quot;department&quot;, &quot;salary&quot;]
+    writer = csv.dictwriter(csvfile, fieldnames=fieldnames)
+    writer.writeheader()
+    writer.writerows(employees)"><h3>Parse LLM JSON and write a CSV <span class="pill">slide</span></h3><p>Source: Unit 2 Lec 1 (Structured Outputs), slide 14.</p><pre><code>import json, csv
+
+llm_response = &#x27;&#x27;&#x27;
+[
+{&quot;id&quot;: 1, &quot;name&quot;: &quot;Alice&quot;, &quot;department&quot;: &quot;HR&quot;, &quot;salary&quot;: 50000},
+{&quot;id&quot;: 2, &quot;name&quot;: &quot;Bob&quot;, &quot;department&quot;: &quot;IT&quot;, &quot;salary&quot;: 60000},
+{&quot;id&quot;: 3, &quot;name&quot;: &quot;Charlie&quot;, &quot;department&quot;: &quot;Finance&quot;, &quot;salary&quot;: 55000}
+]
+&#x27;&#x27;&#x27;
+employees = json.loads(llm_response)          # fails if the model added commentary
+
+with open(&quot;employees.csv&quot;, &quot;w&quot;, newline=&quot;&quot;) as csvfile:
+    fieldnames = [&quot;id&quot;, &quot;name&quot;, &quot;department&quot;, &quot;salary&quot;]
+    writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
+    writer.writeheader()
+    writer.writerows(employees)</code></pre></div>
+<div class="card kc" data-t="majority-vote classification base_template = &quot;&quot;&quot;
+given the statement, classify it as either &quot;compliment&quot;, &quot;complaint&quot;, or &quot;neutral&quot;:
+1. &quot;the sun is shining.&quot; - neutral
+2. &quot;your support team is fantastic!&quot; - compliment
+3. &quot;i had a terrible experience with your software.&quot; - complaint
+you must follow the following principles:
+- only return the single classification word.
+- perform the classification on the text enclosed within &#x27;&#x27;&#x27; delimiters.
+&#x27;&#x27;&#x27;{content}&#x27;&#x27;&#x27;
+classification:  &quot;&quot;&quot;
+
+responses = []
+for i in range(0, 3):
+    response = client.chat.completions.create(
+        model=&quot;gpt-4&quot;,
+        messages=[{&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: base_template.format(content=&quot;...&quot;)}])
+    responses.append(response.choices[0].message.content.strip())
+
+def most_frequent_classification(responses):
+    count_dict = {}
+    for classification in responses:
+        count_dict[classification] = count_dict.get(classification, 0) + 1
+    return max(count_dict, key=count_dict.get)"><h3>Majority-vote classification <span class="pill">slide</span></h3><p>Run the same prompt several times and take the most common label. Source: Unit 2 Lec 4 (Prompting Tactics + Classification), slides 25-26.</p><pre><code>base_template = &quot;&quot;&quot;
+Given the statement, classify it as either &quot;Compliment&quot;, &quot;Complaint&quot;, or &quot;Neutral&quot;:
+1. &quot;The sun is shining.&quot; - Neutral
+2. &quot;Your support team is fantastic!&quot; - Compliment
+3. &quot;I had a terrible experience with your software.&quot; - Complaint
+You must follow the following principles:
+- Only return the single classification word.
+- Perform the classification on the text enclosed within &#x27;&#x27;&#x27; delimiters.
+&#x27;&#x27;&#x27;{content}&#x27;&#x27;&#x27;
+Classification:  &quot;&quot;&quot;
+
+responses = []
+for i in range(0, 3):
+    response = client.chat.completions.create(
+        model=&quot;gpt-4&quot;,
+        messages=[{&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: base_template.format(content=&quot;...&quot;)}])
+    responses.append(response.choices[0].message.content.strip())
+
+def most_frequent_classification(responses):
+    count_dict = {}
+    for classification in responses:
+        count_dict[classification] = count_dict.get(classification, 0) + 1
+    return max(count_dict, key=count_dict.get)</code></pre></div>
+<div class="card kc" data-t="local model with ollama in langchain from langchain_community.chat_models import chatollama
+
+llm = chatollama(model=&quot;llama3&quot;)
+print(llm.invoke(&quot;hello from langchain&quot;))
+# ollama serves an api at http://localhost:11434 and langchain connects to it automatically."><h3>Local model with Ollama in LangChain <span class="pill">slide</span></h3><p>Source: Unit 2 Lec 5 (Text Generation with LangChain), slide 19.</p><pre><code>from langchain_community.chat_models import ChatOllama
+
+llm = ChatOllama(model=&quot;llama3&quot;)
+print(llm.invoke(&quot;Hello from LangChain&quot;))
+# Ollama serves an API at http://localhost:11434 and LangChain connects to it automatically.</code></pre></div>
+<div class="card kc" data-t="prompt template + model chain, batch and parallel runs from langchain_core.prompts import chatprompttemplate
+from langchain_core.runnables import runnableconfig
+
+prompt = chatprompttemplate.from_template(&quot;write a short note about {topic} in {language}.&quot;)
+chain = prompt | model                                # prompt first, then model
+
+chain.invoke({&quot;topic&quot;: &quot;monsoon&quot;, &quot;language&quot;: &quot;english&quot;})
+chain.batch([{&quot;topic&quot;: t, &quot;language&quot;: &quot;english&quot;} for t in [&quot;rain&quot;, &quot;tea&quot;, &quot;trains&quot;]],
+            config=runnableconfig(max_concurrency=5))"><h3>Prompt template + model chain, batch and parallel runs <span class="pill">slide</span></h3><p>Placeholders such as {topic} are filled at run time. The slide quiz notes: prompt | model works, model | prompt errors. .batch() runs many inputs in parallel; RunnableConfig(max_concurrency=5) limits parallel tasks.</p><pre><code>from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import RunnableConfig
+
+prompt = ChatPromptTemplate.from_template(&quot;Write a short note about {topic} in {language}.&quot;)
+chain = prompt | model                                # prompt first, then model
+
+chain.invoke({&quot;topic&quot;: &quot;monsoon&quot;, &quot;language&quot;: &quot;English&quot;})
+chain.batch([{&quot;topic&quot;: t, &quot;language&quot;: &quot;English&quot;} for t in [&quot;rain&quot;, &quot;tea&quot;, &quot;trains&quot;]],
+            config=RunnableConfig(max_concurrency=5))</code></pre></div>
+<div class="card kc" data-t="structured output and parsers from pydantic import basemodel
+from langchain_core.output_parsers import pydanticoutputparser, stroutputparser
+
+class review(basemodel):
+    label: str
+    confidence: float
+
+# 1) ask the model for the schema
+structured = model.with_structured_output(review)
+structured.invoke(&quot;classify: &#x27;battery dies by noon.&#x27;&quot;)
+
+# 2) parser with format instructions in the prompt
+parser = pydanticoutputparser(pydantic_object=review)
+prompt = chatprompttemplate.from_template(
+    &quot;classify the review.\n{format_instructions}\nreview: {review}&quot;
+).partial(format_instructions=parser.get_format_instructions())
+chain = prompt | model | parser
+
+# 3) plain string
+chain = prompt | model | stroutputparser()"><h3>Structured output and parsers <span class="pill">added</span></h3><p>Three common ways to get typed output. Not shown as code on the slides I could read.</p><pre><code>from pydantic import BaseModel
+from langchain_core.output_parsers import PydanticOutputParser, StrOutputParser
+
+class Review(BaseModel):
+    label: str
+    confidence: float
+
+# 1) ask the model for the schema
+structured = model.with_structured_output(Review)
+structured.invoke(&quot;Classify: &#x27;Battery dies by noon.&#x27;&quot;)
+
+# 2) parser with format instructions in the prompt
+parser = PydanticOutputParser(pydantic_object=Review)
+prompt = ChatPromptTemplate.from_template(
+    &quot;Classify the review.\n{format_instructions}\nReview: {review}&quot;
+).partial(format_instructions=parser.get_format_instructions())
+chain = prompt | model | parser
+
+# 3) plain string
+chain = prompt | model | StrOutputParser()</code></pre></div>
+<div class="card kc" data-t="document loaders and text splitters from langchain_community.document_loaders import pypdfloader, textloader, csvloader, webbaseloader
+from langchain_text_splitters import recursivecharactertextsplitter, tokentextsplitter
+
+docs = pypdfloader(&quot;paper.pdf&quot;).load()                       # one document per page
+
+splitter = recursivecharactertextsplitter(chunk_size=1000, chunk_overlap=100)   # paragraphs, then sentences, then words
+chunks = splitter.split_documents(docs)
+
+token_splitter = tokentextsplitter(chunk_size=200, chunk_overlap=50)             # split by tokens (tiktoken)"><h3>Document loaders and text splitters <span class="pill">added</span></h3><p>Loader, then splitter, then embeddings. The slide quiz: Loader -&gt; Splitter -&gt; Embeddings -&gt; Vector store.</p><pre><code>from langchain_community.document_loaders import PyPDFLoader, TextLoader, CSVLoader, WebBaseLoader
+from langchain_text_splitters import RecursiveCharacterTextSplitter, TokenTextSplitter
+
+docs = PyPDFLoader(&quot;paper.pdf&quot;).load()                       # one Document per page
+
+splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=100)   # paragraphs, then sentences, then words
+chunks = splitter.split_documents(docs)
+
+token_splitter = TokenTextSplitter(chunk_size=200, chunk_overlap=50)             # split by tokens (tiktoken)</code></pre></div>
+<div class="card kc" data-t="sliding-window chunking with tiktoken import tiktoken
+
+def window_chunks(text, window=200, step=50, model=&quot;gpt-4&quot;):
+    enc = tiktoken.encoding_for_model(model)
+    ids = enc.encode(text)
+    out = []
+    for start in range(0, len(ids), step):
+        out.append(enc.decode(ids[start:start + window]))
+        if start + window &gt;= len(ids):
+            break
+    return out"><h3>Sliding-window chunking with tiktoken <span class="pill">added</span></h3><p>Window 200 tokens, step 50, so consecutive chunks overlap by 150 tokens.</p><pre><code>import tiktoken
+
+def window_chunks(text, window=200, step=50, model=&quot;gpt-4&quot;):
+    enc = tiktoken.encoding_for_model(model)
+    ids = enc.encode(text)
+    out = []
+    for start in range(0, len(ids), step):
+        out.append(enc.decode(ids[start:start + window]))
+        if start + window &gt;= len(ids):
+            break
+    return out</code></pre></div>
+<div class="card kc" data-t="map-reduce summarisation map_prompt = chatprompttemplate.from_template(&quot;summarise in 3 bullets:\n{chunk}&quot;)
+reduce_prompt = chatprompttemplate.from_template(&quot;combine these summaries into one page:\n{summaries}&quot;)
+
+map_chain = map_prompt | model | stroutputparser()
+partials = map_chain.batch([{&quot;chunk&quot;: c.page_content} for c in chunks])          # parallel
+
+final = (reduce_prompt | model | stroutputparser()).invoke({&quot;summaries&quot;: &quot;\n&quot;.join(partials)})"><h3>Map-reduce summarisation <span class="pill">added</span></h3><p>Summarise each chunk (can run in parallel), then merge.</p><pre><code>map_prompt = ChatPromptTemplate.from_template(&quot;Summarise in 3 bullets:\n{chunk}&quot;)
+reduce_prompt = ChatPromptTemplate.from_template(&quot;Combine these summaries into one page:\n{summaries}&quot;)
+
+map_chain = map_prompt | model | StrOutputParser()
+partials = map_chain.batch([{&quot;chunk&quot;: c.page_content} for c in chunks])          # parallel
+
+final = (reduce_prompt | model | StrOutputParser()).invoke({&quot;summaries&quot;: &quot;\n&quot;.join(partials)})</code></pre></div>
+<div class="card kc" data-t="sentiment with a hugging face model (distilbert) from transformers import pipeline
+
+clf = pipeline(&quot;sentiment-analysis&quot;,
+               model=&quot;distilbert-base-uncased-finetuned-sst-2-english&quot;)
+print(clf(&quot;the staff were friendly and helpful.&quot;))   # [{&#x27;label&#x27;: &#x27;positive&#x27;, &#x27;score&#x27;: 0.99...}]"><h3>Sentiment with a Hugging Face model (DistilBERT) <span class="pill">added</span></h3><p>A small fine-tuned model instead of a large LLM.</p><pre><code>from transformers import pipeline
+
+clf = pipeline(&quot;sentiment-analysis&quot;,
+               model=&quot;distilbert-base-uncased-finetuned-sst-2-english&quot;)
+print(clf(&quot;The staff were friendly and helpful.&quot;))   # [{&#x27;label&#x27;: &#x27;POSITIVE&#x27;, &#x27;score&#x27;: 0.99...}]</code></pre></div>
+<div class="card kc" data-t="sequential prompt chain characters = (chatprompttemplate.from_template(&quot;create 3 characters for a {genre} story.&quot;)
+              | model | stroutputparser())
+plot = (chatprompttemplate.from_template(&quot;using these characters:\n{characters}\nwrite a one-paragraph plot.&quot;)
+        | model | stroutputparser())
+
+chain = {&quot;characters&quot;: characters} | runnablepassthrough.assign(plot=plot)
+chain.invoke({&quot;genre&quot;: &quot;fantasy&quot;})"><h3>Sequential prompt chain <span class="pill">added</span></h3><p>Output of one prompt feeds the next. Each step can be checked on its own.</p><pre><code>characters = (ChatPromptTemplate.from_template(&quot;Create 3 characters for a {genre} story.&quot;)
+              | model | StrOutputParser())
+plot = (ChatPromptTemplate.from_template(&quot;Using these characters:\n{characters}\nWrite a one-paragraph plot.&quot;)
+        | model | StrOutputParser())
+
+chain = {&quot;characters&quot;: characters} | RunnablePassthrough.assign(plot=plot)
+chain.invoke({&quot;genre&quot;: &quot;fantasy&quot;})</code></pre></div>
+</section>
+<section class="sec" id="cd-u3" style="--ac:var(--u3)"><h2>Unit 3: vector search, RAG, agents, memory, optimisation</h2>
+<div class="card kc" data-t="faiss: exact (flat) search and save/load import faiss, numpy as np
+
+d = 768                                   # vector size is fixed by the embedding model
+index = faiss.indexflatl2(d)
+index.add(np.array(embeddings, dtype=&quot;float32&quot;))        # shape (n, d)
+
+d, i = index.search(np.array([query_vec], dtype=&quot;float32&quot;), 3)   # distances, indices of the top-3
+top_chunks = [chunks[i] for i in i[0]]
+
+faiss.write_index(index, &quot;docs.index&quot;)                  # save
+index = faiss.read_index(&quot;docs.index&quot;)                  # reload, no re-embedding"><h3>FAISS: exact (FLAT) search and save/load <span class="pill">added</span></h3><p>IndexFlatL2 does exact brute-force L2 search; smaller distance = closer. Saving the index avoids re-embedding at every start.</p><pre><code>import faiss, numpy as np
+
+d = 768                                   # vector size is fixed by the embedding model
+index = faiss.IndexFlatL2(d)
+index.add(np.array(embeddings, dtype=&quot;float32&quot;))        # shape (N, d)
+
+D, I = index.search(np.array([query_vec], dtype=&quot;float32&quot;), 3)   # distances, indices of the top-3
+top_chunks = [chunks[i] for i in I[0]]
+
+faiss.write_index(index, &quot;docs.index&quot;)                  # save
+index = faiss.read_index(&quot;docs.index&quot;)                  # reload, no re-embedding</code></pre></div>
+<div class="card kc" data-t="faiss: ivf and hnsw settings nlist = int(len(embeddings) ** 0.5)                      # rule of thumb k ~ sqrt(n)
+quantizer = faiss.indexflatl2(d)
+ivf = faiss.indexivfflat(quantizer, d, nlist)
+ivf.train(xb); ivf.add(xb)
+ivf.nprobe = 10                                          # nprobe = nlist behaves like flat
+
+hnsw = faiss.indexhnswflat(d, 32)                        # m = 32
+hnsw.hnsw.efconstruction = 200                           # build time
+hnsw.add(xb)
+hnsw.hnsw.efsearch = 64                                  # query time: raise for recall, no rebuild"><h3>FAISS: IVF and HNSW settings <span class="pill">added</span></h3><p>nprobe trades speed for recall in IVF. HNSW has build-time M, ef_construct and query-time ef_search.</p><pre><code>nlist = int(len(embeddings) ** 0.5)                      # rule of thumb k ~ sqrt(N)
+quantizer = faiss.IndexFlatL2(d)
+ivf = faiss.IndexIVFFlat(quantizer, d, nlist)
+ivf.train(xb); ivf.add(xb)
+ivf.nprobe = 10                                          # nprobe = nlist behaves like FLAT
+
+hnsw = faiss.IndexHNSWFlat(d, 32)                        # M = 32
+hnsw.hnsw.efConstruction = 200                           # build time
+hnsw.add(xb)
+hnsw.hnsw.efSearch = 64                                  # query time: raise for recall, no rebuild</code></pre></div>
+<div class="card kc" data-t="chromadb with metadata filter import chromadb
+
+client = chromadb.persistentclient(path=&quot;./chroma_db&quot;)      # saved to disk (in-memory: chromadb.client())
+col = client.get_or_create_collection(&quot;notes&quot;)
+col.add(ids=[&quot;n1&quot;, &quot;n2&quot;, &quot;n3&quot;],
+        documents=[&quot;hnsw basics&quot;, &quot;ivf and nprobe&quot;, &quot;diffusion models&quot;],
+        metadatas=[{&quot;unit&quot;: 3}, {&quot;unit&quot;: 3}, {&quot;unit&quot;: 2}])    # chroma embeds the text for you
+
+res = col.query(query_texts=[&quot;fast vector search&quot;], n_results=2, where={&quot;unit&quot;: 3})"><h3>ChromaDB with metadata filter <span class="pill">added</span></h3><p>Three ways to run Chroma: in-memory, persistent, client-server. Metadata filters use $eq, $in, $and, $or.</p><pre><code>import chromadb
+
+client = chromadb.PersistentClient(path=&quot;./chroma_db&quot;)      # saved to disk (in-memory: chromadb.Client())
+col = client.get_or_create_collection(&quot;notes&quot;)
+col.add(ids=[&quot;n1&quot;, &quot;n2&quot;, &quot;n3&quot;],
+        documents=[&quot;HNSW basics&quot;, &quot;IVF and nprobe&quot;, &quot;Diffusion models&quot;],
+        metadatas=[{&quot;unit&quot;: 3}, {&quot;unit&quot;: 3}, {&quot;unit&quot;: 2}])    # Chroma embeds the text for you
+
+res = col.query(query_texts=[&quot;fast vector search&quot;], n_results=2, where={&quot;unit&quot;: 3})</code></pre></div>
+<div class="card kc" data-t="a minimal rag pipeline retriever = vectorstore.as_retriever(search_kwargs={&quot;k&quot;: 3})
+
+prompt = chatprompttemplate.from_template(
+    &quot;answer only from the context. if it is not there, say \&quot;i don&#x27;t know\&quot;.\n&quot;
+    &quot;context:\n{context}\n\nquestion: {question}&quot;)
+
+def format_docs(docs):
+    return &quot;\n\n&quot;.join(d.page_content for d in docs)
+
+rag_chain = ({&quot;context&quot;: retriever | format_docs, &quot;question&quot;: runnablepassthrough()}
+             | prompt | model | stroutputparser())
+rag_chain.invoke(&quot;what does ef_search control?&quot;)"><h3>A minimal RAG pipeline <span class="pill">added</span></h3><p>Retrieve, augment, generate. Same embedding model for documents and query.</p><pre><code>retriever = vectorstore.as_retriever(search_kwargs={&quot;k&quot;: 3})
+
+prompt = ChatPromptTemplate.from_template(
+    &quot;Answer only from the context. If it is not there, say \&quot;I don&#x27;t know\&quot;.\n&quot;
+    &quot;Context:\n{context}\n\nQuestion: {question}&quot;)
+
+def format_docs(docs):
+    return &quot;\n\n&quot;.join(d.page_content for d in docs)
+
+rag_chain = ({&quot;context&quot;: retriever | format_docs, &quot;question&quot;: RunnablePassthrough()}
+             | prompt | model | StrOutputParser())
+rag_chain.invoke(&quot;What does ef_search control?&quot;)</code></pre></div>
+<div class="card kc" data-t="bm25 inverse document frequency import math
+
+def idf(term, docs):
+    n = len(docs)
+    n = sum(1 for d in docs if term in d)
+    return math.log((n - n + 0.5) / (n + 0.5) + 1)
+
+def bm25(query_terms, doc, docs, k1=1.5, b=0.75):
+    avg = sum(len(d) for d in docs) / len(docs)
+    score = 0
+    for t in query_terms:
+        f = doc.count(t)
+        score += idf(t, docs) * f * (k1 + 1) / (f + k1 * (1 - b + b * len(doc) / avg))
+    return score"><h3>BM25 inverse document frequency <span class="pill">added</span></h3><p>Standard form used in the question bank: ln((N - n + 0.5)/(n + 0.5) + 1).</p><pre><code>import math
+
+def idf(term, docs):
+    N = len(docs)
+    n = sum(1 for d in docs if term in d)
+    return math.log((N - n + 0.5) / (n + 0.5) + 1)
+
+def bm25(query_terms, doc, docs, k1=1.5, b=0.75):
+    avg = sum(len(d) for d in docs) / len(docs)
+    score = 0
+    for t in query_terms:
+        f = doc.count(t)
+        score += idf(t, docs) * f * (k1 + 1) / (f + k1 * (1 - b + b * len(doc) / avg))
+    return score</code></pre></div>
+<div class="card kc" data-t="the agent loop in pseudocode next_action = agent.get_action(...)
+while next_action != agentfinish:
+    observation = run(next_action)
+    next_action = agent.get_action(..., next_action, observation)
+return next_action"><h3>The agent loop in pseudocode <span class="pill">slide</span></h3><p>Source: Unit 3 Agents with Tools deck, slide 6.</p><pre><code>next_action = agent.get_action(...)
+while next_action != AgentFinish:
+    observation = run(next_action)
+    next_action = agent.get_action(..., next_action, observation)
+return next_action</code></pre></div>
+<div class="card kc" data-t="csv agent and sql agent from langchain_experimental.agents.agent_toolkits import create_csv_agent
+agent = create_csv_agent(chatopenai(temperature=0), &quot;data/heart_disease_uci.csv&quot;,
+                         verbose=true, agent_type=agenttype.zero_shot_react_description)
+agent.invoke(&quot;how many rows of data are in the file?&quot;)      # &#x27;920&#x27;
+
+from langchain.agents import create_sql_agent
+from langchain_community.agent_toolkits import sqldatabasetoolkit
+db = sqldatabase.from_uri(&quot;sqlite:///./data/demo...&quot;)
+toolkit = sqldatabasetoolkit(db=db, llm=chatopenai(temperature=0))
+agent_executor = create_sql_agent(llm=chatopenai(temperature=0), toolkit=toolkit, verbose=true,
+                                  agent_type=agenttype.openai_functions)
+agent_executor.invoke(&quot;identify all of the tables&quot;)"><h3>CSV agent and SQL agent <span class="pill">slide</span></h3><p>The CSV agent uses a Pandas DataFrame agent with the python_repl_ast tool. The SQL agent inspects the schema first, then writes SQL. Source: Unit 3 Agents with Tools deck, slides 32-35.</p><pre><code>from langchain_experimental.agents.agent_toolkits import create_csv_agent
+agent = create_csv_agent(ChatOpenAI(temperature=0), &quot;data/heart_disease_uci.csv&quot;,
+                         verbose=True, agent_type=AgentType.ZERO_SHOT_REACT_DESCRIPTION)
+agent.invoke(&quot;How many rows of data are in the file?&quot;)      # &#x27;920&#x27;
+
+from langchain.agents import create_sql_agent
+from langchain_community.agent_toolkits import SQLDatabaseToolkit
+db = SQLDatabase.from_uri(&quot;sqlite:///./data/demo...&quot;)
+toolkit = SQLDatabaseToolkit(db=db, llm=ChatOpenAI(temperature=0))
+agent_executor = create_sql_agent(llm=ChatOpenAI(temperature=0), toolkit=toolkit, verbose=True,
+                                  agent_type=AgentType.OPENAI_FUNCTIONS)
+agent_executor.invoke(&quot;Identify all of the tables&quot;)</code></pre></div>
+<div class="card kc" data-t="sql agent: custom prefix so it can insert or update sql_prefix = &quot;&quot;&quot;you are an agent designed to interact with a sql database.
+given an input question, create a syntactically correct query to run,
+then look at the results of the query and return the answer...
+always limit your query to at most {top_k} results...
+you must double-check your query before executing it...&quot;&quot;&quot;
+
+agent_executor = create_sql_agent(llm=chatopenai(temperature=0), toolkit=toolkit, verbose=true,
+                                  agent_type=agenttype.openai_functions, prefix=sql_prefix,
+                                  max_iterations=15)
+agent_executor.invoke(&quot;do we have a peter in the database?&quot;)"><h3>SQL agent: custom prefix so it can INSERT or UPDATE <span class="pill">slide</span></h3><p>The default agent will not run INSERT / UPDATE / EDIT. A custom SQL_PREFIX allows it. max_iterations (default 15) and max_execution_time stop an agent stuck in a loop; top_k (default 10) limits query results. Source: Agents with Tools deck, slides 34-35.</p><pre><code>SQL_PREFIX = &quot;&quot;&quot;You are an agent designed to interact with a SQL database.
+Given an input question, create a syntactically correct query to run,
+then look at the results of the query and return the answer...
+Always limit your query to at most {top_k} results...
+You MUST double-check your query before executing it...&quot;&quot;&quot;
+
+agent_executor = create_sql_agent(llm=ChatOpenAI(temperature=0), toolkit=toolkit, verbose=True,
+                                  agent_type=AgentType.OPENAI_FUNCTIONS, prefix=SQL_PREFIX,
+                                  max_iterations=15)
+agent_executor.invoke(&quot;Do we have a Peter in the database?&quot;)</code></pre></div>
+<div class="card kc" data-t="memory: buffer, window, summary, summary-buffer, token-buffer memory = conversationbuffermemory()                      # keeps everything; grows without limit
+memory.save_context({&quot;input&quot;: &quot;hi&quot;}, {&quot;output&quot;: &quot;whats up&quot;})
+memory.load_memory_variables({})     # {&#x27;history&#x27;: &#x27;human: hi\nai: whats up&#x27;}
+
+conversationbuffermemory(return_messages=true)           # list of message objects instead of one string
+conversationbufferwindowmemory(k=1)                      # only the last k exchanges
+conversationsummarymemory(llm=openai(temperature=0))     # llm summarises on the fly
+conversationsummarybuffermemory(llm=chatopenai(), max_token_limit=10)   # recent verbatim + summary of older
+conversationtokenbuffermemory(llm=chatopenai(), max_token_limit=50)     # drop oldest past the token limit"><h3>Memory: buffer, window, summary, summary-buffer, token-buffer <span class="pill">slide</span></h3><p>The five LangChain memory types. save_context stores one exchange; load_memory_variables returns {&#x27;history&#x27;: ...}. Source: Unit 3 Memory deck, slides 13-26.</p><pre><code>memory = ConversationBufferMemory()                      # keeps everything; grows without limit
+memory.save_context({&quot;input&quot;: &quot;hi&quot;}, {&quot;output&quot;: &quot;whats up&quot;})
+memory.load_memory_variables({})     # {&#x27;history&#x27;: &#x27;Human: hi\nAI: whats up&#x27;}
+
+ConversationBufferMemory(return_messages=True)           # list of message objects instead of one string
+ConversationBufferWindowMemory(k=1)                      # only the last K exchanges
+ConversationSummaryMemory(llm=OpenAI(temperature=0))     # LLM summarises on the fly
+ConversationSummaryBufferMemory(llm=ChatOpenAI(), max_token_limit=10)   # recent verbatim + summary of older
+ConversationTokenBufferMemory(llm=ChatOpenAI(), max_token_limit=50)     # drop oldest past the token limit</code></pre></div>
+<div class="card kc" data-t="add memory to an lcel chain and to an agent # chain
+prompt = chatprompttemplate.from_messages([
+    (&quot;system&quot;, &quot;act as a chatbot that helps users...&quot;),
+    messagesplaceholder(variable_name=&quot;history&quot;),        # past messages
+    (&quot;human&quot;, &quot;{input}&quot;)])
+chain = ({&quot;input&quot;: lambda x: x[&quot;input&quot;],
+          &quot;history&quot;: runnablelambda(memory.load_memory_variables) | itemgetter(&quot;history&quot;)}
+         | prompt | model | stroutputparser())
+
+# agent: add a history placeholder, then pass memory=memory
+prompt = chatprompttemplate.from_messages([
+    (&quot;system&quot;, &quot;you are a very powerful assistant...&quot;),
+    messagesplaceholder(variable_name=&quot;agent_scratchpad&quot;),   # tool calls and results for this run
+    messagesplaceholder(variable_name=&quot;history&quot;),
+    (&quot;user&quot;, &quot;{input}&quot;)])
+agent_executor = agentexecutor(agent=agent, tools=tools, verbose=true, memory=memory)"><h3>Add memory to an LCEL chain and to an agent <span class="pill">slide</span></h3><p>Source: Unit 3 Memory deck, slides 15 and 20.</p><pre><code># chain
+prompt = ChatPromptTemplate.from_messages([
+    (&quot;system&quot;, &quot;Act as a chatbot that helps users...&quot;),
+    MessagesPlaceholder(variable_name=&quot;history&quot;),        # past messages
+    (&quot;human&quot;, &quot;{input}&quot;)])
+chain = ({&quot;input&quot;: lambda x: x[&quot;input&quot;],
+          &quot;history&quot;: RunnableLambda(memory.load_memory_variables) | itemgetter(&quot;history&quot;)}
+         | prompt | model | StrOutputParser())
+
+# agent: add a history placeholder, then pass memory=memory
+prompt = ChatPromptTemplate.from_messages([
+    (&quot;system&quot;, &quot;You are a very powerful assistant...&quot;),
+    MessagesPlaceholder(variable_name=&quot;agent_scratchpad&quot;),   # tool calls and results for this run
+    MessagesPlaceholder(variable_name=&quot;history&quot;),
+    (&quot;user&quot;, &quot;{input}&quot;)])
+agent_executor = AgentExecutor(agent=agent, tools=tools, verbose=True, memory=memory)</code></pre></div>
+<div class="card kc" data-t="persistent chat history in mongodb connection_string = &quot;mongodb://mongo_user:&lt;password&gt;@&lt;host&gt;:27017&quot;
+chat_message_history = mongodbchatmessagehistory(
+    session_id=&quot;test_session&quot;,
+    connection_string=connection_string,
+    database_name=&quot;my_db&quot;,
+    collection_name=&quot;chat_histories&quot;)
+chat_message_history.add_user_message(&quot;i love programming!!&quot;)
+chat_message_history.add_ai_message(&quot;what do you like about it?&quot;)
+chat_message_history.messages"><h3>Persistent chat history in MongoDB <span class="pill">slide</span></h3><p>Continue a conversation after a restart by reusing the same session_id. Source: Unit 3 Memory deck, slide 10.</p><pre><code>connection_string = &quot;mongodb://mongo_user:&lt;password&gt;@&lt;host&gt;:27017&quot;
+chat_message_history = MongoDBChatMessageHistory(
+    session_id=&quot;test_session&quot;,
+    connection_string=connection_string,
+    database_name=&quot;my_db&quot;,
+    collection_name=&quot;chat_histories&quot;)
+chat_message_history.add_user_message(&quot;I love programming!!&quot;)
+chat_message_history.add_ai_message(&quot;What do you like about it?&quot;)
+chat_message_history.messages</code></pre></div>
+<div class="card kc" data-t="callbacks and token counting from langchain.callbacks import stdoutcallbackhandler, get_openai_callback
+
+# constructor: active for every call on this instance (not passed to child chains)
+agent_executor = agentexecutor(agent=agent, tools=tools, verbose=true,
+                               callbacks=[stdoutcallbackhandler()], tags=[&#x27;a-tag&#x27;])
+
+# request-specific: this call only (also applied to any chain it triggers)
+chain = llmchain(llm=openai(), prompt=prompttemplate.from_template(&quot;what is 1 + {number}?&quot;))
+chain.invoke({&quot;number&quot;: 2}, {&quot;callbacks&quot;: [stdoutcallbackhandler()]})
+
+# count tokens for every request inside the with block
+with get_openai_callback() as cb:
+    model.invoke(&quot;hello&quot;)
+print(cb.total_tokens, cb.prompt_tokens, cb.completion_tokens, cb.total_cost)"><h3>Callbacks and token counting <span class="pill">slide</span></h3><p>Constructor (global) callbacks vs request-specific callbacks, and counting tokens with get_openai_callback. Source: Unit 3 Advanced Agent Frameworks deck, slides 24-29.</p><pre><code>from langchain.callbacks import StdOutCallbackHandler, get_openai_callback
+
+# constructor: active for every call on this instance (not passed to child chains)
+agent_executor = AgentExecutor(agent=agent, tools=tools, verbose=True,
+                               callbacks=[StdOutCallbackHandler()], tags=[&#x27;a-tag&#x27;])
+
+# request-specific: this call only (also applied to any chain it triggers)
+chain = LLMChain(llm=OpenAI(), prompt=PromptTemplate.from_template(&quot;What is 1 + {number}?&quot;))
+chain.invoke({&quot;number&quot;: 2}, {&quot;callbacks&quot;: [StdOutCallbackHandler()]})
+
+# count tokens for every request inside the with block
+with get_openai_callback() as cb:
+    model.invoke(&quot;Hello&quot;)
+print(cb.total_tokens, cb.prompt_tokens, cb.completion_tokens, cb.total_cost)</code></pre></div>
+<div class="card kc" data-t="a simple prompt optimisation loop candidates = [
+    &quot;classify the sentiment as positive or negative.&quot;,
+    &quot;you are an expert reviewer. label the sentiment: positive or negative.&quot;,
+    &quot;think step by step, then answer with one word: positive or negative.&quot;]
+
+def score(prompt):
+    correct = 0
+    for text, label in dev_set:                          # labelled examples
+        output = llm(prompt + &quot;\n\ntext: &quot; + text)
+        correct += output.strip().lower() == label
+    return correct / len(dev_set)                        # accuracy
+
+best = max(candidates, key=score)"><h3>A simple prompt optimisation loop <span class="pill">slide</span></h3><p>The program, not a person, picks the winner. Source: Unit 3 Programmatic Prompt Optimisation deck, slide 9.</p><pre><code>candidates = [
+    &quot;Classify the sentiment as positive or negative.&quot;,
+    &quot;You are an expert reviewer. Label the sentiment: positive or negative.&quot;,
+    &quot;Think step by step, then answer with one word: positive or negative.&quot;]
+
+def score(prompt):
+    correct = 0
+    for text, label in dev_set:                          # labelled examples
+        output = llm(prompt + &quot;\n\nText: &quot; + text)
+        correct += output.strip().lower() == label
+    return correct / len(dev_set)                        # accuracy
+
+best = max(candidates, key=score)</code></pre></div>
+<div class="card kc" data-t="dspy: set up, chainofthought, optimise !pip install dspy-ai
+import dspy
+lm = dspy.lm(&quot;ollama_chat/llama3.2&quot;, api_base=&quot;http://localhost:11434&quot;, api_key=&quot;&quot;)
+dspy.configure(lm=lm)
+
+class mathgenius(dspy.signature):
+    &#x27;&#x27;&#x27;solve any given math problem&#x27;&#x27;&#x27;
+    math_problem = dspy.inputfield()
+    solution = dspy.outputfield(desc=&#x27;a solution that will not exceed 3 lines or 20 words&#x27;)
+
+solve = dspy.chainofthought(mathgenius)
+result = solve(math_problem=&quot;what is the integral of x^2?&quot;)
+print(result.reasoning, result.solution)
+
+trainset = [dspy.example(math_problem=&quot;what is 12 * 8?&quot;, solution=&quot;96&quot;).with_inputs(&quot;math_problem&quot;),
+            dspy.example(math_problem=&quot;what is 15% of 200?&quot;, solution=&quot;30&quot;).with_inputs(&quot;math_problem&quot;)]
+
+from dspy.teleprompt import bootstrapfewshot
+optimizer = bootstrapfewshot(metric=exact_match)
+optimized_solve = optimizer.compile(solve, trainset=trainset)
+dspy.inspect_history(n=1)                                # the prompt now includes the chosen few-shot examples"><h3>DSPy: set up, ChainOfThought, optimise <span class="pill">slide</span></h3><p>Source: Unit 3 DSPy deck, slides 62-71.</p><pre><code>!pip install dspy-ai
+import dspy
+lm = dspy.LM(&quot;ollama_chat/llama3.2&quot;, api_base=&quot;http://localhost:11434&quot;, api_key=&quot;&quot;)
+dspy.configure(lm=lm)
+
+class MathGenius(dspy.Signature):
+    &#x27;&#x27;&#x27;Solve any given math problem&#x27;&#x27;&#x27;
+    math_problem = dspy.InputField()
+    solution = dspy.OutputField(desc=&#x27;A solution that will not exceed 3 lines or 20 words&#x27;)
+
+solve = dspy.ChainOfThought(MathGenius)
+result = solve(math_problem=&quot;What is the integral of x^2?&quot;)
+print(result.reasoning, result.solution)
+
+trainset = [dspy.Example(math_problem=&quot;What is 12 * 8?&quot;, solution=&quot;96&quot;).with_inputs(&quot;math_problem&quot;),
+            dspy.Example(math_problem=&quot;What is 15% of 200?&quot;, solution=&quot;30&quot;).with_inputs(&quot;math_problem&quot;)]
+
+from dspy.teleprompt import BootstrapFewShot
+optimizer = BootstrapFewShot(metric=exact_match)
+optimized_solve = optimizer.compile(solve, trainset=trainset)
+dspy.inspect_history(n=1)                                # the prompt now includes the chosen few-shot examples</code></pre></div>
+<div class="card kc" data-t="adalflow: generator with a template from adalflow.core import generator
+from adalflow.components.model_client import ollamaclient
+
+model_client = ollamaclient()
+model_kwargs = {&quot;model&quot;: &quot;llama3.2&quot;}
+
+strict_template = &quot;&quot;&quot;
+answer with exactly one word: positive, negative or neutral.
+sentence: {{sentence}}
+answer:
+&quot;&quot;&quot;
+classify = generator(model_client=model_client, model_kwargs=model_kwargs, template=strict_template)
+result = classify(prompt_kwargs={&quot;sentence&quot;: &quot;i love this product!&quot;})
+print(result.data)          # blank name and prompt_kwargs key must match exactly"><h3>AdalFlow: Generator with a template <span class="pill">slide</span></h3><p>Source: Unit 3 AdalFlow deck, slides 62-67.</p><pre><code>from adalflow.core import Generator
+from adalflow.components.model_client import OllamaClient
+
+model_client = OllamaClient()
+model_kwargs = {&quot;model&quot;: &quot;llama3.2&quot;}
+
+strict_template = &quot;&quot;&quot;
+Answer with exactly one word: positive, negative or neutral.
+Sentence: {{sentence}}
+Answer:
+&quot;&quot;&quot;
+classify = Generator(model_client=model_client, model_kwargs=model_kwargs, template=strict_template)
+result = classify(prompt_kwargs={&quot;sentence&quot;: &quot;I love this product!&quot;})
+print(result.data)          # blank name and prompt_kwargs key must match exactly</code></pre></div>
+<div class="card kc" data-t="textgrad: improve a prompt with text feedback import textgrad as tg
+from textgrad.engine import get_engine
+
+engine = get_engine(&quot;ollama-llama3.2&quot;)
+tg.set_backward_engine(engine, override=true)            # the model that writes the feedback
+
+system_prompt = tg.variable(&quot;you are a helpful assistant.&quot;,
+                            role_description=&quot;system prompt&quot;, requires_grad=true)
+model = tg.blackboxllm(engine, system_prompt=system_prompt)
+optimizer = tg.tgd(parameters=[system_prompt])
+
+for q in questions:
+    optimizer.zero_grad()
+    answer = model(tg.variable(q, role_description=&quot;question&quot;, requires_grad=false))
+    loss_fn(answer).backward()                           # llm writes feedback (answer.gradients)
+    optimizer.step()                                     # llm rewrites the prompt"><h3>TextGrad: improve a prompt with text feedback <span class="pill">slide</span></h3><p>The LLM&#x27;s written critique plays the role of the gradient. Source: Unit 3 TextGrad deck, slides 62-68.</p><pre><code>import textgrad as tg
+from textgrad.engine import get_engine
+
+engine = get_engine(&quot;ollama-llama3.2&quot;)
+tg.set_backward_engine(engine, override=True)            # the model that writes the feedback
+
+system_prompt = tg.Variable(&quot;You are a helpful assistant.&quot;,
+                            role_description=&quot;system prompt&quot;, requires_grad=True)
+model = tg.BlackboxLLM(engine, system_prompt=system_prompt)
+optimizer = tg.TGD(parameters=[system_prompt])
+
+for q in questions:
+    optimizer.zero_grad()
+    answer = model(tg.Variable(q, role_description=&quot;question&quot;, requires_grad=False))
+    loss_fn(answer).backward()                           # LLM writes feedback (answer.gradients)
+    optimizer.step()                                     # LLM rewrites the prompt</code></pre></div>
+</section>
+<section class="sec" id="cd-u4" style="--ac:var(--u4)"><h2>Unit 4: diffusion, GANs, blog pipeline</h2>
+<div class="card kc" data-t="stable diffusion with diffusers !pip install diffusers==0.11.1
+!pip install transformers scipy ftfy accelerate
+import torch
+from diffusers import stablediffusionpipeline
+
+pipe = stablediffusionpipeline.from_pretrained(&quot;compvis/stable-diffusion-v1-4&quot;, torch_dtype=torch.float16)
+pipe = pipe.to(&quot;cuda&quot;)
+
+prompt = &quot;a photograph of an astronaut riding a horse&quot;
+generator = torch.generator(&quot;cuda&quot;).manual_seed(1024)
+image = pipe(prompt, num_inference_steps=50, guidance_scale=7, generator=generator).images[0]"><h3>Stable Diffusion with diffusers <span class="pill">slide</span></h3><p>float16 = half precision (less memory); .to(&quot;cuda&quot;) moves work to the GPU. Same seed + same model = same image; more steps = slower, higher quality; guidance_scale = how closely to follow the prompt. Source: Unit 4 Advanced techniques for image generation deck, slides 4-5.</p><pre><code>!pip install diffusers==0.11.1
+!pip install transformers scipy ftfy accelerate
+import torch
+from diffusers import StableDiffusionPipeline
+
+pipe = StableDiffusionPipeline.from_pretrained(&quot;CompVis/stable-diffusion-v1-4&quot;, torch_dtype=torch.float16)
+pipe = pipe.to(&quot;cuda&quot;)
+
+prompt = &quot;a photograph of an astronaut riding a horse&quot;
+generator = torch.Generator(&quot;cuda&quot;).manual_seed(1024)
+image = pipe(prompt, num_inference_steps=50, guidance_scale=7, generator=generator).images[0]</code></pre></div>
+<div class="card kc" data-t="negative prompt and img2img strength image = pipe(prompt, negative_prompt=&quot;blurry, extra fingers, watermark&quot;,
+             num_inference_steps=30, guidance_scale=7).images[0]
+
+from diffusers import stablediffusionimg2imgpipeline
+img2img = stablediffusionimg2imgpipeline.from_pretrained(&quot;runwayml/stable-diffusion-v1-5&quot;,
+                                                         torch_dtype=torch.float16).to(&quot;cuda&quot;)
+out = img2img(prompt=&quot;a watercolour painting of the same scene&quot;, image=init_image,
+              strength=0.5).images[0]     # strength = denoising strength: low keeps the input, high ignores it"><h3>Negative prompt and Img2Img strength <span class="pill">added</span></h3><p>Common extra settings in diffusers. Not shown as code on the slides.</p><pre><code>image = pipe(prompt, negative_prompt=&quot;blurry, extra fingers, watermark&quot;,
+             num_inference_steps=30, guidance_scale=7).images[0]
+
+from diffusers import StableDiffusionImg2ImgPipeline
+img2img = StableDiffusionImg2ImgPipeline.from_pretrained(&quot;runwayml/stable-diffusion-v1-5&quot;,
+                                                         torch_dtype=torch.float16).to(&quot;cuda&quot;)
+out = img2img(prompt=&quot;a watercolour painting of the same scene&quot;, image=init_image,
+              strength=0.5).images[0]     # strength = denoising strength: low keeps the input, high ignores it</code></pre></div>
+<div class="card kc" data-t="a gan training step import torch, torch.nn as nn
+bce = nn.bceloss()
+
+# 1) discriminator: real -&gt; 1, fake -&gt; 0
+z = torch.randn(batch, z_dim)
+fake = g(z).detach()
+d_loss = bce(d(real), torch.ones(batch, 1)) + bce(d(fake), torch.zeros(batch, 1))
+opt_d.zero_grad(); d_loss.backward(); opt_d.step()
+
+# 2) generator: make d say 1 for fakes
+g_loss = bce(d(g(z)), torch.ones(batch, 1))
+opt_g.zero_grad(); g_loss.backward(); opt_g.step()"><h3>A GAN training step <span class="pill">added</span></h3><p>Alternate discriminator and generator updates. G loss uses the non-saturating form.</p><pre><code>import torch, torch.nn as nn
+bce = nn.BCELoss()
+
+# 1) discriminator: real -&gt; 1, fake -&gt; 0
+z = torch.randn(batch, z_dim)
+fake = G(z).detach()
+d_loss = bce(D(real), torch.ones(batch, 1)) + bce(D(fake), torch.zeros(batch, 1))
+opt_D.zero_grad(); d_loss.backward(); opt_D.step()
+
+# 2) generator: make D say 1 for fakes
+g_loss = bce(D(G(z)), torch.ones(batch, 1))
+opt_G.zero_grad(); g_loss.backward(); opt_G.step()</code></pre></div>
+<div class="card kc" data-t="blog pipeline: lcel chain with a pydantic parser self.outline_chain = (self.chat_prompt | chatopenai(...) | self.parser)
+outline = self.outline_chain.invoke({&quot;topic&quot;: topic, &quot;summaries&quot;: summaries, &quot;interview&quot;: qa})
+for h in outline.sub_headings:
+    print(h.title)"><h3>Blog pipeline: LCEL chain with a Pydantic parser <span class="pill">slide</span></h3><p>Steps are joined with the | (pipe) operator. Source: Unit 4 Building AI apps deck, slide 12. See also &quot;Define your own structured output&quot;.</p><pre><code>self.outline_chain = (self.chat_prompt | ChatOpenAI(...) | self.parser)
+outline = self.outline_chain.invoke({&quot;topic&quot;: topic, &quot;summaries&quot;: summaries, &quot;interview&quot;: qa})
+for h in outline.sub_headings:
+    print(h.title)</code></pre></div>
+</section>
