@@ -5033,7 +5033,145 @@ Yf = Y[:4]; t_g = np.ones(4); loss_g = bce(Yf, t_g); grad_g = Yf - t_g         #
 <details class="qitem"><summary><label class="rv" title="Mark as revised"><input type="checkbox" class="rvc" data-k="q16.1"><span>Revised</span></label><span class="mk m4">4m</span> Why does a single prompt such as "Write a blog post on {blogPostTopic}" give generic content? Explain four weaknesses by referring to the five principles of prompting.</summary><div class="qans"><p>A single prompt gives generic content because it breaks the five principles: Direction: tone instructions exist but it still sounds like AI, not like the author.</p><ul class="parts"><li><b class="ld">Format:</b> asking for "nine sections of two paragraphs" is likely ignored since LLMs are bad at counting.</li><li><b class="ld">Examples:</b> no sample of the task, so results are unreliable across topics and runs.</li><li><b class="ld">Evaluation:</b> instructions are added blindly without testing, so some waste tokens or hurt quality. (Division: the whole task is in one prompt, so you cannot tell which part succeeds or fails.)</li></ul></div></details>
 <details class="qitem"><summary><label class="rv" title="Mark as revised"><input type="checkbox" class="rvc" data-k="q16.16"><span>Revised</span></label><span class="mk m8">8m</span> Describe Stage 1 (topic research) in detail: the Python packages used and their roles, the five steps from Google results to summaries, the settings of the text splitter, the use of a Pydantic output parser, and how AsyncChromiumLoader is subclassed.</summary><div class="qans"><ul class="parts"><li><b class="ld">Packages:</b> google-searchresults (scrapes Google results via SerpAPI), pandas (holds result URLs in tables), html2text (converts HTML to text), pytest-playwright (browser automation for JavaScript pages), chromadb (vector database), nest_asyncio (runs async code in Jupyter).</li><li><b class="ld">Steps:</b> Google search (top 3 results) → scrape pages with Playwright + Chromium → split text → summarise each chunk with an LLM at temperature 0 → structured Summary objects (Pydantic).</li><li><b class="ld">Splitter:</b> RecursiveCharacterTextSplitter with chunk size 1500 and overlap 400. The Pydantic output parser gives every summary the same structure. AsyncChromiumLoader is subclassed (class ChromiumLoader(AsyncChromiumLoader)) with an async load() that calls ascrape_playwright(url) for each URL and returns Document(page_content=text) objects.</li></ul></div></details>
 </details>
-</section></section><section class="tabpage" id="tab-prompts" hidden><div class="hero"><div class="eyebrow">Exam tools</div><h1>Sample prompts</h1><p>Ready-to-use prompts for every unit, each with its technique, settings, the prompt itself, what to expect and the exam point behind it. The ideas and settings come from the slides; the exact wordings and values are my worked examples, so treat them as models to adapt, not as slide quotes. Use the filter to find a technique.</p><label class="search" style="max-width:420px"><input id="pq" type="search" placeholder="Filter prompts (for example JSON, ReAct, --no)" aria-label="Filter prompts"></label><div class="toc"><a href="#prompts" data-jump="sp-u1">Unit 1 (7)</a><a href="#prompts" data-jump="sp-u2">Unit 2 (10)</a><a href="#prompts" data-jump="sp-u3">Unit 3 (11)</a><a href="#prompts" data-jump="sp-u4">Unit 4 (12)</a></div></div>
+</section></section><section class="tabpage" id="tab-abbr" hidden><div class="hero"><div class="eyebrow">Exam tools</div><h1>Abbreviations</h1><p>Every abbreviation used on this site with its full form and a one-line meaning. A few terms (for example PE) have two meanings; both are given.</p><div class="search" style="max-width:none;margin-top:12px"><input id="abq" type="search" placeholder="Filter: try RAG, BM25, GAN, full form or meaning" aria-label="Filter abbreviations"></div></div>
+<section class="sec abs" style="--c:var(--u1)"><h2>Unit 1 · Language models, tokens, embeddings <span class="pill">54</span></h2><div class="tablewrap"><table class="mt"><tr><th style="width:18%">Short form</th><th style="width:34%">Full form</th><th>What it means</th></tr>
+<tr><td><b>LLM</b></td><td>Large Language Model</td><td>Transformer with 10B+ parameters trained on huge text</td></tr>
+<tr><td><b>SLM</b></td><td>Small Language Model</td><td>Compact model for edge devices, cheaper and private</td></tr>
+<tr><td><b>GenAI</b></td><td>Generative AI</td><td>AI that creates new text, images, audio, code</td></tr>
+<tr><td><b>NLP</b></td><td>Natural Language Processing</td><td>Field of making machines handle human language</td></tr>
+<tr><td><b>ML / DL</b></td><td>Machine Learning / Deep Learning</td><td>DL = neural nets with many layers</td></tr>
+<tr><td><b>PE</b></td><td>Prompt Engineering (also Positional Encoding)</td><td>Meaning depends on context: designing prompts, or the sin/cos position vector in a Transformer</td></tr>
+<tr><td><b>GPT</b></td><td>Generative Pre-trained Transformer</td><td>Decoder-only autoregressive model family</td></tr>
+<tr><td><b>BERT</b></td><td>Bidirectional Encoder Representations from Transformers</td><td>Encoder-only, masked language model, 12 layers / 768 dim (base)</td></tr>
+<tr><td><b>DistilBERT</b></td><td>Distilled BERT</td><td>Smaller, faster BERT made by knowledge distillation</td></tr>
+<tr><td><b>RoBERTa</b></td><td>Robustly optimised BERT approach</td><td>BERT trained longer with more data</td></tr>
+<tr><td><b>BART</b></td><td>Bidirectional and Auto-Regressive Transformer</td><td>Encoder-decoder, good for summarisation</td></tr>
+<tr><td><b>T5</b></td><td>Text-to-Text Transfer Transformer</td><td>Every task framed as text in, text out</td></tr>
+<tr><td><b>XLM-R</b></td><td>Cross-lingual Language Model, RoBERTa</td><td>Multilingual encoder</td></tr>
+<tr><td><b>MT-DNN</b></td><td>Multi-Task Deep Neural Network</td><td>BERT-based multi-task model</td></tr>
+<tr><td><b>CLIP</b></td><td>Contrastive Language-Image Pre-training</td><td>Aligns text and image embeddings; text encoder in Stable Diffusion</td></tr>
+<tr><td><b>ViT</b></td><td>Vision Transformer</td><td>Transformer applied to image patches</td></tr>
+<tr><td><b>RNN</b></td><td>Recurrent Neural Network</td><td>Sequential model, struggles with long dependencies</td></tr>
+<tr><td><b>LSTM</b></td><td>Long Short-Term Memory</td><td>RNN with gates to keep long-range information</td></tr>
+<tr><td><b>GRU</b></td><td>Gated Recurrent Unit</td><td>Simpler gated RNN</td></tr>
+<tr><td><b>CNN</b></td><td>Convolutional Neural Network</td><td>Local filters, used for images</td></tr>
+<tr><td><b>FFN</b></td><td>Feed-Forward Network</td><td>Per-token MLP inside each Transformer block</td></tr>
+<tr><td><b>MHA</b></td><td>Multi-Head Attention</td><td>Several attention heads in parallel, outputs concatenated</td></tr>
+<tr><td><b>QKV / Q, K, V</b></td><td>Query, Key, Value</td><td>Attention: softmax(QKᵀ/√d_k)·V</td></tr>
+<tr><td><b>LN</b></td><td>Layer Normalisation</td><td>Normalises across features of one token</td></tr>
+<tr><td><b>ReLU</b></td><td>Rectified Linear Unit</td><td>max(0, x) activation</td></tr>
+<tr><td><b>MLM</b></td><td>Masked Language Modelling</td><td>BERT pre-training: predict hidden tokens</td></tr>
+<tr><td><b>NSP</b></td><td>Next Sentence Prediction</td><td>BERT pre-training objective</td></tr>
+<tr><td><b>LM</b></td><td>Language Model</td><td>Model of next-token probabilities</td></tr>
+<tr><td><b>CLS / SEP / MASK</b></td><td>Classification / Separator / Mask tokens</td><td>BERT special tokens</td></tr>
+<tr><td><b>BPE</b></td><td>Byte Pair Encoding</td><td>Subword tokenizer: merge most frequent adjacent pairs</td></tr>
+<tr><td><b>OOV</b></td><td>Out Of Vocabulary</td><td>Word not in vocabulary; subwords avoid this</td></tr>
+<tr><td><b>TF</b></td><td>Term Frequency</td><td>How often a term occurs in a document</td></tr>
+<tr><td><b>IDF</b></td><td>Inverse Document Frequency</td><td>log₂(N/nₜ): rare terms score higher</td></tr>
+<tr><td><b>TF-IDF</b></td><td>Term Frequency × Inverse Document Frequency</td><td>Weights a word by local frequency and global rarity</td></tr>
+<tr><td><b>PMI</b></td><td>Pointwise Mutual Information</td><td>log of P(w,c)/(P(w)P(c))</td></tr>
+<tr><td><b>PPMI</b></td><td>Positive PMI</td><td>max(PMI, 0)</td></tr>
+<tr><td><b>LSA</b></td><td>Latent Semantic Analysis</td><td>SVD on term-document matrix</td></tr>
+<tr><td><b>SVD</b></td><td>Singular Value Decomposition</td><td>Matrix factorisation used for dimensionality reduction</td></tr>
+<tr><td><b>CBOW</b></td><td>Continuous Bag of Words</td><td>Word2Vec: predict centre word from context</td></tr>
+<tr><td><b>Word2Vec / GloVe / FastText</b></td><td>Static word-embedding methods</td><td>GloVe = Global Vectors; FastText uses character n-grams</td></tr>
+<tr><td><b>ICL</b></td><td>In-Context Learning</td><td>Learning from examples placed in the prompt</td></tr>
+<tr><td><b>CoT</b></td><td>Chain of Thought</td><td>Prompt for step-by-step reasoning</td></tr>
+<tr><td><b>ToT</b></td><td>Tree of Thoughts</td><td>Explore several reasoning branches, evaluate and prune</td></tr>
+<tr><td><b>GoT</b></td><td>Graph of Thoughts</td><td>Reasoning as a graph with merges and loops</td></tr>
+<tr><td><b>ReAct</b></td><td>Reasoning + Acting</td><td>Interleave thought, action (tool) and observation</td></tr>
+<tr><td><b>RLHF</b></td><td>Reinforcement Learning from Human Feedback</td><td>Align model using human preference rewards</td></tr>
+<tr><td><b>RLAIF</b></td><td>RL from AI Feedback</td><td>Preferences come from an AI judge</td></tr>
+<tr><td><b>NER</b></td><td>Named Entity Recognition</td><td>Tag people, places, organisations</td></tr>
+<tr><td><b>POS</b></td><td>Part Of Speech</td><td>Noun, verb, adjective tags</td></tr>
+<tr><td><b>NLI</b></td><td>Natural Language Inference</td><td>Entailment / contradiction / neutral</td></tr>
+<tr><td><b>ABSA</b></td><td>Aspect-Based Sentiment Analysis</td><td>Sentiment per aspect of a product</td></tr>
+<tr><td><b>QA</b></td><td>Question Answering</td><td>Answer a question from text</td></tr>
+<tr><td><b>MSE</b></td><td>Mean Squared Error</td><td>Average squared difference</td></tr>
+<tr><td><b>KL</b></td><td>Kullback–Leibler divergence</td><td>Distance-like measure between distributions</td></tr>
+</table></div></section>
+<section class="sec abs" style="--c:var(--u2)"><h2>Unit 2 · Structured output, LangChain, DSPy, TextGrad <span class="pill">21</span></h2><div class="tablewrap"><table class="mt"><tr><th style="width:18%">Short form</th><th style="width:34%">Full form</th><th>What it means</th></tr>
+<tr><td><b>JSON</b></td><td>JavaScript Object Notation</td><td>Key-value text format for structured output</td></tr>
+<tr><td><b>YAML</b></td><td>YAML Ain&#x27;t Markup Language</td><td>Human-readable config format</td></tr>
+<tr><td><b>XML</b></td><td>Extensible Markup Language</td><td>Tag-based structured format</td></tr>
+<tr><td><b>CSV</b></td><td>Comma-Separated Values</td><td>Plain-text table</td></tr>
+<tr><td><b>HTML</b></td><td>HyperText Markup Language</td><td>Web page markup</td></tr>
+<tr><td><b>API</b></td><td>Application Programming Interface</td><td>How programs talk to a model or service</td></tr>
+<tr><td><b>UI</b></td><td>User Interface</td><td>Screen the user interacts with</td></tr>
+<tr><td><b>SQL</b></td><td>Structured Query Language</td><td>SELECT, INSERT, UPDATE, DELETE, WHERE, FROM</td></tr>
+<tr><td><b>CRUD</b></td><td>Create, Read, Update, Delete</td><td>Basic database operations</td></tr>
+<tr><td><b>LCEL</b></td><td>LangChain Expression Language</td><td>Compose chains with the pipe operator</td></tr>
+<tr><td><b>DSPy</b></td><td>Declarative Self-improving Python</td><td>Programs LLM pipelines with signatures and optimisers</td></tr>
+<tr><td><b>TGD</b></td><td>Textual Gradient Descent</td><td>TextGrad optimiser: feedback text acts as the gradient</td></tr>
+<tr><td><b>TextGrad</b></td><td>Text Gradients</td><td>Backpropagate LLM feedback to improve prompts</td></tr>
+<tr><td><b>AdalFlow</b></td><td>Auto-differentiable LLM task pipeline library</td><td>Library for building and optimising LLM pipelines</td></tr>
+<tr><td><b>LLM-as-judge</b></td><td>LLM used as evaluator</td><td>Scores or critiques another model&#x27;s output</td></tr>
+<tr><td><b>BFS / DFS</b></td><td>Breadth-First / Depth-First Search</td><td>Search strategies used in Tree of Thoughts</td></tr>
+<tr><td><b>PDF</b></td><td>Portable Document Format</td><td>Common loader input</td></tr>
+<tr><td><b>URL</b></td><td>Uniform Resource Locator</td><td>Web address</td></tr>
+<tr><td><b>ID</b></td><td>Identifier</td><td>Unique key for a token, document or record</td></tr>
+<tr><td><b>NLTK</b></td><td>Natural Language Toolkit</td><td>Python NLP library</td></tr>
+<tr><td><b>PIL</b></td><td>Python Imaging Library</td><td>Image handling in Python</td></tr>
+</table></div></section>
+<section class="sec abs" style="--c:var(--u3)"><h2>Unit 3 · RAG, retrieval, vector search, agents <span class="pill">19</span></h2><div class="tablewrap"><table class="mt"><tr><th style="width:18%">Short form</th><th style="width:34%">Full form</th><th>What it means</th></tr>
+<tr><td><b>RAG</b></td><td>Retrieval-Augmented Generation</td><td>Retrieve relevant chunks, then generate grounded answers</td></tr>
+<tr><td><b>BM25</b></td><td>Best Matching 25</td><td>Probabilistic keyword ranking with TF saturation and length normalisation</td></tr>
+<tr><td><b>ANN</b></td><td>Approximate Nearest Neighbour</td><td>Fast, slightly inexact vector search</td></tr>
+<tr><td><b>kNN</b></td><td>k-Nearest Neighbours</td><td>Exact nearest-vector search</td></tr>
+<tr><td><b>FLAT</b></td><td>Flat (brute-force) index</td><td>Compares query to every vector, exact</td></tr>
+<tr><td><b>IVF</b></td><td>Inverted File index</td><td>Cluster vectors, search only nearest clusters</td></tr>
+<tr><td><b>HNSW</b></td><td>Hierarchical Navigable Small World</td><td>Layered graph index, fast ANN</td></tr>
+<tr><td><b>PQ</b></td><td>Product Quantisation</td><td>Compress vectors into sub-vector codes</td></tr>
+<tr><td><b>SCANN</b></td><td>Scalable Nearest Neighbours</td><td>Google&#x27;s ANN library</td></tr>
+<tr><td><b>FAISS</b></td><td>Facebook AI Similarity Search</td><td>Vector search library (IndexFlatL2, IndexIVFFlat, IndexHNSWFlat)</td></tr>
+<tr><td><b>L2</b></td><td>Euclidean (L2) distance</td><td>Straight-line distance between vectors</td></tr>
+<tr><td><b>DB / DBs</b></td><td>Database(s)</td><td>Vector or relational store</td></tr>
+<tr><td><b>ColBERT</b></td><td>Contextualised Late interaction over BERT</td><td>Token-level retrieval scoring</td></tr>
+<tr><td><b>MRR</b></td><td>Mean Reciprocal Rank</td><td>Average of 1/rank of first relevant result</td></tr>
+<tr><td><b>MongoDB</b></td><td>Document database</td><td>Used for chat message history</td></tr>
+<tr><td><b>AutoGPT / BabyAGI</b></td><td>Autonomous task agents</td><td>Plan, execute and re-prioritise tasks with an LLM</td></tr>
+<tr><td><b>RAM / VRAM</b></td><td>Memory / Video RAM</td><td>Limits model and index size</td></tr>
+<tr><td><b>GPU / CPU</b></td><td>Graphics / Central Processing Unit</td><td>GPU for fast model inference</td></tr>
+<tr><td><b>GB</b></td><td>Gigabyte</td><td>Memory size unit</td></tr>
+</table></div></section>
+<section class="sec abs" style="--c:var(--u4)"><h2>Unit 4 · Image, video, GANs <span class="pill">28</span></h2><div class="tablewrap"><table class="mt"><tr><th style="width:18%">Short form</th><th style="width:34%">Full form</th><th>What it means</th></tr>
+<tr><td><b>GAN</b></td><td>Generative Adversarial Network</td><td>Generator vs discriminator trained as a min–max game</td></tr>
+<tr><td><b>G / D</b></td><td>Generator / Discriminator</td><td>G makes fakes, D tells real from fake</td></tr>
+<tr><td><b>BCE</b></td><td>Binary Cross-Entropy</td><td>Loss for the discriminator</td></tr>
+<tr><td><b>JSD</b></td><td>Jensen–Shannon Divergence</td><td>What the GAN objective minimises at optimal D</td></tr>
+<tr><td><b>VAE</b></td><td>Variational Autoencoder</td><td>Encodes to a latent distribution, decodes samples; used in Stable Diffusion</td></tr>
+<tr><td><b>SD / SDXL</b></td><td>Stable Diffusion / SD eXtra Large</td><td>Latent diffusion text-to-image models</td></tr>
+<tr><td><b>CFG</b></td><td>Classifier-Free Guidance</td><td>Scale pushing output towards the prompt (≈7 typical)</td></tr>
+<tr><td><b>DDIM</b></td><td>Denoising Diffusion Implicit Models</td><td>Faster deterministic sampler</td></tr>
+<tr><td><b>DPM</b></td><td>Diffusion Probabilistic Model (solver)</td><td>Fast sampler family</td></tr>
+<tr><td><b>UniPC</b></td><td>Unified Predictor-Corrector</td><td>Fast diffusion sampler</td></tr>
+<tr><td><b>LoRA</b></td><td>Low-Rank Adaptation</td><td>Small trainable low-rank matrices for cheap fine-tuning</td></tr>
+<tr><td><b>ControlNet</b></td><td>Control Network</td><td>Adds conditions such as pose or edges to diffusion</td></tr>
+<tr><td><b>HED</b></td><td>Holistically-nested Edge Detection</td><td>Soft edge map used by ControlNet</td></tr>
+<tr><td><b>OpenPose</b></td><td>Pose estimation model</td><td>Skeleton input for ControlNet</td></tr>
+<tr><td><b>SAM</b></td><td>Segment Anything Model</td><td>Mask generation for inpainting</td></tr>
+<tr><td><b>Img2Img</b></td><td>Image to Image</td><td>Start from an input image plus prompt</td></tr>
+<tr><td><b>A1111</b></td><td>AUTOMATIC1111</td><td>Popular Stable Diffusion web UI</td></tr>
+<tr><td><b>DALL-E</b></td><td>Image model by OpenAI</td><td>Text-to-image generation</td></tr>
+<tr><td><b>GLIGEN</b></td><td>Grounded Language-to-Image Generation</td><td>Layout-grounded image generation</td></tr>
+<tr><td><b>LAION-5B</b></td><td>Large-scale AI Open Network, 5 billion</td><td>Image-text dataset behind Stable Diffusion</td></tr>
+<tr><td><b>NSFW</b></td><td>Not Safe For Work</td><td>Content filtering category</td></tr>
+<tr><td><b>C2PA</b></td><td>Coalition for Content Provenance and Authenticity</td><td>Standard for marking AI content origin</td></tr>
+<tr><td><b>SynthID</b></td><td>Google watermark for AI content</td><td>Invisible watermark in generated media</td></tr>
+<tr><td><b>RGB</b></td><td>Red, Green, Blue</td><td>Colour channels</td></tr>
+<tr><td><b>LTX-2 / HunyuanVideo / FLUX</b></td><td>Text-to-video and image models</td><td>Open generative models named in the deck</td></tr>
+<tr><td><b>SEO</b></td><td>Search Engine Optimisation</td><td>Goal in the AI blog pipeline</td></tr>
+<tr><td><b>B2B / B2C</b></td><td>Business-to-Business / Consumer</td><td>Audience labels in case studies</td></tr>
+<tr><td><b>SaaS</b></td><td>Software as a Service</td><td>Cloud software product type</td></tr>
+</table></div></section>
+<section class="sec abs" style="--c:var(--home)"><h2>Course and exam <span class="pill">5</span></h2><div class="tablewrap"><table class="mt"><tr><th style="width:18%">Short form</th><th style="width:34%">Full form</th><th>What it means</th></tr>
+<tr><td><b>PEOGAI</b></td><td>Prompt Engineering &amp; Optimization for Generative AI</td><td>Course UE24AM343AB5</td></tr>
+<tr><td><b>ESA</b></td><td>End Semester Assessment</td><td>The final exam</td></tr>
+<tr><td><b>QB</b></td><td>Question Bank</td><td>PES-provided and Claude-generated questions on this site</td></tr>
+<tr><td><b>PES</b></td><td>PES University</td><td>Your university</td></tr>
+<tr><td><b>Lec1–Lec8</b></td><td>Lecture decks</td><td>Numbered slide decks per unit</td></tr>
+</table></div></section>
+<script>document.addEventListener("input",function(ev){if(ev.target.id!=="abq")return;var q=ev.target.value.toLowerCase();document.querySelectorAll("#tab-abbr tr").forEach(function(r){if(r.querySelector("th"))return;r.hidden=!!q&&!r.textContent.toLowerCase().includes(q)});document.querySelectorAll("#tab-abbr .abs").forEach(function(s){var any=[].some.call(s.querySelectorAll("tr"),function(r){return !r.querySelector("th")&&!r.hidden});s.hidden=!!q&&!any})});</script></section><section class="tabpage" id="tab-prompts" hidden><div class="hero"><div class="eyebrow">Exam tools</div><h1>Sample prompts</h1><p>Ready-to-use prompts for every unit, each with its technique, settings, the prompt itself, what to expect and the exam point behind it. The ideas and settings come from the slides; the exact wordings and values are my worked examples, so treat them as models to adapt, not as slide quotes. Use the filter to find a technique.</p><label class="search" style="max-width:420px"><input id="pq" type="search" placeholder="Filter prompts (for example JSON, ReAct, --no)" aria-label="Filter prompts"></label><div class="toc"><a href="#prompts" data-jump="sp-u1">Unit 1 (7)</a><a href="#prompts" data-jump="sp-u2">Unit 2 (10)</a><a href="#prompts" data-jump="sp-u3">Unit 3 (11)</a><a href="#prompts" data-jump="sp-u4">Unit 4 (12)</a></div></div>
 <section class="sec" id="sp-u1" style="--ac:var(--u1)"><h2>Unit 1: LLM basics and prompting</h2><div class="grid">
 <div class="card sp" data-t="anatomy of a good prompt: summarise an article instruction + context + input data + output indicator instruction: summarise the article below for a first-year student.
 context: the reader knows basic ai but not transformers.
@@ -6719,6 +6857,7 @@ const TABS = [
   { id: 'qtop', t: 'Top expected questions', g: 'Exam tools', c: 'var(--home)' },
   { id: 'qbclaude', t: 'QB with Claude answers', g: 'Exam tools', c: 'var(--home)' },
   { id: 'qbank', t: 'QB answered (PES)', g: 'Exam tools', c: 'var(--home)' },
+  { id: 'abbr', t: 'Abbreviations', g: 'Exam tools', c: 'var(--home)' },
   { id: 'derivations', t: 'Derivations', g: 'Exam tools', c: 'var(--home)' },
   { id: 'cases', t: 'Case studies', g: 'Exam tools', c: 'var(--home)' },
   { id: 'diagrams', t: 'All diagrams', g: 'Exam tools', c: 'var(--home)' },

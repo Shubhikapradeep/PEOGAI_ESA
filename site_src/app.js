@@ -23,6 +23,7 @@ const TABS = [
   { id: 'qtop', t: 'Top expected questions', g: 'Exam tools', c: 'var(--home)' },
   { id: 'qbclaude', t: 'QB with Claude answers', g: 'Exam tools', c: 'var(--home)' },
   { id: 'qbank', t: 'QB answered (PES)', g: 'Exam tools', c: 'var(--home)' },
+  { id: 'abbr', t: 'Abbreviations', g: 'Exam tools', c: 'var(--home)' },
   { id: 'derivations', t: 'Derivations', g: 'Exam tools', c: 'var(--home)' },
   { id: 'cases', t: 'Case studies', g: 'Exam tools', c: 'var(--home)' },
   { id: 'diagrams', t: 'All diagrams', g: 'Exam tools', c: 'var(--home)' },

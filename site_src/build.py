@@ -2,7 +2,7 @@ import json,re,sys
 sys.path.insert(0,'.')
 import parts as P
 r=lambda f:open(f).read()
-tabs=[('home','t_home.html'),('unit-1','t_u1.html'),('unit-2','t_u2.html'),('unit-3','t_u3.html'),('unit-4','t_u4.html'),('formulas','t_formulas.html'),('numericals','t_numericals.html'),('derivations','t_deriv.html'),('models','t_models.html'),('compare','t_compare.html'),('quiz','t_quiz.html'),('qbank','t_qbank.html'),('qbclaude','t_qbclaude.html'),('qtop','t_qtop.html'),('prompts','t_prompts.html'),('code','t_code.html'),('cases','t_cases.html')]
+tabs=[('home','t_home.html'),('unit-1','t_u1.html'),('unit-2','t_u2.html'),('unit-3','t_u3.html'),('unit-4','t_u4.html'),('formulas','t_formulas.html'),('numericals','t_numericals.html'),('derivations','t_deriv.html'),('models','t_models.html'),('compare','t_compare.html'),('quiz','t_quiz.html'),('qbank','t_qbank.html'),('qbclaude','t_qbclaude.html'),('qtop','t_qtop.html'),('abbr','t_abbr.html'),('prompts','t_prompts.html'),('code','t_code.html'),('cases','t_cases.html')]
 def page(i,f):
     c=r(f)
     if i.startswith('unit-'):
