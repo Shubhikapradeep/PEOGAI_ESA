@@ -239,3 +239,4 @@ main pre code{display:block;background:none;border:0;padding:0;font-size:inherit
 .qtools .fs button:hover{background:var(--line)}
 .qtools label.pill{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
 .qprog{margin-left:auto;font:600 13px var(--f-display);color:#34d399}
+.drawit{margin:2px 0 6px}.qans figure.diagram{margin:8px 0 14px;box-shadow:none}.qans figure.diagram svg{min-width:520px}

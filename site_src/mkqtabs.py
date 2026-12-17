@@ -101,9 +101,26 @@ def TOOLS(p):
       '<span class="pill fs"><button type="button" data-fs="-1" aria-label="Smaller text">A−</button><button type="button" data-fs="1" aria-label="Larger text">A+</button></span>'
       '<span class="qprog"></span></div>')
 # ---------- tab 2: QB with Claude answers ----------
-def item(q,tag='',ti=0):
+
+# k (index in top list) -> diagram ids shown above the answer
+_M={0:['indexchoice','hnsw'],1:['embspace'],2:['embspace'],3:['rag'],4:['rag'],5:['rag'],6:['embspace'],7:['hybrid'],8:['rag'],9:['rag'],10:['rag'],11:['rag'],
+12:['hybrid'],13:['retevo'],14:['hybrid'],15:['hybrid','rag'],16:['memory'],17:['memory'],18:['memory'],19:['memory'],20:['react'],21:['hotpot','react'],22:['react'],23:['react'],
+24:['plan'],25:['plan'],26:['plan'],27:['ladder'],28:['optloop'],29:['optloop'],30:['optloop'],31:['optloop'],32:['dspy'],33:['dspy'],34:['dspy'],35:['dspy'],
+36:['adal'],37:['adal'],38:['adal'],39:['adal'],40:['textgrad'],41:['textgrad'],42:['textgrad'],43:['textgrad'],44:['diffusion','sd'],45:['diffusion'],46:['diffusion'],
+48:['video'],49:['video'],50:['video'],51:['video'],52:['mj'],53:['inpaint'],55:['mj'],56:['controlnet'],57:['promptedit'],58:['sd'],
+60:['gan'],61:['gan'],62:['gan'],63:['gan'],64:['blog'],65:['blog'],66:['blog'],67:['blog'],68:['textpipe'],69:['tempbars'],70:['textpipe'],71:['textpipe'],
+72:['tokpipe'],73:['sparsedense'],74:['tokpipe'],75:['cbow'],76:['cbow'],77:['embspace'],78:['cbow'],79:['bertin'],80:['transformer'],81:['transformer'],82:['attnwin'],83:['attnarrows'],
+84:['decgen'],85:['decgen'],86:['decgen'],87:['decgen'],88:['archs'],89:['gptarch'],90:['gptarch'],91:['gptarch'],96:['icl'],97:['icl'],98:['icl'],100:['ladder'],102:['ladder'],103:['icl'],
+104:['parserflow'],105:['parserflow'],106:['parserflow'],107:['parserflow'],112:['chunktypes'],113:['slide'],114:['chunktypes'],115:['chunktrade'],116:['ground'],117:['ground'],118:['ground'],
+120:['icl'],122:['lcparts'],123:['lcparts'],124:['lcparts'],125:['parserflow'],126:['parserflow'],127:['parserflow'],128:['qplan'],129:['qplan'],130:['qplan'],
+131:['loaders'],132:['loaders'],133:['loaders'],134:['chunktrade'],135:['slide'],136:['chunktrade'],137:['chains','lcel'],138:['chains'],139:['chains']}
+_U={'indexchoice':3,'hnsw':3,'embspace':1,'rag':3,'hybrid':3,'retevo':3,'memory':3,'react':3,'hotpot':3,'plan':3,'ladder':1,'optloop':3,'dspy':3,'adal':3,'textgrad':3,'diffusion':4,'sd':4,'video':4,'mj':4,'inpaint':4,'controlnet':4,'promptedit':4,'gan':4,'blog':4,'textpipe':1,'tempbars':1,'tokpipe':1,'sparsedense':1,'cbow':1,'bertin':1,'transformer':1,'attnwin':1,'attnarrows':1,'decgen':1,'archs':1,'gptarch':1,'icl':1,'parserflow':2,'chunktypes':2,'slide':2,'chunktrade':2,'ground':2,'lcparts':2,'qplan':3,'loaders':2,'chains':2,'lcel':2}
+DGMAP={}
+def dgfig(ids):
+    return ''.join(f'<figure class="diagram" data-dg="{d}" style="--c:var(--u{_U[d]})"></figure>' for d in ids)
+def item(q,tag='',ti=0,dg=None):
     return (f'<details class="qitem"><summary><label class="rv" title="Mark as revised"><input type="checkbox" class="rvc" data-k="q{ti}.{q["pos"]}"><span>Revised</span></label><span class="mk m{q["marks"]}">{q["marks"]}m</span>{tag} {qhtml(q["q"])}</summary>'
-            f'<div class="qans">{render(q["a"])}</div></details>')
+            f'<div class="qans">'+(('<div class="drawit"><span class="pill">Draw this in the exam</span></div>'+dgfig(dg)) if dg else '')+f'{render(q["a"])}</div></details>')
 n_all=sum(len(t['items']) for t in TOP)
 o=[f'<div class="hero"><div class="eyebrow">Exam tools</div><h1>QB with Claude answers</h1><p><b>{n_all} practice questions</b> (4, 6 and 8 marks) from the PES course question bank. The PDF gives questions only, so every answer here was <b>written by Claude</b> from the slide content and standard references. They are study answers, not faculty-approved model answers: cross-check numbers and code, and add slide-specific wording where your lecturer used it.</p>'
    '<label class="search" style="max-width:420px"><input id="qq" type="search" placeholder="Filter questions (for example HNSW, BERT, BM25)" aria-label="Filter questions"></label>'+TOOLS('qc')+'</div>']
@@ -145,6 +162,7 @@ if len(picked)>LIM:
         if len(by[i])>3:
             drop=by[i][-1]; picked.remove(drop); by[i].pop()
 print('final',len(picked))
+_K={(t['i'],q['pos']):n for n,(t,q) in enumerate(picked)}
 o=[f'<div class="hero"><div class="eyebrow">Exam tools</div><h1>Top {len(picked)} expected questions</h1><p>A shortlist from the question bank, chosen so that <b>every topic is covered</b> and each topic has one 8-mark core question, one 6-mark applied question, one 4-mark short question and, where the topic has numbers or code, one extra practical question. Many QB questions are the same idea at 4, 6 and 8 marks, so learning these also covers their variants. This is my estimate of likely questions, not a leaked paper. Answers are Claude-generated.</p>'
    '<label class="search" style="max-width:420px"><input id="qq" type="search" placeholder="Filter questions (for example HNSW, BERT, BM25)" aria-label="Filter questions"></label>'+TOOLS('qt')+'</div>']
 for u in '1234':
@@ -155,9 +173,10 @@ for u in '1234':
         if t['i']!=cur:
             if cur is not None: o.append('</details>')
             cur=t['i']; o.append(f'<details class="qtopic card" open><summary><b>{E(t["name"])}</b></summary>')
-        o.append(item(q,ti=t['i']))
+        o.append(item(q,ti=t['i'],dg=_M.get(_K[(t['i'],q['pos'])])))
     if cur is not None: o.append('</details>')
     o.append('</section>')
 open('../site/t_qtop.html','w').write('\n'.join(o))
 json.dump([[t['i'],q['pos'],q['marks']] for t,q in picked],open('top_picks.json','w'))
 print('done',n_all)
+json.dump([{'k':n,'ti':t['i'],'pos':q['pos'],'m':q['marks'],'topic':t['name'],'q':re.sub(r'\s+',' ',q['q'])} for n,(t,q) in enumerate(picked)],open('top_full.json','w'),indent=0)
