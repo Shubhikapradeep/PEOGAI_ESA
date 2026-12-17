@@ -1,0 +1,100 @@
+@@ 1
+Prompt optimisation is improving a prompt so the model's outputs score better on a task. Manual: a person edits and tries the prompt by hand, judging by eye. Programmatic: software generates candidate prompts, runs them on example inputs, scores the outputs with a metric, and keeps the best. "Treats prompt writing like model training: data + metric + search" means labelled examples play the role of training data, the metric plays the role of the loss, and the search over prompts replaces gradient descent.
+@@ 2
+(1) Trial and error: progress depends on guessing and is slow. (2) Hard to measure: judging by eye on a few examples gives no reliable score. (3) Sensitive to wording: tiny changes can alter results unpredictably. (4) Not portable: a prompt tuned for one model often drops in quality on another. (5) Not repeatable: without records, nobody can reproduce what was tried or why it was chosen.
+@@ 3
+It shows: not portable (the prompt tuned on GPT-A fails on another model), not repeatable (the tried variations were not recorded), and hard to measure. A programmatic approach fixes this: with a dataset and a metric, the optimiser re-runs the search automatically on the new model, logs every candidate and score, and finds a new best prompt, instead of redoing manual guesswork.
+@@ 4
+(a) Sentiment labels: exact match, because each answer is one label and can be compared directly. (b) JSON output: tests/rules (parse the JSON, check required keys and types), since validity is rule-based. (c) Marketing copy: LLM-as-judge, because quality (tone, persuasiveness) has no single correct answer. (d) Extracting names from short text: overlap/F1 between the extracted and the true names, which gives partial credit for partly correct lists.
+@@ 5
+```python
+def exact_match(output, label):
+    return 1 if output.strip().lower() == label.strip().lower() else 0
+pairs = [("positive","positive"),("Negative ","negative"),("neutral","positive"),
+         ("positive","positive"),("negative","neutral")]
+acc = sum(exact_match(o, l) for o, l in pairs) / len(pairs)
+print(acc)   # 0.6
+```
+@@ 6
+```python
+import random
+data = list(range(200)); random.seed(0); random.shuffle(data)
+train, dev, test = data[:120], data[120:160], data[160:]   # 60/20/20
+```
+Train: examples used to build or pick prompts (few-shot examples, instructions). Dev: used to compare candidate prompts and choose the best. Test: held out and used once at the end to report the final, unbiased performance.
+@@ 7
+This is overfitting: the prompt was tuned (selected) on those examples, so it fits them better than new data. Splitting into train, dev and test prevents it: candidates are chosen on dev, and the untouched test set measures how the chosen prompt performs on fresh data, exposing the 71% before deployment.
+@@ 8
+Loop: (1) generate candidate prompts; (2) run each on the example inputs; (3) score the outputs with the metric; (4) select: keep the best or improve it to create new candidates; (5) repeat. Diagram: Candidates → Run on examples → Score (metric) → Select best → back to Candidates. Stopping conditions: the score reaches a target (good enough) or no improvement for several rounds / the budget (maximum rounds or calls) is used up.
+@@ 9
+Task: what the model must do, for example classify each support ticket as billing, technical or other. Dataset: labelled examples, for example 200 tickets with the correct category. Metric: how to score outputs, for example accuracy (exact match on the category). Optimiser: the method that searches prompts, for example instruction search, few-shot selection or an LLM-guided rewrite (such as DSPy's optimizers). LLM: the model being prompted, for example GPT-4o-mini or a local Llama.
+@@ 10
+```python
+candidates = ["Classify the sentiment as positive or negative.",
+  "You are an expert reviewer. Label the sentiment: positive or negative.",
+  "Think step by step, then answer with one word: positive or negative."]
+def score(prompt):
+    correct = 0
+    for text, label in dev_set:
+        out = llm(f"{prompt}\n\nReview: {text}").strip().lower()
+        correct += (out == label)
+    return correct / len(dev_set)
+best = max(candidates, key=score)
+```
+Every prompt must be scored on the same examples with the same metric so the scores are comparable; otherwise a prompt could win just because it saw easier examples or a looser metric.
+@@ 11
+| | Manual | Programmatic |
+|---|---|---|
+| Who improves it | a person | an optimiser (search) |
+| Evaluation | by eye, a few examples | metric on a dataset |
+| Speed at scale | slow | fast once set up |
+| Repeatability | low | high (logged, re-runnable) |
+| Best use | quick prototypes | production prompts needing measured quality |
+For a production prompt serving 10,000 users a day I would use programmatic optimisation: quality can be measured, regressions caught, and the prompt re-optimised when the model or data changes.
+@@ 12
+Pitfalls: overfitting (15 examples are too few and the prompt fits them; fix: use a larger, more varied dev set and a held-out test set) and noisy scores / weak metric (small samples give unreliable scores; fix: more examples, repeated runs at temperature 0, and a metric that reflects real quality). Perfect score on 15 examples is not evidence of good generalisation.
+@@ 13
+```python
+log, best, best_score, stale = [], None, -1, 0
+for rnd in range(10):                       # stop after 10 rounds
+    for p in propose_candidates(best):
+        s = score(p)
+        log.append({"round": rnd, "prompt": p, "score": s})
+        if s > best_score: best, best_score, improved = p, s, True
+    stale = 0 if improved else stale + 1
+    improved = False
+    if stale >= 3: break                    # no improvement for 3 rounds
+```
+Logging every prompt and score makes the search repeatable: you can see what was tried, reproduce the winner, compare runs, and avoid repeating failed ideas.
+@@ 14
+(a) Calls per round = candidates × examples = 20 × 500 = 10,000 LLM calls (plus any judge calls). (b) Reduce cost by: scoring on a smaller random subset first and only evaluating the top few candidates on the full set (successive halving); caching repeated outputs; using a cheaper model for screening; or pruning candidates that are clearly worse early. Reliability is kept by confirming the finalists on the full dev set.
+@@ 15
+Best practices: start with a simple baseline (so improvement is measurable); use a clear automatic metric (so scoring is objective and repeatable); keep held-out test data (to detect overfitting); log everything (for reproducibility); re-optimise when the model changes (prompts are not portable). Pitfalls: cost (many calls), overfitting (to a small dev set), weak metric (optimising the wrong thing), unreadable prompts (hard to maintain or audit) and noisy scores (random variation misleads the search). Each practice exists to counter one of the pitfalls.
+@@ 16
+```python
+candidates = [...]                                   # (a)
+def score(prompt, data):                             # (b) exact-match accuracy
+    return sum(llm(f"{prompt}\n{x}").strip().lower() == y for x, y in data) / len(data)
+best = max(candidates, key=lambda p: score(p, dev)) # (c) pick on dev
+print("Test accuracy:", score(best, test))           # (d) used once
+```
+The test set is used only at the end so it gives an unbiased estimate: if it were used while choosing, the choice would be tuned to it and its score would be optimistic.
+@@ 17
+(a) Exact match fails because many different summaries can be good; a correct summary rarely matches a reference word for word. (b) LLM-as-judge rubric (score 1 to 5): faithfulness to the contract (no invented terms), coverage of key clauses (parties, obligations, dates, penalties), clarity and concision. 5 = accurate, complete, clear; 3 = mostly accurate but misses some key points; 1 = wrong or misleading. (c) Risks: the judge is biased (prefers longer or its own style) and noisy, and it can miss subtle legal errors. (d) Keep it reliable by testing the judge against human ratings, using a fixed rubric and temperature 0, averaging several runs, and spot-checking with lawyers.
+@@ 18
+Instruction search: generate or mutate many instruction wordings (for example "Be concise", "Think step by step") and keep the highest scoring; best when the task is clear but wording matters. Few-shot selection: choose which labelled examples to put into the prompt (try subsets, keep the combination that scores best); best when examples teach format or edge cases. LLM-guided refinement: an LLM reads failures and the metric and rewrites the prompt to fix them, repeating; best when errors show patterns that a rewrite can address.
+@@ 19
+```python
+import random
+random.seed(0); random.shuffle(tickets)
+train, dev, test = tickets[:120], tickets[120:160], tickets[160:]     # (a)
+few = random.sample(train, 3)                                         # choose 3 few-shot examples from train
+shots = "\n".join(f"Ticket: {t}\nCategory: {c}" for t, c in few)
+def build(prompt_head): return prompt_head + "\n" + shots + "\nTicket: {t}\nCategory:"
+cands = ["Classify the ticket.", "You are a support triager. Classify the ticket."]
+best = max(cands, key=lambda h: acc(build(h), dev))                   # (b) score on dev
+print("Test accuracy:", acc(build(best), test))                       # final
+```
+The few-shot examples must come from the train set only; if they came from dev or test, the model would see the answers it is scored on and the accuracy would be inflated (leakage).
+@@ 20
+(a) A prompt is tuned to one model's behaviour; a new model version reacts differently to the same wording, so scores fall. (b) A logged process records the candidates, scores, data splits and settings, so the team can rerun the same search on the new model and compare the new winner with the old. (c) DSPy treats the program (signatures and modules) and the metric as code: compile() reruns the optimiser on the new LM, regenerating instructions and few-shot examples automatically. (d) Test plan: run the old and new prompts on the dev set, evaluate the best on the held-out test set, check failure categories and cost/latency, run a small shadow or A/B test on live traffic, then roll out gradually with monitoring.

@@ -1,0 +1,168 @@
+@@ 1
+Model I/O: interface to LLMs and chat models (prompts, models, output parsers). Retrieval: loading, splitting, embedding and retrieving external data (RAG). Chains: sequences of steps linking prompts, models and parsers. Agents: LLM decides which tools to call and in what order. Memory: stores conversation state across turns. Callbacks: hooks for logging, monitoring and streaming. Document Loaders: load data from PDFs, web pages, CSVs and so on into Document objects.
+@@ 2
+Ollama is a tool to download and run open-source LLMs locally (for example Llama 3), exposing them through a local server. With LangChain, ChatOllama connects to the local model, so no external API or key is needed (privacy, no per-token cost). Workflow with LlamaIndex: install Ollama, pull a model, index your data with LlamaIndex (using the local embeddings and LLM), then query it through Ollama.
+@@ 3
+String Prompt Template (PromptTemplate): formats a single string with variables, for example PromptTemplate.from_template("Translate {text} to French"). Chat Prompt Template (ChatPromptTemplate): builds a list of role-tagged messages (system, human, ai), for example ChatPromptTemplate.from_messages([("system", "You are a helpful assistant"), ("human", "Tell me about {topic}")]).
+@@ 4
+SystemMessage sets the model's behaviour and instructions; HumanMessage is the user's input; AIMessage is the model's reply (and may include tool calls). The output of a chat model always belongs to the AIMessage type.
+@@ 5
+Feature: streaming with chat.stream().
+```python
+for chunk in chat.stream(messages):
+    print(chunk.content, end="", flush=True)
+```
+stream() yields chunks (AIMessageChunk) as they are generated instead of waiting for the full response, which reduces perceived latency and makes the UI interactive. Challenge: structured outputs (JSON) are incomplete while streaming, so parsing must handle partial content.
+@@ 6
+```python
+from langchain_core.prompts import ChatPromptTemplate
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "You are a helpful assistant"),
+    ("human", "Tell me about {topic}"),
+])
+prompt.invoke({"topic": "dogs"})
+```
+@@ 7
+LCEL (LangChain Expression Language) composes runnables declaratively with the pipe operator |, like Unix pipes where the output of one command feeds the next. chain = prompt | model means the prompt's output (formatted messages) is passed as input to the model. The order matters: model | prompt fails because a model outputs an AIMessage, which is not the dictionary of variables a prompt expects (input/output types are incompatible). Adding a parser: chain = prompt | model | output_parser (for example StrOutputParser) turns the AIMessage into a plain string.
+@@ 8
+chain = prompt | model feeds the prompt's output (messages) into the model. bad_order_chain = model | prompt tries to feed the model's output (an AIMessage) into the prompt, but a prompt template expects a dictionary of variables, so the types are incompatible and an error occurs. Runnables in a chain must have matching input and output types.
+@@ 9
+```python
+messages = [SystemMessage(content="You are a comedian."), HumanMessage(content="Tell me a joke.")]
+responses = chat.batch([messages, messages])      # two requests in one call
+for i, r in enumerate(responses, 1):
+    print(f"Response {i}:", r.content)
+```
+.batch() sends multiple inputs in one call (processed in parallel), so it is faster than looping with .invoke() and returns a list of outputs; invoke() handles one input at a time.
+@@ 10
+Simple prompt engineering is not enough for complex problems: (1) context length: documents longer than the context window need splitting and retrieval (example: answering questions over a long PDF); (2) combining sequential LLM inputs and outputs: multi-step workflows where one output feeds the next prompt (example: summarise, then translate); (3) complex reasoning tasks: tasks needing tools or planning, solved with agents (example: look up a value, then compute with it). LangChain provides components (retrieval, chains, agents) for these.
+@@ 11
+Model I/O: interface to LLMs and chat models (prompts, models, output parsers). Retrieval: loading, splitting, embedding and retrieving external data (RAG). Chains: sequences of steps linking prompts, models and parsers. Agents: LLM decides which tools to call and in what order. Memory: stores conversation state across turns. Callbacks: hooks for logging, monitoring and streaming. Document Loaders: load data from PDFs, web pages, CSVs and so on into Document objects. Together they let you build an LLM application: for example a document Q&A bot uses Document Loaders, Retrieval, Model I/O, Chains and Memory.
+@@ 12
+Setup: (1) install Ollama from its website; (2) pull a model with ollama pull llama3; (3) verify with ollama --version and ollama run llama3; (4) write Python code:
+```bash
+ollama --version        # verify installation
+ollama pull llama3      # download a model
+ollama run llama3       # test it
+```
+```python
+from langchain_ollama import ChatOllama
+llm = ChatOllama(model="llama3")
+print(llm.invoke("Hello!").content)
+```
+@@ 13
+Messages are the unit of communication in chat models. Components: role (who is speaking), content (the text or multimodal parts), multimodality (images, audio) and metadata (ids, token usage). Roles: system (instructions, behaviour), user (human input), assistant (model output), function/tool (tool results). Classes: SystemMessage, HumanMessage, AIMessage (and AIMessageChunk, ToolMessage). The output of a chat model is always an AIMessage. Example: SystemMessage("You are a helpful tutor"), HumanMessage("What is 2+2?"), AIMessage("4"), HumanMessage("And times 3?").
+@@ 14
+String Prompt Template (PromptTemplate): formats a single string with variables, for example PromptTemplate.from_template("Translate {text} to French"). Chat Prompt Template (ChatPromptTemplate): builds a list of role-tagged messages (system, human, ai), for example ChatPromptTemplate.from_messages([("system", "You are a helpful assistant"), ("human", "Tell me about {topic}")]). Use string templates for completion-style prompts and chat templates for chat models and multi-turn conversations. Examples: string template for translation: PromptTemplate.from_template("Translate {text} to {language}").invoke({"text": "Good morning", "language": "French"}). Chat template for a multi-turn assistant: ChatPromptTemplate.from_messages([("system", "You are a travel assistant"), MessagesPlaceholder("history"), ("human", "{question}")]), invoked with history and question.
+@@ 15
+PromptTemplate is preferable to f-strings because: it validates the variables and raises an error if one is missing; it is reusable and composable with other runnables (prompt | model); it supports partial variables, message templates and format handling for chat models; it integrates with LangChain features such as tracing and parsers; f-strings are evaluated immediately and cannot be passed around as objects.
+@@ 16
+Streaming returns the model's output in chunks as it is generated. chat.stream(messages) yields AIMessageChunk objects; printing each chunk immediately reduces perceived latency because the user sees text sooner. Challenge: structured outputs (JSON) cannot be parsed until the stream is complete, since the chunks are partial.
+```python
+for chunk in chat.stream(messages):
+    print(chunk.content, end="", flush=True)
+```
+stream() yields chunks (AIMessageChunk) as they are generated instead of waiting for the full response, which reduces perceived latency and makes the UI interactive. Challenge: structured outputs (JSON) are incomplete while streaming, so parsing must handle partial content.
+@@ 17
+```python
+messages = [SystemMessage(content="You are a comedian."), HumanMessage(content="Tell me a joke.")]
+responses = chat.batch([messages, messages, messages])      # three requests in one call
+for i, r in enumerate(responses, 1):
+    print(f"Response {i}:", r.content)
+```
+.batch() sends multiple inputs in one call (processed in parallel), so it is faster than looping with .invoke() and returns a list of outputs; invoke() handles one input at a time. Difference: .invoke() processes one input; .batch() takes a list of inputs and returns a list of outputs, run concurrently.
+@@ 18
+LCEL (LangChain Expression Language) composes runnables declaratively with the pipe operator |, like Unix pipes where the output of one command feeds the next. chain = prompt | model means the prompt's output (formatted messages) is passed as input to the model. The order matters: model | prompt fails because a model outputs an AIMessage, which is not the dictionary of variables a prompt expects (input/output types are incompatible). Adding a parser: chain = prompt | model | output_parser (for example StrOutputParser) turns the AIMessage into a plain string.
+@@ 19
+```python
+from langchain_core.tools import tool
+
+@tool
+def add(a: int, b: int) -> int:
+    """Add two numbers."""
+    return a + b
+
+@tool
+def multiply(a: int, b: int) -> int:
+    """Multiply two numbers."""
+    return a * b
+
+llm_with_tools = chat.bind_tools([add, multiply])
+msgs = [HumanMessage("What is 3 * 12? Also, what is 11 + 49?")]
+ai = llm_with_tools.invoke(msgs)
+msgs.append(ai)
+for call in ai.tool_calls:
+    fn = {"add": add, "multiply": multiply}[call["name"]]
+    msgs.append(ToolMessage(content=str(fn.invoke(call["args"])), tool_call_id=call["id"]))
+print(llm_with_tools.invoke(msgs).content)   # 3 * 12 = 36 and 11 + 49 = 60
+```
+@@ 20
+Model I/O: interface to LLMs and chat models (prompts, models, output parsers). Retrieval: loading, splitting, embedding and retrieving external data (RAG). Chains: sequences of steps linking prompts, models and parsers. Agents: LLM decides which tools to call and in what order. Memory: stores conversation state across turns. Callbacks: hooks for logging, monitoring and streaming. Document Loaders: load data from PDFs, web pages, CSVs and so on into Document objects. End-to-end example (document Q&A chatbot): Document Loaders load the PDFs; Retrieval splits, embeds and retrieves relevant chunks; Model I/O formats the prompt and calls the model; Chains connect retrieval, prompt and model; Memory keeps the conversation; Agents can call tools such as a calculator; Callbacks log and stream the output.
+@@ 21
+(a) Ollama runs open models locally: no API costs, data stays private, works offline, customisable. (b) Setup: install Ollama; ollama pull llama3; verify with ollama --version / ollama run. (c) Code:
+```bash
+ollama --version        # verify installation
+ollama pull llama3      # download a model
+ollama run llama3       # test it
+```
+```python
+from langchain_ollama import ChatOllama
+llm = ChatOllama(model="llama3")
+print(llm.invoke("Hello!").content)
+```
+(d) Workflow with LlamaIndex: load documents, build an index using local embeddings, and query it with Ollama as the LLM, so the whole pipeline runs locally.
+@@ 22
+Messages are the unit of communication in chat models. Components: role (who is speaking), content (the text or multimodal parts), multimodality (images, audio) and metadata (ids, token usage). Roles: system (instructions, behaviour), user (human input), assistant (model output), function/tool (tool results). Classes: SystemMessage, HumanMessage, AIMessage (and AIMessageChunk, ToolMessage). The output of a chat model is always an AIMessage. Multi-turn example: [SystemMessage("You are a math tutor"), HumanMessage("What is 6 x 7?"), AIMessage("42"), HumanMessage("Add 8"), AIMessage(tool_calls=[...]), ToolMessage(content="50")]. AIMessageChunk is the streamed piece of an AIMessage; ToolMessage carries a tool's result.
+@@ 23
+```python
+from langchain_openai import ChatOpenAI
+from langchain_ollama import ChatOllama
+from langchain_core.messages import SystemMessage, HumanMessage
+
+messages = [SystemMessage(content="You are a comedian."),
+            HumanMessage(content="Tell me a joke about a teacher.")]
+for model in [ChatOpenAI(model="gpt-4o-mini"), ChatOllama(model="llama3")]:
+    print(model.invoke(messages).content)
+```
+Differences: cost: OpenAI charges per token, Ollama is free after hardware; latency: the hosted API has network latency but fast servers, a local model depends on your hardware; data privacy: OpenAI sends data to a third party, Ollama keeps data on your machine.
+@@ 24
+String Prompt Template (PromptTemplate): formats a single string with variables, for example PromptTemplate.from_template("Translate {text} to French"). Chat Prompt Template (ChatPromptTemplate): builds a list of role-tagged messages (system, human, ai), for example ChatPromptTemplate.from_messages([("system", "You are a helpful assistant"), ("human", "Tell me about {topic}")]). Use string templates for completion-style prompts and chat templates for chat models and multi-turn conversations. Summarisation example: PromptTemplate.from_template("Summarise the following text in {n} bullet points:\n{text}"). Customer support chat template: ChatPromptTemplate.from_messages([("system", "You are a polite support agent for {company}"), ("human", "{issue}")]). MessagesPlaceholder: a placeholder in a chat template that inserts a list of prior messages (the conversation history) at that position when invoked, for example MessagesPlaceholder(variable_name="history"), so the chat model sees earlier turns.
+@@ 25
+(a) invoke() waits and returns the whole AIMessage; stream() yields chunks as they are generated. (b) Pattern:
+```python
+for chunk in chat.stream(messages):
+    print(chunk.content, end="", flush=True)
+```
+stream() yields chunks (AIMessageChunk) as they are generated instead of waiting for the full response, which reduces perceived latency and makes the UI interactive. Challenge: structured outputs (JSON) are incomplete while streaming, so parsing must handle partial content.
+(c) Benefits: reduced waiting time and enhanced interactivity (the text appears character by character). (d) Parsing challenges: partial output is incomplete (for example broken JSON) until the stream ends, so structured parsers must work on partial data or wait for the full response.
+@@ 26
+LCEL (LangChain Expression Language) composes runnables declaratively with the pipe operator |, like Unix pipes where the output of one command feeds the next. chain = prompt | model means the prompt's output (formatted messages) is passed as input to the model. The order matters: model | prompt fails because a model outputs an AIMessage, which is not the dictionary of variables a prompt expects (input/output types are incompatible). Adding a parser: chain = prompt | model | output_parser (for example StrOutputParser) turns the AIMessage into a plain string. Business-name example: prompt = ChatPromptTemplate.from_template("Suggest a business name for a company that makes {product}"); chain = prompt | model | StrOutputParser(); chain.invoke({"product": "colourful socks"}). Three-stage chains are modular and reusable: swap the model or parser without changing the others.
+@@ 27
+```python
+from langchain_core.tools import tool
+
+@tool
+def add(a: int, b: int) -> int:
+    """Add two numbers."""
+    return a + b
+
+@tool
+def multiply(a: int, b: int) -> int:
+    """Multiply two numbers."""
+    return a * b
+
+llm_with_tools = chat.bind_tools([add, multiply])
+msgs = [HumanMessage("What is 3 * 12? Also, what is 11 + 49?")]
+ai = llm_with_tools.invoke(msgs)
+msgs.append(ai)
+for call in ai.tool_calls:
+    fn = {"add": add, "multiply": multiply}[call["name"]]
+    msgs.append(ToolMessage(content=str(fn.invoke(call["args"])), tool_call_id=call["id"]))
+print(llm_with_tools.invoke(msgs).content)   # 3 * 12 = 36 and 11 + 49 = 60
+``` (a) tools defined with @tool; (b) bind_tools() attaches them to the model; (c) the model returns tool_calls, each executed with the matching function; (d) results are appended as ToolMessages to the message list and the model is invoked again to produce the final answer.
+@@ 28
+(a)
+```python
+responses = chat.batch([messages] * 5)       # five story variations in one call
+```
+(b) .batch() runs the requests concurrently, so it is faster than calling .invoke() in a loop, which runs one after another. (c) Control parallelism with RunnableConfig: chat.batch(inputs, config={"max_concurrency": 3}) limits how many requests run at the same time (to respect rate limits). (d) Scaling: the same pattern applies to many inputs: use batch with max_concurrency and collect results for A/B comparison.

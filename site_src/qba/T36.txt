@@ -1,0 +1,98 @@
+@@ 1
+Text splitters break large documents into smaller chunks so that they fit the LLM's context window and embedding limits and so retrieval returns focused passages. A chunk that is too long exceeds token limits or dilutes relevance; a chunk that is too short loses context and meaning.
+@@ 2
+By characters (CharacterTextSplitter): splits on a separator with a character chunk size. By tokens (TokenTextSplitter): splits by tokens, matching model limits. Recursive (RecursiveCharacterTextSplitter): tries paragraphs, then sentences, then words, then characters, to keep meaning. Code and markdown splitters: split along code or markdown structure (functions, headings).
+@@ 3
+TextLoader reads a text file and outputs one large Document with metadata (input: file path). The TextSplitter takes that Document (or text) and outputs multiple smaller Documents that preserve the metadata. Splitting occurs after loading because the splitter needs the loaded text.
+@@ 4
+With chunk_size=20 and chunk_overlap=5, each chunk holds at most 20 characters and the last 5 characters of Chunk 1 are repeated at the start of Chunk 2, so the chunks overlap. The overlap keeps context across the boundary so information cut at the edge is not lost.
+@@ 5
+CharacterTextSplitter cuts at fixed character counts and ignores word and sentence boundaries, so it breaks words mid-way ("LangChain helps deve"), losing semantic coherence.
+@@ 6
+CharacterTextSplitter splits by characters; TokenTextSplitter splits by tokens (subword units, what the model actually counts). Tokenisation differs because GPT-4 and GPT-3.5 use different tokenisers/vocabularies, so the same text yields different token counts and chunk boundaries.
+@@ 7
+```python
+from langchain_text_splitters import TokenTextSplitter
+splitter = TokenTextSplitter(chunk_size=5, chunk_overlap=2)
+chunks = splitter.split_text(text)
+```
+@@ 8
+TokenTextSplitter (or recursive splitting with a token-based length function) is most suitable: it guarantees each chunk stays within the model's token limit, which matters for 1,000-page contracts. The risk is cutting sentences or clauses, so overlap or recursive splitting by paragraph first helps preserve legal meaning.
+@@ 9
+CharacterTextSplitter: splits by characters (fixed size, may cut words); TokenTextSplitter: by tokens (matches model limits); RecursiveCharacterTextSplitter: hierarchical structure (paragraph, sentence, word, character). RecursiveCharacterTextSplitter best preserves semantic coherence.
+@@ 10
+Text splitters break large documents into smaller chunks so that they fit the LLM's context window and embedding limits and so retrieval returns focused passages. A chunk that is too long exceeds token limits or dilutes relevance; a chunk that is too short loses context and meaning. Challenges: special characters, tables and complex formatting (such as code or markdown) can be broken by naive splitting, so format-aware splitters are used.
+@@ 11
+TextLoader reads a text file and outputs one large Document with metadata (input: file path). The TextSplitter takes that Document (or text) and outputs multiple smaller Documents that preserve the metadata. Splitting occurs after loading because the splitter needs the loaded text. The "one large document with metadata" is divided into "multiple smaller documents preserving metadata".
+@@ 12
+CharacterTextSplitter splits by raw characters. chunk_size sets the maximum characters per chunk; chunk_overlap sets how many characters repeat between consecutive chunks. Pros: straightforward, consistent chunk sizes. Cons: cuts words mid-way and loses semantic coherence.
+```python
+from langchain_text_splitters import CharacterTextSplitter
+text = "LangChain helps developers build context-aware applications. It supports loaders, splitters, and retrievers."
+splitter = CharacterTextSplitter(separator="", chunk_size=20, chunk_overlap=5)
+chunks = splitter.split_text(text)
+for i, c in enumerate(chunks, 1):
+    print(f"Chunk {i}: {c!r}")
+```
+separator="" makes it split at individual characters; chunk_overlap=5 means the last 5 characters of one chunk are repeated at the start of the next. Approximate output: "LangChain helps deve"; " developers build co"; "ld context-aware app"; "e applications. It s".
+@@ 13
+```python
+from langchain_text_splitters import CharacterTextSplitter
+text = "LangChain helps developers build context-aware applications. It supports loaders, splitters, and retrievers."
+splitter = CharacterTextSplitter(separator="", chunk_size=20, chunk_overlap=5)
+chunks = splitter.split_text(text)
+for i, c in enumerate(chunks, 1):
+    print(f"Chunk {i}: {c!r}")
+```
+separator="" makes it split at individual characters; chunk_overlap=5 means the last 5 characters of one chunk are repeated at the start of the next. Approximate output: "LangChain helps deve"; " developers build co"; "ld context-aware app"; "e applications. It s".
+@@ 14
+TokenTextSplitter splits by tokens (subword units), the unit the LLM actually counts, so chunks respect context and embedding token limits exactly. Con: tokenisation depends on the model (GPT-4 and GPT-3.5 use different tokenisers, so token counts and boundaries differ), and chunks may still cut meaning. It aligns better with context windows than character-based splitting because limits are defined in tokens. Example output: chunks of 5 tokens with 2 tokens overlapping.
+@@ 15
+RecursiveCharacterTextSplitter tries a hierarchy of separators (paragraph "\n\n", line "\n", space, then characters). It first splits at paragraphs; if a piece is still bigger than chunk_size it falls back to sentences or lines, then words, and finally characters. So it keeps meaningful units together and cuts mid-word only as a last resort. Cons: slightly more complex and chunk sizes vary.
+@@ 16
+(a) TokenTextSplitter is more appropriate than CharacterTextSplitter because limits are in tokens and a 1,000-page contract must not exceed them. (b) Risk: cutting sentences or clauses unnaturally, so meaning is lost. (c) Mitigation: use overlap, or recursive splitting by paragraph first, then token limits.
+TokenTextSplitter (or recursive splitting with a token-based length function) is most suitable: it guarantees each chunk stays within the model's token limit, which matters for 1,000-page contracts. The risk is cutting sentences or clauses, so overlap or recursive splitting by paragraph first helps preserve legal meaning.
+@@ 17
+CharacterTextSplitter: fixed-size character chunks that cut words. TokenTextSplitter: token-based chunks (for chunk_size=5 about five tokens per chunk with overlap). RecursiveCharacterTextSplitter: tries to split at sentence or paragraph boundaries, giving chunks such as "LangChain helps developers build context-aware applications." and "It supports loaders, splitters, and retrievers." Recursive best preserves meaning; token-based best respects limits.
+@@ 18
+RecursiveCharacterTextSplitter. Fallback on an oversized paragraph: step 1 try splitting at paragraph breaks; step 2 if a piece is still too large, split at sentences/lines; step 3 then at spaces (words); step 4 finally at characters as the last resort, merging small pieces back up to chunk_size.
+@@ 19
+(a) Token limits differ across models (for example different context sizes and tokenisers). (b) If a chunk exceeds the embedding model's token limit it is truncated or errors, losing information. (c) TokenTextSplitter counts actual tokens, so each chunk fits the limit, unlike naive character counts, which may correspond to more tokens than expected.
+@@ 20
+Text splitters break large documents into smaller chunks so that they fit the LLM's context window and embedding limits and so retrieval returns focused passages. A chunk that is too long exceeds token limits or dilutes relevance; a chunk that is too short loses context and meaning. (c) Challenges: handling special characters and preserving complex formatting (tables, code) while splitting; a good splitter balances chunk size, overlap and structure.
+@@ 21
+(a) TextLoader: input is a raw text file, output is one large Document with metadata. (b) TextSplitter: input is that Document, output is multiple smaller Documents with the metadata preserved. (c) Splitting follows loading because it needs the loaded text; the smaller Documents are then embedded and indexed in the RAG pipeline.
+@@ 22
+CharacterTextSplitter splits by raw characters. chunk_size sets the maximum characters per chunk; chunk_overlap sets how many characters repeat between consecutive chunks. Pros: straightforward, consistent chunk sizes. Cons: cuts words mid-way and loses semantic coherence.
+```python
+from langchain_text_splitters import CharacterTextSplitter
+text = "LangChain helps developers build context-aware applications. It supports loaders, splitters, and retrievers."
+splitter = CharacterTextSplitter(separator="", chunk_size=20, chunk_overlap=5)
+chunks = splitter.split_text(text)
+for i, c in enumerate(chunks, 1):
+    print(f"Chunk {i}: {c!r}")
+```
+separator="" makes it split at individual characters; chunk_overlap=5 means the last 5 characters of one chunk are repeated at the start of the next. Approximate output: "LangChain helps deve"; " developers build co"; "ld context-aware app"; "e applications. It s".
+@@ 23
+```python
+from langchain_text_splitters import CharacterTextSplitter
+text = "LangChain helps developers build context-aware applications. It supports loaders, splitters, and retrievers."
+splitter = CharacterTextSplitter(separator="", chunk_size=20, chunk_overlap=5)
+chunks = splitter.split_text(text)
+for i, c in enumerate(chunks, 1):
+    print(f"Chunk {i}: {c!r}")
+```
+separator="" makes it split at individual characters; chunk_overlap=5 means the last 5 characters of one chunk are repeated at the start of the next. Approximate output: "LangChain helps deve"; " developers build co"; "ld context-aware app"; "e applications. It s".
+@@ 24
+TokenTextSplitter splits by tokens (subword units), the unit the LLM actually counts, so chunks respect context and embedding token limits exactly. Con: tokenisation depends on the model (GPT-4 and GPT-3.5 use different tokenisers, so token counts and boundaries differ), and chunks may still cut meaning. Pros: avoids exceeding token limits. Cons: tokenizer-dependent behaviour and may cut mid-sentence.
+@@ 25
+RecursiveCharacterTextSplitter tries a hierarchy of separators (paragraph "\n\n", line "\n", space, then characters). It first splits at paragraphs; if a piece is still bigger than chunk_size it falls back to sentences or lines, then words, and finally characters. So it keeps meaningful units together and cuts mid-word only as a last resort. Cons: slightly more complex and chunk sizes vary. Compared with flat character or token splitting it preserves semantic coherence because it only cuts at lower levels when needed.
+@@ 26
+(a) CharacterTextSplitter alone is risky because it can cut clauses mid-word and ignore token limits. (b) Use RecursiveCharacterTextSplitter (clause or paragraph boundaries first) with a token-based length function, or TokenTextSplitter with overlap, so that each chunk is within the context window and the legal meaning of clauses is kept.
+TokenTextSplitter (or recursive splitting with a token-based length function) is most suitable: it guarantees each chunk stays within the model's token limit, which matters for 1,000-page contracts. The risk is cutting sentences or clauses, so overlap or recursive splitting by paragraph first helps preserve legal meaning.
+@@ 27
+(a) CharacterTextSplitter: fixed 20-character chunks that cut words; (b) TokenTextSplitter: token-sized chunks matching model limits; (c) RecursiveCharacterTextSplitter: sentence-level chunks that keep meaning. Recommendation: Recursive for semantic coherence; Token for strict limits; Character for simple cases.
+@@ 28
+(a) RecursiveCharacterTextSplitter with separators paragraph, sentence, word. (b) Step by step: split at paragraphs; for any paragraph longer than chunk_size split at sentences; if a sentence is still too long split at words; only then characters. Merge small pieces back to chunk_size, with overlap if needed. This preserves meaning.
+@@ 29
+Token-based splitting is critical before embedding because embedding models and LLMs limit tokens, not characters; limits differ across models, and a chunk over the limit is truncated or rejected. In the compliance scenario (a bank or law firm wants reliable multi-step execution without exceeding context windows), TokenTextSplitter ensures every chunk fits so that nothing is lost during embedding and retrieval.

@@ -1,0 +1,126 @@
+@@ 1
+Prompt chaining breaks a complex task into smaller prompts where each output feeds the next. Benefits: it reduces complexity (each prompt does one thing) and improves accuracy and debuggability.
+@@ 2
+Sequential Chain: steps run one after another, and the output of each step is the input of the next. Map-Reduce Chain: the same operation is applied to each piece independently (map) and the results are then combined in a single step (reduce), so the pieces do not feed each other.
+@@ 3
+Sequential chain: each step's output feeds the next (brainstorm characters → create plot → write scenes → compile story), because every stage depends on the previous output.
+@@ 4
+Map-Reduce Chain (summarise each section individually, then combine). The Stuff Chain would fail because all 200 pages in one prompt exceed the LLM's context window.
+@@ 5
+Map-Rerank Chain: it asks the question of each contract, scores the answers and returns the single most confident one rather than a combined summary.
+@@ 6
+itemgetter extracts a key from the dictionary passed between steps in an LCEL chain. Example: itemgetter("sentiment") replaces lambda x: x["sentiment"].
+@@ 7
+```python
+from langchain_core.prompts import PromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+prompt = PromptTemplate.from_template("Classify the sentiment of this text as Positive, Negative or Neutral. Reply with one word.\nText: {text}")
+chain = prompt | llm | StrOutputParser()
+print(chain.invoke({"text": "I love this phone"}))
+```
+@@ 8
+Likely cause: the previous step returns a plain string (or its output is not a dictionary that includes the key), so the next step cannot find the "sentiment" key. Fix: wrap the output into a dict, e.g. RunnableMap({"sentiment": sentiment_chain, "text": itemgetter("text")}), or use itemgetter("sentiment") to pick the key from a dictionary output.
+@@ 9
+Use a Map-Reduce Chain: summarise each chapter separately (map), then combine the summaries (reduce), so no single prompt exceeds the context window.
+@@ 10
+Stuff: all documents in one prompt (short FAQ summary). Map-Reduce: summarise each separately then combine (many support tickets). Refine: update a running summary document by document (progressively refined book summary). Map-Rerank: score each answer and return the best (find the best matching clause).
+@@ 11
+Prompt chaining breaks a complex task into a series of smaller prompts, where the output of one prompt becomes the input of the next. Benefits: complexity reduction (each step is simple); improved accuracy (each prompt focuses on one task); structured workflow (steps can be inspected and debugged); scalability (steps can be reused, extended or run in parallel). LLMs need it because a single large prompt with many tasks confuses the model and is hard to debug. Analogy: AI Chef: one prompt "cook a full meal" gives a messy result; chaining gives steps (plan the menu, prepare ingredients, cook, plate).
+@@ 12
+Stuff Chain: puts all documents into one prompt (use: short documents like a 2-page FAQ); advantage: simple, one call; disadvantage: fails when text exceeds the context window. Map-Reduce Chain: summarises each document or chunk separately (map), then combines the summaries (reduce) (use: 500 independent support tickets); advantage: scales to large inputs and runs in parallel; disadvantage: loses cross-chunk context. Refine Chain: processes documents one by one, refining the running answer with each new document (use: a progressively refined summary of a book); advantage: builds context; disadvantage: sequential and slow. Map-Rerank Chain: asks the question on each document, scores each answer, and returns the highest-scoring one (use: finding the single best clause among many contracts); advantage: gives one most confident answer; disadvantage: no synthesis across documents.
+@@ 13
+Sequential chain: each step's output feeds the next (brainstorm characters → create plot → write scenes → compile story), because every stage depends on the previous output. Output of each stage is passed as input to the next. Another domain: customer support: classify the ticket → analyse the cause → draft a reply.
+@@ 14
+Map-Reduce: split the 200 pages into chunks; map step summarises each chunk independently; the intermediate summaries are collected; reduce step combines them into one final summary; if the combined summaries are still too long, an optional compression (collapse) step summarises them again before the final reduce. The Stuff Chain fails because it puts all 200 pages into one prompt, which exceeds the context window.
+@@ 15
+Map-Rerank: ask the question "Which clause specifies termination conditions?" on each of the 30 contracts separately (map), have the model give an answer and a confidence score for each, rank the answers by score, and return the single highest-scoring answer. Map-Reduce would be a poor fit because it merges the information into one combined summary, diluting a precise answer.
+@@ 16
+Structured workflow: each step has its own prompt and output, so you can inspect the intermediate results (sentiment, reasoning, action) and locate the failing step. RunnableMap builds dictionaries of intermediate values; RunnableSequence executes steps in order, making each stage inspectable.
+@@ 17
+```python
+from operator import itemgetter
+from langchain_core.prompts import PromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.runnables import RunnableMap, RunnableSequence
+
+sentiment_chain = PromptTemplate.from_template("Classify the sentiment of this review as Positive, Negative or Neutral: {text}") | llm | StrOutputParser()
+reason_chain = PromptTemplate.from_template("Review: {text}\nSentiment: {sentiment}\nExplain why.") | llm | StrOutputParser()
+action_chain = PromptTemplate.from_template("Sentiment: {sentiment}\nReason: {reason}\nSuggest one business action.") | llm | StrOutputParser()
+
+structured_chain = RunnableSequence(
+    RunnableMap({"text": itemgetter("text"), "sentiment": sentiment_chain}),
+    RunnableMap({"sentiment": itemgetter("sentiment"), "reason": reason_chain}),
+    RunnableMap({"sentiment": itemgetter("sentiment"), "reason": itemgetter("reason"), "action": action_chain}),
+)
+print(structured_chain.invoke({"text": "The delivery was late and the box was damaged."}))
+```
+@@ 18
+Rewrite: replace lambda x: x["sentiment"] with itemgetter("sentiment") and lambda x: x["text"] with itemgetter("text"). Advantages: (1) more concise and readable; (2) faster since itemgetter is implemented in C; (3) less error-prone and easier to maintain and to serialise or inspect in chains.
+itemgetter("key") extracts a value from the dictionary passed between steps in an LCEL chain. Replacing lambda x: x["sentiment"] with itemgetter("sentiment") is cleaner, faster (implemented in C) and more readable and picklable. Advantages of the refactor: concise, less error-prone, and consistent.
+@@ 19
+Root cause: the Stuff Chain puts all 50 chapters in one prompt, so the input exceeds the context window. Fix: Map-Reduce.
+```python
+summaries = [llm.invoke(f"Summarise this chapter:\n{ch}").content for ch in chapters]   # map
+final = llm.invoke("Combine these chapter summaries into one summary:\n" + "\n".join(summaries)).content   # reduce
+```
+@@ 20
+(a) 2-page FAQ summary: Stuff Chain (fits in one prompt). (b) 500 independent tickets: Map-Reduce (summarise each, then combine). (c) Progressively refined book summary: Refine Chain (each chapter updates the summary). (d) Finding the single best-matching paragraph: Map-Rerank (score each, return the best).
+@@ 21
+Prompt chaining breaks a complex task into a series of smaller prompts, where the output of one prompt becomes the input of the next. Benefits: complexity reduction (each step is simple); improved accuracy (each prompt focuses on one task); structured workflow (steps can be inspected and debugged); scalability (steps can be reused, extended or run in parallel). AI Chef analogy: with a single prompt ("cook a three-course meal for 10 guests") the chef is overloaded, steps are skipped and the result is poor; with prompt chaining the chef handles planning, preparing, cooking and plating step by step, each output feeding the next, giving a better, controllable result.
+@@ 22
+Stuff Chain: puts all documents into one prompt (use: short documents like a 2-page FAQ); advantage: simple, one call; disadvantage: fails when text exceeds the context window. Map-Reduce Chain: summarises each document or chunk separately (map), then combines the summaries (reduce) (use: 500 independent support tickets); advantage: scales to large inputs and runs in parallel; disadvantage: loses cross-chunk context. Refine Chain: processes documents one by one, refining the running answer with each new document (use: a progressively refined summary of a book); advantage: builds context; disadvantage: sequential and slow. Map-Rerank Chain: asks the question on each document, scores each answer, and returns the highest-scoring one (use: finding the single best clause among many contracts); advantage: gives one most confident answer; disadvantage: no synthesis across documents.
+@@ 23
+Sequential chain: each step's output feeds the next (brainstorm characters → create plot → write scenes → compile story), because every stage depends on the previous output. It is not Map-Reduce (the stages are not independent pieces of the same task) or Refine (it is not progressively updating one document). Data flow: characters → plot (uses characters) → scenes (uses plot) → final story. If the steps were independent, the plot would not match the characters and the story would be incoherent.
+@@ 24
+Map-Reduce: split the 200 pages into chunks; map step summarises each chunk independently; the intermediate summaries are collected; reduce step combines them into one final summary; if the combined summaries are still too long, an optional compression (collapse) step summarises them again before the final reduce. The Stuff Chain fails because it puts all 200 pages into one prompt, which exceeds the context window.
+@@ 25
+Map-Rerank: ask the question "Which clause specifies termination conditions?" on each of the 30 contracts separately (map), have the model give an answer and a confidence score for each, rank the answers by score, and return the single highest-scoring answer. Map-Reduce would be a poor fit because it merges the information into one combined summary, diluting a precise answer. Dual purpose: it generates a candidate answer from each contract and a confidence score, which is used for ranking, so precision on one correct answer matters more than an overview.
+@@ 26
+Build the pipeline with RunnableMap (dictionary of named outputs) and RunnableSequence (ordered steps): the first map produces sentiment, the second adds reasoning using sentiment and text, the third adds a recommended action. Dictionary-like data passes between stages, and itemgetter passes selected keys forward.
+```python
+from operator import itemgetter
+from langchain_core.prompts import PromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.runnables import RunnableMap, RunnableSequence
+
+sentiment_chain = PromptTemplate.from_template("Classify the sentiment of this review as Positive, Negative or Neutral: {text}") | llm | StrOutputParser()
+reason_chain = PromptTemplate.from_template("Review: {text}\nSentiment: {sentiment}\nExplain why.") | llm | StrOutputParser()
+action_chain = PromptTemplate.from_template("Sentiment: {sentiment}\nReason: {reason}\nSuggest one business action.") | llm | StrOutputParser()
+
+structured_chain = RunnableSequence(
+    RunnableMap({"text": itemgetter("text"), "sentiment": sentiment_chain}),
+    RunnableMap({"sentiment": itemgetter("sentiment"), "reason": reason_chain}),
+    RunnableMap({"sentiment": itemgetter("sentiment"), "reason": itemgetter("reason"), "action": action_chain}),
+)
+print(structured_chain.invoke({"text": "The delivery was late and the box was damaged."}))
+```
+@@ 27
+```python
+from operator import itemgetter
+from langchain_core.prompts import PromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.runnables import RunnableMap, RunnableSequence
+
+sentiment_chain = PromptTemplate.from_template("Classify the sentiment of this review as Positive, Negative or Neutral: {text}") | llm | StrOutputParser()
+reason_chain = PromptTemplate.from_template("Review: {text}\nSentiment: {sentiment}\nExplain why.") | llm | StrOutputParser()
+action_chain = PromptTemplate.from_template("Sentiment: {sentiment}\nReason: {reason}\nSuggest one business action.") | llm | StrOutputParser()
+
+structured_chain = RunnableSequence(
+    RunnableMap({"text": itemgetter("text"), "sentiment": sentiment_chain}),
+    RunnableMap({"sentiment": itemgetter("sentiment"), "reason": reason_chain}),
+    RunnableMap({"sentiment": itemgetter("sentiment"), "reason": itemgetter("reason"), "action": action_chain}),
+)
+print(structured_chain.invoke({"text": "The delivery was late and the box was damaged."}))
+```
+@@ 28
+Drawbacks of lambdas: verbose, harder to read, easy to mistype, and slightly slower. Rewrite with itemgetter("key"). Advantages: (1) concise and more readable; (2) faster (C implementation); (3) less error-prone and easier to maintain and inspect.
+itemgetter("key") extracts a value from the dictionary passed between steps in an LCEL chain. Replacing lambda x: x["sentiment"] with itemgetter("sentiment") is cleaner, faster (implemented in C) and more readable and picklable. Advantages of the refactor: concise, less error-prone, and consistent.
+@@ 29
+Root cause: a Stuff Chain puts all 50 chapters in a single prompt, which exceeds the LLM's context window. Solution: load the PDFs with a document loader and split them into chapters or chunks; map step: summarise each chapter independently (can run in parallel); reduce step: combine the summaries into one final summary; if the combined summaries are still too long, use an optional collapse (compression) step.
+Root cause: the Stuff Chain puts all 50 chapters in one prompt, so the input exceeds the context window. Fix: Map-Reduce.
+```python
+summaries = [llm.invoke(f"Summarise this chapter:\n{ch}").content for ch in chapters]   # map
+final = llm.invoke("Combine these chapter summaries into one summary:\n" + "\n".join(summaries)).content   # reduce
+```
+@@ 30
+(a) 2-page FAQ summary: Stuff Chain. (b) Independently summarise 500 tickets into one report: Map-Reduce. (c) Progressive executive summary of a 10-chapter book where each chapter builds on the previous: Refine Chain. (d) Find the single best-matching paragraph among scattered policy documents: Map-Rerank. Each is chosen by input size, whether pieces are independent, and whether one best answer or a combined result is needed.

@@ -1,0 +1,84 @@
+@@ 1
+Seed: the random starting noise; the same seed with the same model, prompt and settings gives the same image. Steps (num_inference_steps): the number of denoising steps; more steps are slower and usually higher quality (with diminishing returns). Guidance scale (CFG): how closely the image follows the prompt. If set too high the image becomes grainy or over-saturated and less diverse.
+@@ 2
+Denoising strength is the amount of noise added to the input image in Img2Img before denoising: 0 = the output is identical to the input; 1 = the input is completely replaced (same as txt2img). Low values (for example 0.2 to 0.4) keep the composition and change only small details or texture.
+@@ 3
+```python
+import torch
+from diffusers import StableDiffusionPipeline
+pipe = StableDiffusionPipeline.from_pretrained("CompVis/stable-diffusion-v1-4",
+        torch_dtype=torch.float16)
+pipe = pipe.to("cuda")
+generator = torch.Generator("cuda").manual_seed(1024)
+image = pipe("a photograph of an astronaut riding a horse",
+             num_inference_steps=30, guidance_scale=7, generator=generator).images[0]
+```
+float16 (half precision) halves the memory and is faster, so the model fits a free Colab GPU. .to("cuda") moves the computation to the GPU, which is far faster than the CPU.
+@@ 4
+"Euler a" is an ancestral sampler (the "a"): it injects fresh noise at every step, so results vary even with a fixed seed. For reproducible results use DPM++ 2M Karras or UniPC at 20 to 30 steps (robust and reproducible), or DDIM and DPM++ SDE Karras at 10 to 15 steps for higher quality (slower and more random).
+@@ 5
+(a) (pirate) = emphasis × 1.1. (b) ((pirate)) = 1.1 × 1.1 = 1.21. (c) (pirate:1.5) = exact weight 1.5 (50% more attention). (d) [hat] = de-emphasis × 0.9 (reduces, does not remove). Prompt editing to start as cat and switch to dog at 50% of the steps: [cat:dog:0.5].
+@@ 6
+(i) Copy a person's pose: OpenPose (extracts the body skeleton, hands and face). (ii) Restyle a flat's interior as 1960s keeping straight walls and furniture lines: M-LSD (straight line segments, good for architecture and interiors). (iii) Turn a rough hand-drawn sketch into an illustration: Scribble. (iv) Keep the spatial layout using near/far information: Depth (near = white, far = black).
+@@ 7
+SAM is Meta's open-source Segment Anything Model, trained on 11 million images and 1.1 billion masks. You click 1 to 3 points on an object (or auto-mask everything) and it produces masks (choose one of three); the mask is exported for inpainting, ControlNet or base images in Stable Diffusion (sd-webui-segment-anything). Limitation: it needs weight files (for example a 1.25 GB .pth download) and a few clicks; masks may need correcting for complex edges, and it is an extra extension to install.
+@@ 8
+[cat:dog:0.5] starts generating a cat and switches to a dog at 50% of the steps (a one-time switch). [cat|dog] alternates between cat and dog at every step, producing a blend of both. Prompt editing works because early steps set the rough shapes and later steps add details, so the concept applied at each stage differs. For hard generations, start with something easy that gets the right overall shape, then switch to the target for details; it needs trial and error.
+@@ 9
+Img2Img → Inpaint sub-tab; paint a mask over the castle with the brush (or make a mask with SAM). Prompt: describe the whole scene but change the subject ("a lake with a stone statue on the shore, mountains in the background"). Masked content: Latent noise (to replace an element) with denoising strength up to 0.8 (above 0.4 starts to hallucinate); Inpaint area: Whole picture so the new statue fits the scene. For small edits use masked content Original with denoising 0.2 to 0.4. Seams: raise Mask blur (default 4) and use "fill" to match surrounding colours; fix one issue at a time and iterate.
+@@ 10
+| Method | What changes | Cost / performance | Popularity |
+|---|---|---|---|
+| DreamBooth | updates the model weights (about a 2 GB file) | about 45 to 60 minutes on one GPU; strong results | most common |
+| Textual Inversion | finds a new token embedding; weights unchanged | cheap but performs much worse | older |
+| LoRA | adds small low-rank layers and trains only those | cheap and promising (Hu et al., 2021) | growing |
+| Hypernetworks | trains a network that generates new layers | experimental, lower ratings | less used |
+@@ 11
+Data: her 8 photographs of the teapot (the minimum is about 5; 20 to 30 recommended, so add more angles if possible); train one concept. Trigger token: a rare word such as "zwx" (so it does not collide with real words). Instance prompt: "photo of zwx teapot"; class prompt: "photo of a teapot" (regularisation images). Environment: Colab with an Nvidia GPU or the AUTOMATIC1111 DreamBooth extension; base model runwayml/stable-diffusion-v1-5; learning rate 1e-6, about 800 steps, --with_prior_preservation. Output: a new model file (about 2 GB, converted to .ckpt fp16). Use: put it in models/Stable-diffusion and prompt "zwx teapot on a kitchen table in morning light", "zwx teapot in a garden", and so on.
+@@ 12
+```python
+import json
+idea = "a corgi on a beach"
+sys_p = ('Rewrite the idea as ONE detailed image prompt with subject, setting, style, lighting, lens. '
+         'Add a negative prompt and an integer seed. Return JSON {"prompt","negative","seed"}.')
+data = json.loads(llm(sys_p + "\nIDEA: " + idea))
+g = torch.Generator("cuda").manual_seed(data["seed"])
+img = pipe(data["prompt"], negative_prompt=data["negative"], generator=g).images[0]
+print("LOG:", data["prompt"], data["seed"])        # log the rewritten prompt and seed
+# feedback loop (pseudocode)
+# for _ in range(3):
+#     verdict = vision_llm("Does this image match the prompt? List what is missing.", img, data["prompt"])
+#     if verdict == "match": break
+#     data["prompt"] = llm("Revise the prompt to add: " + verdict)
+#     img = pipe(data["prompt"], generator=g).images[0]
+```
+Logging the prompt and seed makes the result reproducible (same seed + prompt = same image) and lets you debug and compare iterations.
+@@ 13
+Prompt → text encoder → embeddings → cross-attention, which injects the text meaning into the image denoising. SD v1.5 uses CLIP ViT-L/14 (short keyword prompts, 77-token limit); SDXL uses OpenCLIP ViT-bigG + CLIP ViT-L (better prompt following); SD 3 / 3.5 use two CLIP encoders plus T5-XXL (an LLM encoder) and read full sentences; FLUX.1 uses CLIP ViT-L + T5-XXL. The Imagen (2022) finding: a bigger text encoder helped more than a bigger image model, so better language understanding gives better prompt following. T5-XXL gives SD 3 and FLUX deeper language understanding, so they follow long prompts better.
+@@ 14
+SDXL: 9:16 portrait 768 × 1344; 3:2 landscape 1216 × 832; 1:1 square 1024 × 1024. SD v1.5: 9:16 about 403 × 716; 3:2 768 × 512; 1:1 512 × 512. Switch at 0.6 with 30 steps: base steps 1 to 18, refiner steps 19 to 30. Switch at 0.8 with 40 steps: base steps 1 to 32, refiner steps 33 to 40. The base model sets the global composition; the refiner (optional) adds fine detail (sharper skin, fabric and so on).
+@@ 15
+ControlNet (Zhang, Rao, Agrawala, 2023) is a set of models that condition Stable Diffusion on a preprocessed reference image (edges, pose, depth), so the new image keeps its composition with a different style. Install the extension sd-webui-controlnet in AUTOMATIC1111, use SD v1.5 (not all methods exist for SDXL), upload the reference image, choose a preprocessor and the matching ControlNet model (they must match, for example Canny preprocessor with the Canny model), then generate. Models: Canny (sharp edges: restyle a skyline in Ghibli style), SoftEdge/HED (smoother edges: stylising, faces), Depth (near/far: keep spatial layout), Normal (surface orientation: textures and lighting), OpenPose (body skeleton: copy a pose), M-LSD (straight lines: architecture and interiors), Segmentation (regions: change era or time of day outdoors), Scribble (rough sketch to illustration).
+@@ 16
+(a) Prompt engineer: the LLM rewrites a short idea into a detailed prompt (subject, style, lighting, lens, negative prompt), a vision-LLM checks the image and the LLM revises; example: DALL-E 3 in ChatGPT rewrites every prompt; trade-off: the rewritten prompt may drift from the user's intent. (b) Text encoder: LLM encoders such as T5-XXL in SD 3 and FLUX read full sentences; trade-off: larger models need more memory. (c) Native multimodal generator and instruction editor: GPT-4o and Gemini draw inside the LLM and edit by instruction ("make it night", "remove the car"; InstructPix2Pix); trade-off: closed APIs give no seed or LoRA control. (d) Layout planner: the LLM converts the prompt to object boxes and captions and a layout-conditioned model (GLIGEN) draws them; example: LayoutGPT; trade-off: two steps are needed and the boxes may be imperfect.
+@@ 17
+```python
+import json
+from PIL import Image, ImageDraw
+layout = json.loads('{"bg": "sunny beach", "objects": [["cat",[40,300,160,140]],["cat",[220,300,160,140]],["dog",[400,260,200,180]]]}')   # (a)
+img = Image.new("RGB", (640, 480), "white"); d = ImageDraw.Draw(img)
+pairs = []
+for name, (x, y, w, h) in layout["objects"]:
+    d.rectangle([x, y, x + w, y + h], outline="red", width=3)     # (b) draw box
+    d.text((x + 4, y + 4), name, fill="red")
+    pairs.append((f"a {name} on a {layout['bg']}", (x, y, x + w, y + h)))   # (c) (caption, box)
+img.save("layout.png")
+# pairs -> GLIGEN: [("a cat on a sunny beach",(40,300,200,440)), ...]
+```
+Two steps: the LLM turns the text into explicit boxes and captions (planning counts and positions); the layout-conditioned diffusion model paints each object inside its box. This fixes counting because the number of objects is the number of boxes the LLM wrote, rather than something the diffusion model must infer from text.
+@@ 18
+(i) 1960s version keeping the layout: ControlNet with M-LSD (straight lines, good for interiors; or Depth), prompt "1960s retro living room, wood panelling, orange and brown colour palette" with the reference photo. (ii) Replace only the sofa: inpainting with a mask of the sofa made with Segment Anything (click the sofa), prompt "a retro mid-century sofa in mustard velvet", masked content Latent noise at about 0.6 to 0.8, mask blur raised for seams, Inpaint area whole picture. (iii) High-resolution print: SD Upscale (Img2Img with the "highly detailed" prompt, tiles, R-ESRGAN 4x+, denoising 0.1 to 0.2, 150 to 200+ steps). Models: Stable Diffusion v1.5 with A1111 extensions for control.
+@@ 19
+Direction: prompt wording, weights and (pirate:1.5), negative prompts, ControlNet pose/composition. Format: resolution and aspect ratio (SDXL presets), model choice, product-photo style. Examples: Img2Img with a reference image, ControlNet inputs, DreamBooth/LoRA trained on the brand's handbags. Evaluation: X/Y/Z plots over seeds, CFG and denoising, PNG Info to keep settings. Division: SAM masks and inpainting for edits, SDXL base + refiner for quality, SD Upscale for final resolution, LLM for prompt writing. Handbag campaign: DreamBooth (zwx handbag) on 20 photos; ControlNet Canny/Depth to place the bag in scenes; inpaint backgrounds with SAM masks; X/Y/Z plot to choose settings; upscale the selects; log prompt and seed.
+@@ 20
+(1) Research lab: A, local Stable Diffusion with AUTOMATIC1111/diffusers: supports LoRA, ControlNet, fixed seeds and full customisation (needs a GPU). (2) Web app that bulk-generates without hosting a model: B, Stability AI Dream Studio API: credit-based, base64 images, good for apps and bulk generation (downside: less customisation and features can be deprecated, for example v1.5 was retired). (3) Marketing assistant editing one image through conversation: C, a native multimodal LLM (GPT-4o or Gemini): edits by instruction ("make it night", "remove the car") with multi-turn consistency (trade-off: closed APIs give no seed or LoRA control).

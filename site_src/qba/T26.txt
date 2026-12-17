@@ -1,0 +1,84 @@
+@@ 1
+Chain-of-Thought (CoT) prompting asks the model to write out intermediate reasoning steps before the final answer. Breaking a problem into steps lets the model handle each small part (carry values, apply one rule at a time), which reduces errors in logic and arithmetic, and makes the reasoning visible and checkable.
+@@ 2
+Zero-shot CoT: no examples, just an instruction such as "Let's think step by step", which makes the model write its reasoning before answering. Few-shot CoT: the prompt includes several solved examples with their step-by-step reasoning, so the model copies that reasoning style on the new problem. Few-shot CoT usually works better when the model needs guidance through examples, at the cost of more tokens; zero-shot is simpler and cheaper. The phrase "Let's think step by step" triggers the model to produce sequential reasoning, which keeps the work systematic.
+@@ 3
+Tree-of-Thought (ToT) lets the model explore many reasoning paths as a tree: at each step it generates several candidate thoughts (branches), evaluates them, keeps the promising ones, prunes weak ones and expands further, with the possibility of backtracking. Chain-of-Thought follows a single linear path and cannot evaluate alternatives or backtrack. ToT therefore suits problems that need search and look-ahead (puzzles, planning).
+@@ 4
+Graph-of-Thought (GoT) represents thoughts as a graph: nodes are thought units (ideas, partial results) and edges are relationships between them (dependency, support, feedback). Unlike a chain or tree, thoughts can be combined, refined, merged and revisited through feedback loops, so interconnected, non-sequential information can be managed.
+@@ 5
+Chain-of-Thought prompting (zero-shot CoT). Prompt: "A classroom has two blue chairs for every three red chairs. There are 30 chairs in total. How many blue chairs are there? Let's think step by step." Reasoning: the ratio 2:3 has 2 + 3 = 5 parts; 30 ÷ 5 = 6 chairs per part; blue = 2 × 6 = 12 (red = 18). Step-by-step reasoning lets the model compute the parts first and avoid guessing.
+@@ 6
+Tree-of-Thought prompting. Generate: produce several candidate next steps or solution paths; Evaluate: score each (for example sure, maybe, impossible); Keep best: retain the most promising; Expand: develop each retained path into new candidates; Repeat until a solution is found. Weak paths are discarded, so the search focuses on promising ones.
+@@ 7
+Graph-of-Thought prompting. Each storyline, character event or timeline is a node and the links between them (cause, shared character, reconnection) are edges. A graph can represent several threads at once, let them be combined, refined and revisited (feedback), and keep reconnecting timelines consistent, which a linear chain or tree cannot.
+@@ 8
+Generating four paths, evaluating them, keeping the best two and discarding the rest is a tree search: each retained path is a node that is expanded further, with pruned branches cut off. Search strategies: breadth-first search (BFS) and depth-first search (DFS) (also beam search). Pruning saves computation by not exploring poor branches, and focuses the model on promising reasoning.
+@@ 9
+```python
+def tot_solve(problem, breadth=3, keep=2, max_depth=4):
+    frontier = [""]                                   # partial solutions
+    for depth in range(max_depth):                     # stopping criterion
+        candidates = []
+        for state in frontier:
+            for t in llm_generate_thoughts(problem, state, n=breadth):   # generate
+                candidates.append((state + t, llm_score(problem, state + t)))  # evaluate
+        candidates.sort(key=lambda x: -x[1])
+        frontier = [s for s, _ in candidates[:keep]]   # keep best, prune the rest
+        if solved(frontier[0]): break                  # stop early
+    return llm_final_answer(problem, frontier[0])      # final answer
+``` The external controller coordinates the multiple LLM calls: it prompts for thoughts, scores them, keeps the tree state, applies the search strategy and stopping rule, then asks for the final answer.
+@@ 10
+Rationale generation: the model takes the text, image and thought graph and produces a reasoning rationale. Final answer generation: the rationale is combined with the inputs to produce the answer. Roles: independent encoders (a text encoder for text, a vision encoder for the image, and a graph encoder (graph attention) for the thought graph) convert each input into features; cross-attention lets text attend to image and graph features; gated fusion combines these features in a controlled way (deciding how much of each to use); the Transformer decoder generates the rationale and then the answer. For a text-only task the vision encoder (and image branch) can be omitted.
+@@ 11
+CoT prompt: "A shopkeeper has 48 chocolates. He sells 15 in the morning and 13 in the evening. The rest are shared equally among 4 children. How many does each child get? Let's think step by step." Steps: sold = 15 + 13 = 28; remaining = 48 − 28 = 20; each child = 20 ÷ 4 = 5. Final answer: 5 chocolates each. Breaking the problem into steps lets the LLM do one operation at a time, reducing arithmetic and logic errors.
+@@ 12
+The two approaches are zero-shot CoT ("Let's think step by step") and few-shot CoT (solved examples with reasoning shown). Zero-shot CoT only instructs the model to reason; few-shot CoT demonstrates how to reason with worked examples. When the model needs guidance through examples (complex or unusual reasoning), few-shot CoT is more useful because it shows the exact reasoning pattern to follow.
+@@ 13
+Tree-of-Thought. Generate several candidate plans (cheapest, fastest, balanced); Evaluate each against cost, time and preferences with a score; Select the best plans and discard unsuitable ones (pruning); Expand each retained plan into refinements (choose hotels, routes); Repeat until the final plan is chosen.
+@@ 14
+ToT supports backtracking: the problem is solved as a search over intermediate thoughts (partial steps). Branching: several candidate thoughts at each step. Evaluation: each thought is scored on whether it can lead to a solution. Pruning: low-scoring or impossible branches are dropped. Backtracking: when a path reaches a dead end, the search returns to an earlier node and explores another promising branch, which a linear chain cannot do.
+@@ 15
+Graph-of-Thought. Events, characters and timelines are nodes; relationships (causes, shared participants, reconnections) are edges. Several storylines can be developed in parallel, and thoughts can be merged, refined and strengthened with feedback loops, so events that affect multiple storylines are linked in one structure and kept consistent.
+@@ 16
+Stage 1, rationale generation: the system encodes the text (question and context), the image (vision encoder) and the thought graph; features are combined with cross-attention and gated fusion, and the decoder generates a reasoning rationale. Stage 2, answer generation: the rationale is appended to the inputs and the model generates the final answer. Rationales help because they supply intermediate reasoning and relevant facts from the image and context, reducing errors and hallucination in the final answer.
+@@ 17
+a) 4 retained paths × 3 branches = 12 new branches. b) Pruning removes weak paths early, saving LLM calls, time and cost, and focuses on promising reasoning. c) A scoring function assigns each path a value (by an LLM rating such as sure/maybe/impossible or a heuristic); the top-scoring paths are kept. d) BFS and DFS (or beam search).
+@@ 18
+User query: the problem. External ToT controller: program that orchestrates everything. Multiple LLM calls: generate thoughts and evaluate them. Tree construction: nodes are partial solutions, edges are steps. Thought evaluation: scores each node. Search strategy: BFS, DFS or beam search chooses which nodes to expand. Final answer generation: when a solution node is found or a limit is reached, the LLM writes the final answer from the best path. The framework needs an external controller because the LLM alone cannot keep the tree, run multiple calls, backtrack or apply search and stopping rules.
+@@ 19
+```python
+def tot_solve(problem, breadth=3, keep=2, max_depth=4):
+    frontier = [""]                                   # partial solutions
+    for depth in range(max_depth):                     # stopping criterion
+        candidates = []
+        for state in frontier:
+            for t in llm_generate_thoughts(problem, state, n=breadth):   # generate
+                candidates.append((state + t, llm_score(problem, state + t)))  # evaluate
+        candidates.sort(key=lambda x: -x[1])
+        frontier = [s for s, _ in candidates[:keep]]   # keep best, prune the rest
+        if solved(frontier[0]): break                  # stop early
+    return llm_final_answer(problem, frontier[0])      # final answer
+``` The loop reflects Generate (llm_generate_thoughts), Evaluate (llm_score), Keep Best (sorted and sliced), Expand (the next iteration extends each kept state), Repeat (for loop until solved or max_depth).
+@@ 20
+System A: CoT (a single sequential chain of intermediate steps suits arithmetic and logic). System B: ToT (explores several solution paths, evaluates and prunes weak ones, with backtracking). System C: GoT (handles interconnected thoughts with complex relationships and feedback loops). Structure: CoT is a line, ToT a tree and GoT a graph; CoT is the cheapest and simplest, ToT needs more calls and a controller, GoT is the most expressive but also the most complex.
+@@ 21
+Chain-of-Thought (CoT) prompting asks the model to write out intermediate reasoning steps before the final answer. Breaking a problem into steps lets the model handle each small part (carry values, apply one rule at a time), which reduces errors in logic and arithmetic, and makes the reasoning visible and checkable. Use: logic puzzles, arithmetic word problems and decision problems (compare options step by step). Advantages: better accuracy on multi-step problems, transparent reasoning, easy to apply (just add steps or examples). Disadvantages: longer outputs and more tokens, a single path (an early mistake propagates), no exploration or backtracking, and reasoning can look plausible but still be wrong.
+@@ 22
+Zero-shot CoT: no examples, just an instruction such as "Let's think step by step", which makes the model write its reasoning before answering. Few-shot CoT: the prompt includes several solved examples with their step-by-step reasoning, so the model copies that reasoning style on the new problem. Few-shot CoT usually works better when the model needs guidance through examples, at the cost of more tokens; zero-shot is simpler and cheaper. Explicit reasoning instructions make the model reason before answering; examples show the format and depth of reasoning. Both improve accuracy on multi-step problems.
+@@ 23
+Tree-of-Thought (ToT) lets the model explore many reasoning paths as a tree: at each step it generates several candidate thoughts (branches), evaluates them, keeps the promising ones, prunes weak ones and expands further, with the possibility of backtracking. Chain-of-Thought follows a single linear path and cannot evaluate alternatives or backtrack. ToT therefore suits problems that need search and look-ahead (puzzles, planning). Process: generate several candidate thoughts at each step, evaluate and score them, retain the best, expand the retained thoughts into new branches, prune the rest, repeat until solved. It is suited to complex problems (Game of 24: CoT about 4%, ToT about 74%) where early choices matter.
+@@ 24
+The external ToT controller is ordinary program code that coordinates multiple LLM calls: it asks the LLM to generate candidate thoughts, asks it (or a scoring function) to evaluate them, keeps the best, expands them into new branches, tracks visited states and decides when to stop. It uses a search strategy such as BFS, DFS or beam search. The LLM alone cannot hold the tree, run several calls or backtrack, so this logic is explicitly programmed, which gives control, determinism and a bounded cost. Typical components: tree data structure (nodes for partial solutions); search strategy (BFS, DFS, beam); scoring function (rates each thought); stopping criteria (solution found, maximum depth or budget); memory of explored states (to avoid repeats and allow backtracking). They are explicitly programmed rather than learned because search is a procedural algorithm that must be reliable, controllable and cost-bounded.
+@@ 25
+Graph-of-Thought (GoT) represents thoughts as a graph: nodes are thought units (ideas, partial results) and edges are relationships between them (dependency, support, feedback). Unlike a chain or tree, thoughts can be combined, refined, merged and revisited through feedback loops, so interconnected, non-sequential information can be managed. Combining: several thoughts can be merged into one; refining: a thought is improved by feedback; strengthening: repeated supporting evidence raises its weight; feedback loops let later results revise earlier nodes. Compared with a linear chain (one path) and a tree (branching but no merging or cycles), a graph allows merging and cycles, so it models interconnected reasoning most flexibly.
+@@ 26
+a) Expansion: 3 retained paths × 4 new candidates = 12 candidate paths. b) After the second evaluation only 2 paths are retained. c) The scoring function rates each path's promise so the best are kept and bad ones dropped. d) Pruning keeps the number of paths small (5 → 3 → 12 → 2) instead of growing exponentially, so fewer LLM calls and lower cost and time.
+@@ 27
+Algorithm: (1) start with the problem as the root. (2) Generate k intermediate thoughts for each frontier node. (3) Evaluate and score each thought. (4) Select the top b thoughts. (5) Prune the rest. (6) Expand the selected thoughts (return to step 2). (7) Stop when a solution is found or the depth or budget is reached. (8) Generate the final answer from the best path. Search strategies: BFS explores all nodes level by level (thorough but costly); DFS goes deep along one path and backtracks (memory-light but can get stuck); beam search keeps the best b nodes per level (a compromise). The choice affects how widely the solution space is explored and the cost.
+@@ 28
+Goal: make 24 from 3, 3, 8, 8. Level 1 (generate): pick two numbers and an operation: 3+3=6, 3×3=9, 8÷8=1, 8÷3=8/3, 3−8/3... etc., each leaving three numbers. Evaluate each state (can 24 still be reached?): for example {6,8,8}: 6×8=48, 48−8=40, no: likely impossible; {1,3,3}: only small values: impossible; {3,8,8/3} from 8÷3: maybe. Prune the impossible ones and keep {3, 8, 8/3}. Level 2: 3 − 8/3 = 1/3, leaving {8, 1/3}. Level 3: 8 ÷ (1/3) = 24: solved. Valid solution: 8 ÷ (3 − 8 ÷ 3) = 24. The reasoning tree: root {3,3,8,8} with many first-step branches, most pruned, one promising branch expanded to the answer.
+@@ 29
+Rationale generation: the Transformer encoder encodes the question and context; the vision encoder encodes the image; a graph attention network encodes the thought graph (nodes and relations). Cross-attention aligns text features with image and graph features; a gated fusion layer combines them with learned gates; the Transformer decoder generates the rationale. Answer generation: the generated rationale is appended to the original inputs and the same pipeline is run again; the decoder then outputs the final answer, which uses the rationale to refine its reasoning and reduce hallucination.
+@@ 30
+a) Problem A: CoT; Problem B: ToT; Problem C: GoT. b) A needs a clear sequence (a chain suffices); B needs exploration, evaluation and backtracking (a tree); C needs combining and revisiting interconnected ideas with feedback (a graph). c) Limitations: CoT is cheap and simple but follows one path (errors propagate); ToT needs many LLM calls and an external controller (more compute and implementation complexity); GoT is the most expressive but the most complex to implement and the most expensive.

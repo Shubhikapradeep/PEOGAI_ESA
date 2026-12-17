@@ -1,0 +1,107 @@
+@@ 1
+(1) Endless hand-tweaking of a giant prompt: DSPy replaces the string with a Signature plus module and an optimizer that finds the wording. (2) A tuned prompt breaks when the model changes: recompile the same program for the new model and the prompts regenerate. (3) Brittle multi-step pipelines: DSPy composes modules as a program, and the optimizer tunes the whole pipeline with a metric. (4) Wanting to describe what, not how: a Signature declares inputs and outputs (and a docstring task) and DSPy writes the prompt.
+@@ 2
+```python
+import dspy
+class Keywords(dspy.Signature):
+    """Extract exactly three keywords from the text."""
+    text = dspy.InputField()
+    keywords = dspy.OutputField(desc="exactly three keywords, comma-separated")
+extract = dspy.Predict(Keywords)
+r = extract(text="Vector databases enable fast similarity search for RAG.")
+print(r.keywords)
+```
+@@ 3
+The prediction object has attributes named after the Signature's output fields. The field is called sentiment, so the value is result.sentiment; result.label does not exist and raises an AttributeError. Fix: use result.sentiment (or rename the output field to label in the Signature).
+@@ 4
+(a) Describe the task's inputs and outputs: dspy.Signature (InputField, OutputField). (b) Decide whether to think step by step: choose the module, dspy.ChainOfThought (instead of dspy.Predict). (c) Supply labelled examples: dspy.Example objects in the trainset. (d) Judge whether an answer is correct: the metric function.
+@@ 5
+dspy.ChainOfThought adds an extra automatic field (the reasoning, written before the answer), so the model thinks step by step; dspy.Predict answers directly. What stays the same: the Signature (inputs and outputs), how the module is called, the output fields on the prediction, and how it is optimized and inspected.
+@@ 6
+```python
+class MathGenius(dspy.Signature):
+    """Solve the math word problem."""
+    problem = dspy.InputField()
+    solution = dspy.OutputField(desc="solution in at most 3 lines and at most 20 words")
+```
+desc is a natural-language description of the field that DSPy puts into the prompt, steering the format or constraints of that field (length, style, units); it is how you impose the 3-line / 20-word limit.
+@@ 7
+dspy.configure(lm=lm) sets the default language model that all DSPy modules use, so the program does not name a model in every call. A team might use a small local model through Ollama for privacy (data stays on the machine), no per-token cost, offline use, or fast experiments; DSPy can then optimise prompts for that smaller model.
+@@ 8
+Priya must manually rewrite and retest her long prompt for the new model, since wording tuned to one model often fails on another. Arun changes only the configured LM (dspy.configure) and recompiles his program with the optimizer; DSPy regenerates the prompts and examples for the new model. DSPy separates what the task is (the Signature) from how it is prompted (generated), so it adapts with little effort.
+@@ 9
+```python
+class Logic(dspy.Signature):
+    """Solve the logic word problem; give a short final answer."""
+    problem = dspy.InputField()
+    answer = dspy.OutputField(desc="short final answer")
+solve = dspy.ChainOfThought(Logic)
+r = solve(problem="A is taller than B, B is taller than C. Who is shortest?")
+print(r.reasoning)    # (called rationale in older versions)
+print(r.answer)
+```
+The reasoning field is generated automatically by ChainOfThought: DSPy adds it to the signature and the prompt, so you do not write "think step by step" yourself.
+@@ 10
+```python
+def metric(example, pred, trace=None):
+    norm = lambda s: s.strip().lower().rstrip(".")
+    return norm(example.solution) == norm(pred.solution)
+```
+(i) expected "45 mph", predicted "The speed is 45 mph": False under strict equality (a lenient metric using "expected in predicted" would return True). (ii) "96" vs "98": False (wrong answer). (iii) "30" vs "30.": True, because trailing punctuation is stripped. The metric decides what counts as correct and therefore what the optimizer aims for.
+@@ 11
+Order of use: (1) Signature: declares the task's inputs and outputs. (2) Module (Predict or ChainOfThought): turns the Signature into a runnable program. (3) Trainset (dspy.Example list): labelled examples. (4) Metric: scores each prediction. (5) Optimizer (for example BootstrapFewShot) compiles the program: it runs the module on the trainset, keeps examples that pass the metric as demonstrations, and returns an improved program.
+@@ 12
+```python
+correct = 0
+for ex in trainset:
+    pred = program(**ex.inputs())
+    correct += bool(metric(ex, pred))
+print(correct, "/", len(trainset))
+```
+This baseline score before optimization is what the optimizer tries to raise: it searches for instructions and demonstrations that make more examples pass the metric.
+@@ 13
+ChainOfThought adds a reasoning field and encourages longer answers, and the final answer field now inherits chat-like verbosity. Fix without touching prompt text: add a desc to the output field (for example desc="at most 3 lines and 20 words") or add a metric that penalises long answers, and recompile; the constraint goes into the Signature, not a hand-written prompt.
+@@ 14
+dspy.inspect_history shows the exact prompts sent to the LM and the responses, so you can see what DSPy generated. Uses: (1) debugging wrong or odd outputs (see which instructions or demos were used); (2) understanding and auditing what the optimizer wrote (for transparency and compliance); (3) learning from good prompts, estimating token cost, and reusing or hand-editing them if needed.
+@@ 15
+```python
+import dspy
+class Category(dspy.Signature):
+    """Classify a product title as electronics, clothing or grocery."""
+    title = dspy.InputField()
+    category = dspy.OutputField(desc="electronics, clothing or grocery")
+prog = dspy.Predict(Category)
+trainset = [dspy.Example(title="Samsung 55-inch TV", category="electronics").with_inputs("title"),
+            dspy.Example(title="Cotton polo shirt", category="clothing").with_inputs("title"),
+            dspy.Example(title="Basmati rice 5kg", category="grocery").with_inputs("title")]
+def metric(ex, pred, trace=None): return ex.category == pred.category.strip().lower()
+from dspy.teleprompt import BootstrapFewShot
+compiled = BootstrapFewShot(metric=metric, max_bootstrapped_demos=3).compile(prog, trainset=trainset)
+print(compiled(title="Wireless earbuds").category)
+dspy.inspect_history(n=1)       # shows the prompt
+```
+@@ 16
+With only three examples the compiler has very little to learn from or validate with, and the program may overfit or choose few useful demonstrations. A metric that returns True for everything means every bootstrapped trace is accepted, even wrong ones, so bad demonstrations can be included and the optimizer cannot tell good from bad. Improvements: more (and more varied) examples, a real metric that checks correctness, a separate dev set to validate, and inspect the compiled prompt.
+@@ 17
+| | Manual prompt engineering | DSPy programming |
+|---|---|---|
+| Effort | repeated hand-tuning | write signature and metric once, then compile |
+| Model change | rewrite and retest | recompile for the new model |
+| Transparency | you see the prompt you wrote | prompts are generated, but visible with inspect_history |
+| Data needs | none (a few examples by eye) | needs labelled examples and a metric |
+@@ 18
+Errors: (1) the fields are not InputField/OutputField correctly: english should be dspy.InputField() (it was written as an OutputField); (2) dspy.Predict(Translate()) should be dspy.Predict(Translate), passing the class, not an instance; (3) calling t("Hello") should pass the field by name: t(english="Hello"); (4) no LM configured (dspy.configure(lm=...)).
+```python
+import dspy
+dspy.configure(lm=dspy.LM("openai/gpt-4o-mini"))
+class Translate(dspy.Signature):
+    '''Translate English to French'''
+    english = dspy.InputField()
+    french = dspy.OutputField()
+t = dspy.Predict(Translate)
+print(t(english="Hello").french)
+```
+@@ 19
+Plan: (1) Move to a local model through Ollama: lm = dspy.LM("ollama_chat/llama3", api_base="http://localhost:11434"); dspy.configure(lm=lm). (2) Convert the prompt to a Signature: class Grade(dspy.Signature): question = InputField(); student_answer = InputField(); verdict = OutputField(desc="correct or incorrect"); then prog = dspy.ChainOfThought(Grade). Prepare for optimization: a labelled set of graded answers (train and dev), a metric (agreement with the teacher's grade), and a held-out test set; then compile with BootstrapFewShot and compare with the old prompt.
+@@ 20
+optimizer.compile(solve, trainset=trainset) runs the program on each training example, scores the predictions with the metric, keeps the traces that pass as demonstrations (and, for some optimizers, proposes better instructions), then attaches the best demonstrations and instructions to each module and returns a new, compiled program. Use: result = compiled(question="new input"); the compiled program runs like the original but its prompts now include the learned instructions and examples. The same Signature can produce different prompts before and after compiling because compiling changes the prompt content (instructions and few-shot demonstrations) while the Signature (task definition) stays the same.

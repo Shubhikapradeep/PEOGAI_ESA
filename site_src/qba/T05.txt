@@ -1,0 +1,112 @@
+@@ 1
+An agent is a system that uses an LLM to decide what to do next, acts through tools, and observes the results. The loop: the agent takes an action (for example a tool call), receives an observation (the tool's output), then decides the next step from everything so far. It repeats until it decides it has enough to answer (a final answer) or a stopping limit such as max iterations or max time is reached.
+@@ 2
+Core components: the agent (decision-maker), the environment, the inputs/observations (sensors), the actions (tools or actuators) and the goal or reward. Self-driving car: inputs = camera, lidar and GPS readings; goal/reward = reach the destination safely and legally; actions = steer, accelerate, brake. Positive reward: moving closer to the destination safely or obeying traffic rules. Negative reward: collisions, running a red light or leaving the lane.
+@@ 3
+LLMs predict text and cannot count reliably. Wrap a function such as len(string) as a Tool with a clear description. The AgentExecutor runs the loop: the LLM reads the tool description, decides to call "Count Characters" with the string, the executor runs the function (returns 34) and feeds the result back as an observation, and the LLM then states 34. The exact answer comes from deterministic code, not from the LLM's guess.
+@@ 4
+The LLM chooses a tool by reading each tool's name and description. With names like tool1 and tool2 and no descriptions it has nothing to go on, so it guesses. Fix: give each tool a descriptive name (for example "count_characters", "search_web") and a clear description saying what it does, when to use it and what input it expects.
+@@ 5
+```python
+from langchain.tools import Tool
+def count_characters_in_string(text):
+    return len(text)
+tool = Tool.from_function(
+    func=count_characters_in_string,
+    name="Count Characters in a text string",
+    description="Count the number of characters in a text string")
+```
+The LLM reads the tool's name and description (not the code) when choosing which tool to call.
+@@ 6
+```python
+from langchain import hub
+from langchain.agents import create_react_agent, AgentExecutor
+prompt = hub.pull("hwchase17/react")
+agent = create_react_agent(model, tools, prompt)
+executor = AgentExecutor(agent=agent, tools=tools, verbose=True)
+executor.invoke({"input": "How many characters are in 'hello'?"})
+```
+AgentExecutor is the runtime loop: it calls the agent, executes the chosen tool, passes the observation back, repeats until a final answer, and handles limits such as max iterations.
+@@ 7
+Short-term (conversation or working) memory: Eva keeps the current conversation, so "What about clothing items?" is understood as a continuation of the returns question and she answers "45 days" using the stored policy facts. Short-term memory lasts for the session/context window; long-term memory persists across sessions (for example in a vector DB) and stores durable knowledge or preferences.
+@@ 8
+Chain-of-Thought makes the model write step-by-step reasoning before answering, but it uses only its internal knowledge and cannot check facts. ReAct adds actions: the model alternates Reasoning (thought), Action (tool call), Observation (tool result), and loops, so it can look things up and correct itself. The loop stops when (1) the model produces a Final Answer, or (2) a limit such as max iterations or max execution time is hit.
+@@ 9
+The question needs two hops: first find which program the Apple remote was designed to control (Front Row), then find what other devices control Front Row (keyboard function keys). It needs external lookup because the facts are not reliably in the model. Direct answering guesses and may hallucinate. CoT reasons step by step but still only from internal memory, so it can state wrong facts confidently. ReAct searches for the program, observes it, then searches again for other controllers, grounding each hop in evidence.
+@@ 10
+The ReAct prompt has: purpose (what the agent is for), approach (reason then act), pattern (Thought / Action / Action Input / Observation, repeated, then Final Answer), reminder (stay in the format), tools (names and descriptions it may call), problem (the user's question) and response rule. "Do not guess or assume the tool results" matters because otherwise the LLM may invent the observation instead of waiting for the real tool output, which brings hallucination back and defeats the purpose of using tools.
+@@ 11
+First prompt: the question plus the ReAct instructions and the tool list. The model outputs Thought: I need to search; Action: search_on_google; Action Input: "Jason Derulo girlfriend". The program runs the search and gets an Observation (for example "dating Jena Frumes"). The second prompt contains the original prompt plus that thought, action and observation, and the model gives Final Answer: yes, a partner (as per the search result). The hand-built version does not loop because the code just makes two fixed calls; it does not decide whether more steps are needed. LangChain's AgentExecutor automates the loop: parsing the action, calling the tool, appending the observation and repeating until a final answer.
+@@ 12
+```python
+def google_search(q): return "31"                  # stub: James Phoenix is 31
+def calculator(expr): return str(eval(expr))
+tools = [Tool.from_function(google_search, name="google_search",
+             description="Search the web for facts"),
+         Tool.from_function(calculator, name="Calculator",
+             description="Evaluate a maths expression")]
+llm = ChatOpenAI(temperature=0)
+agent = create_react_agent(llm, tools, hub.pull("hwchase17/react"))
+AgentExecutor(agent=agent, tools=tools, verbose=True).invoke(
+    {"input": "What is the age of James Phoenix squared?"})
+```
+Trace: Thought: I need his age. Action: google_search("James Phoenix age"). Observation: 31. Thought: now square it. Action: Calculator("31**2"). Observation: 961. Final Answer: 961. temperature=0 makes the model deterministic so it follows the format and picks tools consistently, not creatively.
+@@ 13
+| | OpenAI Functions agent | ReAct agent |
+|---|---|---|
+| Ease of implementation | easier (native function calling) | needs prompt format parsing |
+| Parallel calling | supported (can call several functions at once) | no, one action at a time |
+| Iterative thought | limited visible reasoning | explicit thought-action-observation |
+| Sequential tool execution | possible but less transparent | natural multi-step |
+(a) Single weather lookup: OpenAI Functions agent; one structured call, simple and fast. (b) Multi-step research: ReAct; it reasons between steps and adapts using each observation.
+@@ 14
+```python
+from langchain_experimental.agents import create_csv_agent
+agent = create_csv_agent(llm, "heart.csv", verbose=True,
+                         allow_dangerous_code=True)
+agent.invoke("How many rows are there?")
+agent.invoke("List the columns")
+agent.invoke("Build a correlation matrix")
+```
+Under the hood it is a pandas DataFrame agent that uses a Python REPL tool to run pandas code. The three inputs: the LLM, the path to the CSV file, and an agent_type (or verbose and related options, e.g. the agent type such as OPENAI_FUNCTIONS).
+@@ 15
+| Agent type | Best use | Example situation |
+|---|---|---|
+| OpenAI Functions | models with function calling; structured args | weather or order lookup (deprecated: replaced by OpenAI Tools) |
+| OpenAI Tools | newer tool calling, parallel calls | several tool calls in one turn |
+| XML | models that handle XML well (for example Anthropic) | Claude-based assistants |
+| JSON Chat | chat models that output JSON | models good at JSON formatting |
+| Structured Chat | tools with multi-input arguments | a tool needing several parameters |
+| ReAct | general-purpose reasoning and tools | multi-hop research |
+| Self-Ask with Search | factual question decomposition with a search tool | "who was president when X was born?" |
+OpenAI Functions is the deprecated one (superseded by OpenAI Tools).
+@@ 16
+```python
+from langchain_community.agent_toolkits import create_sql_agent
+from langchain_community.utilities import SQLDatabase
+db = SQLDatabase.from_uri("sqlite:///users.db")
+agent = create_sql_agent(llm, db=db, agent_type="openai-tools", verbose=True)   # (a) default: only writes the SQL
+agent.invoke("Add five users")      # prints INSERT statements but does not run them
+
+SQL_PREFIX = """You are an agent for SQL. You may run INSERT, UPDATE and DELETE
+queries to carry out the user's request. Check the query first."""            # (b)
+agent = create_sql_agent(llm, db=db, prefix=SQL_PREFIX, verbose=True,
+                         max_iterations=10, max_execution_time=60, top_k=5)    # (c)
+```
+By default the agent is read-oriented and only produces the statement. max_iterations limits the number of reasoning/tool steps (default 15), max_execution_time caps total seconds (default none), top_k limits rows returned per query (default 10).
+@@ 17
+Risks: the agent can run destructive or incorrect writes (wrong UPDATE without WHERE, deletes), can loop endlessly and burn tokens, and can be prompt-injected. Safeguards: use a database user with least privilege (insert/update only on specific tables, no DELETE or DROP), run in a transaction with approval or a human confirmation step for writes, validate queries, and keep audit logs; set max_iterations (to stop loops), max_execution_time (to bound cost and time) and top_k (to bound rows read); test on a copy of the database, and design narrow tools (for example "add_user") rather than a raw SQL executor.
+@@ 18
+Plan-and-Execute has two modules: a Planner LLM that breaks the objective into a list of tasks, and an Executor LLM (often an agent with tools) that carries out each task. Shared state: the objective, the current tasks, and the completed tasks (results). Popular versions: BabyAGI and AutoGPT; in LangChain the Plan-and-Execute agent is experimental (not part of the core stable agents). Versus a single ReAct agent: ReAct decides one step at a time and can lose the big picture on long goals, whereas Plan-and-Execute plans the whole path first and keeps the goal visible, at the cost of more LLM calls and complexity.
+@@ 19
+(a) The tool descriptions fill the prompt and overlap, so the LLM struggles to tell similar tools apart, picks wrong ones, and wastes tokens. (b) Redesign: divide labour (several specialised agents each with 5 to 8 tools, with a router agent), evaluate tool quality (clear descriptions, test choice accuracy), and monitor usage (log which tools are called and drop unused or confusing ones). (c) For a news-alert bot keep Google search (find news) and Twilio (send alerts); the Requests tool may help fetch pages; the file-system tool is unnecessary and adds risk.
+@@ 20
+(a) Architecture: customer message → agent (OpenAI Tools or ReAct) with memory → tools: SQL lookup, calculator, SMS sender → results → answer. (b)
+```python
+tools = [sql_tool, Tool.from_function(calc, name="refund_calc", description="Compute refund"),
+         Tool.from_function(send_sms, name="send_sms", description="SMS the customer")]
+memory = ConversationBufferMemory(memory_key="history", return_messages=True)
+agent = create_openai_tools_agent(llm, tools, prompt)
+ex = AgentExecutor(agent=agent, tools=tools, memory=memory, max_iterations=8, verbose=True)
+```
+(c) Short-term memory keeps the current chat (order number just mentioned). Long-term memory (database or vector store) keeps past tickets and customer preferences across sessions. (d) OpenAI Tools agent: reliable structured multi-argument calls (order id, amount, phone) and parallel tool calls; ReAct would also work but parsing is less robust.

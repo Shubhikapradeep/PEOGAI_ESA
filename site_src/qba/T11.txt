@@ -1,0 +1,72 @@
+@@ 1
+A diffusion model is a generative model that creates images by turning random noise into a picture. Forward process (used in training): an image is corrupted gradually by adding small amounts of random noise over many steps until it is almost pure noise. Reverse process (used for generation): the trained model removes noise step by step, guided by the text prompt, until a new image emerges.
+@@ 2
+Latent space is the map of all possible images the model can generate; an embedding (vector) is a list of numbers giving the location (address) of one point on that map. Similar images sit close together, so a corgi photo is nearer to a puppy drawing (similar subject) than to a skyscraper (very different content): their vectors are closer in the space.
+@@ 3
+(a) Seed: the random noise that generation starts from; the same seed with the same prompt and settings reproduces the same image, a different seed gives a different image. (c) Classifier-Free Guidance (CFG): how strongly generation follows the prompt; a low value gives freer, more varied images, a high value follows the prompt closely but can look over-processed or less natural.
+@@ 4
+The first problem is explained by the seed: she did not save the seed, so a new random noise was used and the image changed; reusing the same seed (with the same prompt and settings) reproduces it. The second is solved with denoising strength in image-to-image: a low value adds little noise to the original photograph, so the composition is mostly kept and only slightly altered.
+@@ 5
+Prompt: "an oil painting of a lighthouse during a storm --no frame, text". Components: format ("an oil painting of"), subject ("a lighthouse"), setting/mood ("during a storm"), negative prompt (--no frame, text) which tells the model what to exclude. --iw sets the weight of an image prompt (not relevant, no reference image), :: sets the weight of terms (it emphasises, not removes) and --zoom is an outpainting parameter that zooms out around the image; none of them excludes content, only --no does.
+@@ 6
+(i) DALL-E 3: inside ChatGPT, quick and well-composed with convenient chat use. (ii) Midjourney: best aesthetics, strong fantasy and photorealistic artwork. (iii) Stable Diffusion: open-source, flexible and customisable, with an API/ecosystem to build a product on.
+@@ 7
+Midjourney uses a subscription plus licence model: it is not charged per image, and paying users own their images. Its community is on Discord, where images are public by default so novices learn by copying and iterating; features include negative prompts, weighted terms, /describe, and editing tools (Vary Region for inpainting, Zoom Out for outpainting). Main drawback: no API at the time (Discord is the only way in), which held back mainstream adoption and product integration.
+@@ 8
+Diffusion models are trained on billions of captioned web images, and rights holders claim infringement while creators argue fair use. The model is not a "complex collage tool" because it is only a few gigabytes, far too small to store its training data, and it learns patterns of subjects and styles, like an artist who studied many images. The study by Carlini et al. (2023) (not on the slides) found that memorisation happens but is rare: out of hundreds of thousands of prompts tested only about a hundred near-copies of training images were found, mostly images duplicated many times in the training set. So copying is possible in rare cases but is not how the model normally works.
+@@ 9
+Balanced response: (1) The model is a few gigabytes and learns patterns rather than storing billions of images, so it is not a collage tool; research shows rare cases of memorisation, mainly for heavily duplicated images. (2) Legal questions on training data are still being tested in courts, so risk is real. (3) Practical steps: avoid prompts naming living artists, avoid reproducing a specific work, use models or datasets with licensed or opt-out data where possible, keep human review, check outputs against known works, document the workflow, and be transparent with clients. (4) Treat it like a tool whose output still needs original creative direction.
+@@ 10
+Continuous means that you can move smoothly between two points in the space and every point in between still decodes to a valid image. In the example, interpolating from a dog to a bowl of fruit gives images that gradually shift from one concept to the other; the same works across four corners (dog, fruit bowl, Eiffel Tower, skyscraper) in a 5×5 grid where colour shows the concept blend. It proves the model has learned smooth concepts and the structure of images, not memorised copies of the training images.
+@@ 11
+```python
+import numpy as np
+def forward_diffusion(x0, T, beta):
+    xs, x = [x0], x0
+    for t in range(T):
+        noise = np.random.randn(*x.shape)
+        x = np.sqrt(1 - beta) * x + np.sqrt(beta) * noise   # add a little noise
+        xs.append(x)
+    return xs
+```
+The network is trained to predict the noise that was added to a noisy image (given the caption); subtracting the predicted noise step by step then reverses the process and generates a new image.
+@@ 12
+(i) Replace the sofa background: inpainting (edit a selected region, here the background mask) in DALL-E (editor / inpainting), Midjourney (Vary Region) and Stable Diffusion (inpainting with Segment Anything masks in AUTOMATIC1111). (ii) Extend a square photo into a wide banner: outpainting (extend beyond the borders): DALL-E outpainting, Midjourney Zoom Out/Pan, Stable Diffusion outpainting extensions. (iii) Regenerate only the cushions in another colour: inpainting with a mask of the cushions, with the same tools as (i).
+@@ 13
+SD 1.5 (Oct 2022): 0.98B parameters, still widely used and the basis for many extensions such as ControlNet. SD 2.0 (Nov 2022): trained on a more aesthetic, NSFW-filtered LAION-5B subset; the community complained of censorship and weaker anatomy, so many stayed on 1.5. DeepFloyd: better at generating readable text in images, a known weakness of other models. SDXL 1.0: 6.6B parameters; its much better results won back the community's trust after the misgivings about 2.0.
+@@ 14
+Recommend Stable Diffusion: access: open weights can be run and hosted by the start-up with no dependency on Discord; customisation: fine-tune on headshot data and control pose with ControlNet; ecosystem: Hugging Face, AUTOMATIC1111 and tools. Midjourney has no API (at the time) and cannot be fine-tuned, so it cannot be built into a product. Two components: ControlNet (match pose/composition) and Segment Anything (masks) or Hugging Face/AUTOMATIC1111. Real example: Headshot Pro, and PhotoAI/InteriorAI, which earn over $100k per month together.
+@@ 15
+Training: a real image with its caption ("a corgi on a beach") is encoded into latent space; noise is added in many small steps (forward diffusion); the network guesses the noise given the caption; if wrong, weights are updated; repeated over billions of image-caption pairs. Inference: the prompt is turned into an embedding by the text encoder; start from random noise in latent space; the diffusion model denoises step by step guided by the text embedding; the decoder converts the final latent to pixels (the image). Diagram: Prompt → Text encoder (embedding) → Diffusion in latent space (noise → denoise) → Decoder (latent → pixels) → Image.
+@@ 16
+| | DALL-E | Midjourney | Stable Diffusion |
+|---|---|---|---|
+| Developer | OpenAI | Midjourney Inc. | Stability AI (open source) |
+| Release | Jan 2021 (DALL-E 3 in ChatGPT) | open beta July 2022 | Aug 2022 (open source) |
+| Access | ChatGPT, API | Discord (subscription) | own machine, any UI, Hugging Face |
+| Strengths | composition, convenience | aesthetics (fantasy, photorealism) | flexibility, customisation, ecosystem |
+| Limitations | less access to parameters, past issues with hands and text | no API, public by default | needs technical skill and compute |
+| Best use | quick well-composed images | visual quality | control or building a product |
+Diffusion models offer more diversity of choice than the OpenAI-dominated LLM space because open-source models, community tools and several competing commercial products exist side by side.
+@@ 17
+```python
+import torch
+from diffusers import StableDiffusionPipeline, StableDiffusionImg2ImgPipeline
+pipe = StableDiffusionPipeline.from_pretrained("runwayml/stable-diffusion-v1-5",
+        torch_dtype=torch.float16).to("cuda")                        # (a)
+prompt = ("A futuristic Indian city at night, illuminated skyscrapers, flying vehicles, "
+          "realistic photography, detailed architecture")
+g = torch.Generator("cuda").manual_seed(42)                            # fixed seed
+img = pipe(prompt, guidance_scale=7.5, generator=g).images[0]         # (b)
+i2i = StableDiffusionImg2ImgPipeline.from_pretrained(
+        "runwayml/stable-diffusion-v1-5", torch_dtype=torch.float16).to("cuda")
+out = i2i(prompt=prompt, image=img, strength=0.3,
+          guidance_scale=7.5, generator=g).images[0]                  # (c)
+```
+Seed: sets the starting noise, so the same seed and prompt reproduce the image. Guidance scale (CFG): how strongly the image follows the prompt (higher = closer to the prompt). Strength (denoising strength): how much noise is added to the base image; low (0.3) keeps the original, high changes it a lot.
+@@ 18
+Model: Stable Diffusion (SD 1.5 or SDXL with optimisations) on the 8 GB GPU: open-source, runs locally, no per-image cost; add ControlNet for pose control. Repeatability: fix seed and settings, save prompts, use the same checkpoint, and optionally fine-tune (DreamBooth/LoRA) on the studio's style. Prompt steps: start with a detailed subject, add format (digital painting), style (artists or movements), quality and lighting modifiers, negative prompts, weighted terms, then iterate on the best seeds and keep a prompt library. Use a reference pose image with ControlNet for characters. Limitation: with 8 GB VRAM, SDXL and high resolutions can be slow or need optimisation; consistency across 50 images still needs manual review.
+@@ 19
+Latent space holds every image the model could generate; the prompt's words act as coordinates that move you around that map, so refining wording is searching it for the picture you want. Refinements: (1) "a robot" → (2) subject detail: "a small rusty robot holding a flower" → (3) format: "an oil painting of a small rusty robot holding a flower" → (4) style: "...in the style of Van Gogh, post-impressionism" → (5) quality/lighting: "...in the style of Van Gogh, warm golden-hour lighting, highly detailed, 4k". Final prompt: "An oil painting of a small rusty robot holding a flower, in the style of Van Gogh, warm golden-hour lighting, highly detailed, 4k".
+@@ 20
+Policy note: (a) Open-sourcing (Aug 2022) made image generation accessible but also removes central control: the company must set its own usage rules. (b) Copyright: training data contains copyrighted works, the law is unsettled; avoid prompts naming living artists, review outputs, keep records. (c) Midjourney is public by default (so confidential campaigns leak unless a private mode is used) and has a commercial licence (paying users own images; check terms). (d) Safety: SD 2.0 added NSFW filtering (with complaints) and DALL-E began with a waitlist; use safety filters and human review. Recommendation: use a licensed or commercially-safe tool with a private mode for marketing, add human review and an approval step, disclose AI use, and avoid style imitation of living artists.

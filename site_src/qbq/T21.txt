@@ -1,0 +1,30 @@
+1	4 marks	A machine translation model struggles to translate long sentences. Explain how the attention mechanism helps the model focus on relevant words during translation.
+2	4 marks	In a Transformer model, the word “bank” appears in the sentence “He sat by the river bank.” Explain how self -attention ensures the correct meaning is captured.
+3	4 marks	A Transformer processes the sentence “The cat chased the dog.” Explain why positional encoding is necessary and how it preserves word order.
+4	4 marks	A Transformer uses multi-head attention while analyzing the sentence “The student solved the problem quickly.” Explain how multiple heads capture different aspects of word relationships.
+5	4 marks	In a summarization task, explain how the encoder -decoder architecture of Transformers processes the input document and generates a concise summary.
+6	4 marks	Describe the key components of the Transformer architecture (encoder, decoder, attention, feed-forward layers).
+7	4 marks	Explain why RNNs and LSTMs struggle with long -range dependencies and how Transformers overcome this limitation.
+8	4 marks	Describe the working of scaled dot-product attention and explain why scaling is applied before the softmax function.
+9	4 marks	Explain at least three advantages of Transformers over traditional sequence models like RNNs and LSTMs.
+10	4 marks	Describe four major applications of Transformers in NLP and generative AI (e.g., BERT, GPT, summarization, question answering).
+1	6 marks	A translation model struggles with long sentences. Explain how the attention mechanism improves translation quality by focusing on relevant source words.
+2	6 marks	In the sentence “He deposited money in the bank near the river,” explain how self-attention helps distinguish the financial vs. river meaning of “bank.”
+3	6 marks	A Transformer processes the sentence “The cat chased the dog.” Explain why positional encoding is required and how it preserves word order.
+4	6 marks	While analyzing “The student solved the problem quickly,” explain how multi-head attention captures different semantic aspects of the sentence.
+5	6 marks	In a document summarization task, explain how the encoder ‑decoder structure of Transformers processes input text and generates a concise summary.
+6	6 marks	Describe the main components of the Transformer architecture (encoder, decoder, attention, feed‑forward layers) and their roles.
+7	6 marks	Explain why RNNs struggle with long ‑range dependencies and how Transformers overcome this limitation using attention.
+8	6 marks	Explain at least three advantages of Transformers over RNNs and LSTMs in handling sequential data?
+9	6 marks	Describe the working of scaled dot-product attention and explain why scaling is applied before the softmax function?
+10	6 marks	Describe four major applications of Transformers in NLP and generative AI (e.g., BERT, GPT, summarization, question answering).
+1	8 marks	A company wants to build a real -time translator for medical consultations. Explain how the Transformer’s encoder-decoder architecture with attention can handle long sentences better than RNNs.
+2	8 marks	You are tasked with designing a customer support chatbot. Illustrate how self-attention helps the model understand context when a user asks multi - turn queries.
+3	8 marks	A legal firm needs automatic summarization of contracts. Discuss how multi- head attention contributes to identifying key clauses.
+4	8 marks	In a voice assistant system, explain how positional encoding in Transformers ensures correct interpretation of spoken sequences.
+5	8 marks	A hospital wants to predict patient outcomes using sequential health records. Describe how attention mechanisms improve interpretability compared to traditional models.
+6	8 marks	Explain the role of encoder and decoder in the Transformer model with a neat diagram.
+7	8 marks	Derive the formula for scaled dot-product attention and explain each term.
+8	8 marks	Discuss why multiple attention heads are used instead of a single head.
+9	8 marks	Explain the mathematical formulation of positional encoding and its necessity in Transformers.
+10	8 marks	Critically analyze the challenges of Transformers in terms of computational cost and memory requirements.

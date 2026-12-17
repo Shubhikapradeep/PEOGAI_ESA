@@ -1,0 +1,93 @@
+@@ 1
+Chunking is splitting a long text into smaller pieces (chunks) that a model can process. Chunks can be divided by sentences, paragraphs, topics, complexity or length (and by tokens). Two criteria: sentences, paragraphs (also topic, complexity, length).
+@@ 2
+Chunk when: the document is large (exceeds the context window), the analysis is complex, or the document is multi-topic. Avoid chunking when the text is short and fits the context window, or when the whole document's context is needed together (splitting would lose cross-section links).
+@@ 3
+Principle violated: fitting within the context length. Without chunking, the 120-page thesis exceeds the maximum context length, so it was truncated halfway. Chunking splits it into pieces that fit, so each part is processed in full.
+@@ 4
+This is random or over-segmented chunking: the text is cut into fragments that break phrases ("…the process…", "…of splitting text…"). Consequence: each chunk loses meaning and context, so the LLM cannot understand or answer properly.
+@@ 5
+Splitting by complexity: divide the paper into parts by technical level (simple explanations vs advanced derivations), so the undergraduate version uses the basic chunks and the PhD version includes the complex ones.
+@@ 6
+Sliding window: a window of fixed size (window_size, the length of each chunk) moves across the text by a step size (step_size, how far it advances each time). If step_size < window_size, consecutive chunks overlap, so text near a boundary appears in two chunks and its context is kept; for retrieval or summarisation this means ideas cut at one boundary are still whole in the next chunk.
+@@ 7
+```python
+def split_fixed(text, size=200):
+    return [text[i:i+size] for i in range(0, len(text), size)]
+```
+@@ 8
+If window_size (20) is greater than len(text), no full window fits. The implementation checks this edge case (window_size > len(text)) and returns an empty list instead of an incomplete chunk or an error.
+@@ 9
+Most suitable: token-based splitting using tiktoken. tiktoken is OpenAI's tokenizer using byte pair encoding (BPE), the same tokenisation GPT-4 uses, so it counts tokens exactly (accurate token breakdown) and is fast and resource-efficient (effective resource utilisation). NLTK splits by words or sentences, which do not match GPT-4's tokens, so counts can be off and the context window may still be exceeded.
+@@ 10
+Splitting by sentence: advantage: keeps complete ideas; disadvantage: sentences vary in length and may lose cross-sentence context. Splitting by length: advantage: simple, uniform chunks; disadvantage: may cut text mid-sentence.
+@@ 11
+Chunking is splitting a long text into smaller pieces (chunks) that a model can process. Chunks can be divided by sentences, paragraphs, topics, complexity or length (and by tokens). Benefits: fits within the context length (large documents no longer get truncated); reduces cost (fewer tokens per call, and only relevant chunks are sent); improves performance (focused chunks give better answers); increases flexibility (different chunks can be processed separately or in parallel and re-combined).
+@@ 12
+Splitting by sentence (splits at sentence boundaries): simple, keeps complete ideas; but sentences vary in length and context across sentences is lost. By paragraph: keeps related ideas together; but paragraph sizes are uneven. By topic: chunks are coherent and focused; but needs topic detection.
+@@ 13
+Principle violated: fitting within the context length (large documents must be chunked). A model has a maximum context length covering input plus output tokens, so a 120-page thesis exceeds it and the input is truncated halfway. Chunking splits the thesis into pieces within the limit (for example by chapter or by tokens), processes each and combines the results, so nothing is lost.
+@@ 14
+Chunk 1 "…the pro…" and chunk 2 "…cess…" show a random split mid-word. Other types: uneven sizes (chunks of very different token counts: inefficient processing); mixed topics (a chunk with unrelated topics: lack of focus); over-segmentation (splitting every phrase: destroys context). Consequence: the LLM receives incomplete, noisy or fragmented input, so answers and summaries are worse and tokens are wasted.
+@@ 15
+For the paper with two audiences: split by complexity (separate the simpler and more advanced content so each version is suited to its reader). For the multi-domain report: split by topic (healthcare, finance, education) so each chunk is focused. Splitting by length would cut across ideas and ignore audience or domain; sentence or paragraph splitting would not group related content.
+@@ 16
+A window of 200 tokens moves forward 50 tokens at a time, so each chunk shares 150 tokens with the next (overlap = window − step). Overlap is used so that sentences or ideas at a chunk boundary appear completely in at least one chunk and context is kept. Benefit: retrieval finds relevant passages even near boundaries, and summarisation sees continuous context.
+@@ 17
+```python
+with open("file.txt") as f:
+    text = f.read()
+chunks = [text[i:i+200] for i in range(0, len(text), 200)]
+for chunk in chunks:
+    print(chunk)
+    print("-" * 40)
+```
+If the length is not a multiple of 200, the last chunk is shorter than 200 characters (the remainder); nothing is lost or errors.
+@@ 18
+```python
+def sliding_window(text, window_size, step_size):
+    if window_size > len(text) or step_size < 1:
+        return []                       # edge cases
+    return [text[i:i+window_size]
+            for i in range(0, len(text) - window_size + 1, step_size)]
+``` Edge cases: window_size > len(text): no full window fits, so return an empty list; step_size < 1 (0 or negative): the loop would never advance (range raises an error or loops forever), so return an empty list. The checks prevent errors and infinite loops.
+@@ 19
+Most suitable: token-based splitting using tiktoken. tiktoken is OpenAI's tokenizer using byte pair encoding (BPE), the same tokenisation GPT-4 uses, so it counts tokens exactly (accurate token breakdown) and is fast and resource-efficient (effective resource utilisation). NLTK splits by words or sentences, which do not match GPT-4's tokens, so counts can be off and the context window may still be exceeded. Details: BPE merges frequent character pairs into subword tokens; tiktoken gives accurate token breakdown matching GPT-4's own counts, and is implemented efficiently (fast, low memory), giving effective resource utilisation.
+@@ 20
+Chunk when: the document is large (exceeds the context window), the analysis is complex, or the document is multi-topic. For a large multi-topic report the criteria large documents and multi-topic documents apply. Two-stage approach: stage 1 split by topic (each section is independent and coherent); stage 2 within each topic, if a section still exceeds the context window, split by length or tokens (tiktoken), optionally with overlap. A single strategy is insufficient: topic splitting alone leaves oversized sections; length or token splitting alone cuts across topics and mixes unrelated content.
+@@ 21
+Chunking is splitting a long text into smaller pieces (chunks) that a model can process. Chunks can be divided by sentences, paragraphs, topics, complexity or length (and by tokens). Benefits: fits within the context length (large documents no longer get truncated); reduces cost (fewer tokens per call, and only relevant chunks are sent); improves performance (focused chunks give better answers); increases flexibility (different chunks can be processed separately or in parallel and re-combined). Chunk when: the document is large (exceeds the context window), the analysis is complex, or the document is multi-topic. Avoid chunking when the text is short and fits the context window, or when the whole document's context is needed together (splitting would lose cross-section links).
+@@ 22
+Splitting by sentence: simple, keeps complete ideas; but sentences vary in length and context across sentences is lost. By paragraph: keeps related ideas together; but paragraph sizes are uneven. By topic: chunks are coherent and focused; but needs topic detection. By complexity: suits different audience levels; but needs complexity assessment. By length: simple and uniform sizes; but may cut sentences or ideas mid-way. By tokens: precise control of the context window; but may split meaning mid-sentence. Use cases: sentence for Q&A snippets; paragraph for articles; topic for multi-domain reports; complexity for audience-specific versions; length for uniform batches; tokens for precise GPT-4 context control.
+@@ 23
+Principle violated: fitting within the context length (large documents must be chunked). A model has a maximum context length covering input plus output tokens, so a 120-page thesis exceeds it and the input is truncated halfway. Chunking splits the thesis into pieces within the limit (for example by chapter or by tokens), processes each and combines the results, so nothing is lost. Approach: split by chapter or topic first (so each chunk is coherent), then by tokens (tiktoken) so each piece stays well within the context limit (input plus space for output), summarise or process each chunk and combine the results (map-reduce). This keeps all the information while respecting the limit.
+@@ 24
+Poor chunking: random split mid-word (loss of meaning: "Chunking is the pro…" / "…cess of…"); uneven sizes (inefficient processing); mixed topics in one chunk (lack of focus); over-segmentation into phrases (destroys context). Consequence: the LLM receives incomplete, noisy or fragmented input, so answers and summaries are worse and tokens are wasted. Corrections: (a) split on sentence or token boundaries, not randomly; (b) token or length-based chunking for even sizes; (c) split by topic so each chunk is focused; (d) group several sentences into paragraph-size chunks instead of splitting every phrase.
+@@ 25
+For the paper with two audiences: split by complexity (separate the simpler and more advanced content so each version is suited to its reader). For the multi-domain report: split by topic (healthcare, finance, education) so each chunk is focused. Splitting by length would cut across ideas and ignore audience or domain; sentence or paragraph splitting would not group related content. Alternatives are less suitable because length or sentence splitting ignores audience level or domain. Post-processing: within each complexity or topic chunk that is still too long, split further by length or tokens (with overlap) so it fits the context window.
+@@ 26
+Sliding window: a window of fixed size (window_size, the length of each chunk) moves across the text by a step size (step_size, how far it advances each time). If step_size < window_size, consecutive chunks overlap, so text near a boundary appears in two chunks and its context is kept; for retrieval or summarisation this means ideas cut at one boundary are still whole in the next chunk. Overlapping preserves context across chunk boundaries because boundary sentences appear in both chunks. If step = window (no overlap), a sentence cut at a boundary is split across two chunks and neither contains it fully, so retrieval may miss relevant content or return fragments, lowering retrieval quality.
+@@ 27
+```python
+from google.colab import drive
+drive.mount('/content/drive')
+with open('/content/drive/MyDrive/file.txt') as f:
+    text = f.read()
+chunks = [text[i:i+200] for i in range(0, len(text), 200)]
+for chunk in chunks:
+    print(chunk)
+    print('-' * 40)
+```
+Limitation: fixed-size, non-overlapping chunks cut at arbitrary positions, so words and sentences can be split and context at chunk boundaries is lost. Improvement: use overlapping chunks (sliding window) or split at sentence or paragraph boundaries, or use token-based chunking.
+@@ 28
+```python
+def sliding_window(text, window_size, step_size):
+    if window_size > len(text) or step_size < 1:
+        return []                       # edge cases
+    return [text[i:i+window_size]
+            for i in range(0, len(text) - window_size + 1, step_size)]
+``` Trace (text length 51, window 20, step 5): 7 chunks: 1: "This is an example o"; 2: "is an example of sli"; 3: " example of sliding "; 4: "ple of sliding windo"; 5: "f sliding window tex"; 6: "ding window text chu"; 7: "window text chunking". The step size controls overlap: overlap = window_size − step_size = 15 characters here, so consecutive chunks share 15 characters; a larger step gives less overlap, step = window gives none.
+@@ 29
+Maximum context length is the total number of tokens the model can handle, input plus output together, so a long input leaves less room for the answer. tiktoken uses byte pair encoding (BPE): it starts from bytes or characters and repeatedly merges the most frequent pairs into subword tokens, the same vocabulary GPT-4 uses. It is preferred over NLTK or spaCy (which split words or sentences, not GPT tokens) because it gives an accurate token breakdown, so you can count tokens exactly and stay under the limit, and effective resource utilisation (it is fast and efficient), so no tokens are wasted.
+@@ 30
+Multi-stage chunking: stage 1, split by topic (each independent section is separate); stage 2, within each topic split by complexity (basic vs advanced parts) so audience-specific Q&A can use the right chunks; stage 3, split by tokens or length (tiktoken, with some overlap) so each chunk fits GPT-4's context window. A single strategy would be insufficient: topic alone leaves oversized chunks, length or tokens alone mixes topics and complexity levels. The "when to chunk" criteria apply: large document, complex analysis and a multi-topic document.

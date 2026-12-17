@@ -1,0 +1,86 @@
+@@ 1
+A GAN (Generative Adversarial Network) is a deep-learning architecture of two neural networks, a generator and a discriminator, trained against each other so that the generator produces data that closely resembles a given distribution. It is called "adversarial" because the two networks compete: the generator tries to fool the discriminator, and the discriminator tries to catch the fakes; each pushes the other to improve.
+@@ 2
+| | Discriminative model | Generative model |
+|---|---|---|
+| Main purpose | separate classes (is this real or fake?) | produce new data resembling the training data |
+| Example | deciding whether a face is fake | generating new human faces |
+| Output | a label or probability (0 or 1) | a new sample (an image) |
+In a GAN the discriminator is a binary classifier that looks at real samples (labelled 1) and generated samples (labelled 0) and tells them apart; its feedback trains the generator.
+@@ 3
+```python
+import torch.nn as nn
+noise_dim = 100
+G = nn.Sequential(nn.Linear(noise_dim, 128), nn.ReLU(),
+                  nn.Linear(128, 28*28), nn.Tanh())            # output reshaped to 28x28
+D = nn.Sequential(nn.Linear(28*28, 128), nn.ReLU(),
+                  nn.Linear(128, 1), nn.Sigmoid())             # one output: P(real)
+```
+@@ 4
+Correct schedule: train the discriminator first (generator frozen): generated samples (label 0) and real samples (label 1) update only the discriminator. Then train the generator (discriminator frozen): the generator updates so the frozen discriminator labels its fakes as 1. Alternate these. One network is frozen while the other is updated because each has an opposite objective and a moving target; updating both together makes the gradients inconsistent and the training unstable.
+@@ 5
+BCE = −[y ln ŷ + (1−y) ln(1−ŷ)]. (a) y = 1, ŷ = 0.9: −ln 0.9 = 0.105. (b) y = 1, ŷ = 0.2: −ln 0.2 = 1.609. (c) y = 0, ŷ = 0.9: −ln 0.1 = 2.303. (d) y = 0, ŷ = 0.2: −ln 0.8 = 0.223. Interpretation: loss is small when the prediction agrees with the label ((a) and (d)) and large when it is confidently wrong ((b) and especially (c)).
+@@ 6
+Z: the random (latent) noise distribution; z: one sample from Z. G: the generator network; G(z): the fake sample the generator produces from z. D: the discriminator network. X: the real training data (from the true distribution D). D′: the distribution of the generated samples G(z) (the model distribution), which should approximate D. D(X): the discriminator's output (probability of real) for a real sample. D(G(Z)): the discriminator's output for a generated sample.
+@@ 7
+Z is the art-supply store, z a shopping list from it, the generator G the artist, G(z) the finished painting, D′ the gallery of all paintings the artist can produce, D the real photos (true distribution) and the discriminator the art critic comparing paintings with real photos. Flow: store (Z) → shopping list (z) → artist (G) → painting (G(z)) → gallery (D′), which is compared with the real photos (D) by the critic (discriminator). Training teaches the artist to make paintings the critic cannot tell from real photos.
+@@ 8
+(1) Feed noise to the generator and get fake samples; label them 0. (2) Take real samples from the training data; label them 1. (3) Feed both to the discriminator. (4) Compute the binary cross-entropy loss between its predictions and the labels (loss = −[log D(x) + log(1 − D(G(z)))]). (5) Backpropagate and update only the discriminator's weights and biases (generator frozen).
+@@ 9
+The generator is trained by feeding noise to G, passing G(z) to the discriminator (frozen, its weights are not updated) and computing BCE with target label 1 for the generated samples (the generator wants them classified as real). Only the generated samples are used (the real-data term does not depend on G). The discriminator is frozen so that only the generator's weights change; the gradient flows through D to G. The target differs from the discriminator's (0 for the same samples) because the two networks have opposite goals. Label-direction clarification: the discriminator wants D(G(Z)) = 0 (fake) and the generator wants D(G(Z)) = 1; a slide bullet that states it the other way round is the error.
+@@ 10
+```python
+bce = nn.BCELoss()
+# (a) discriminator update
+z = torch.randn(B, 100); fake = G(z)
+d_loss = bce(D(real), torch.ones(B,1)) + bce(D(fake.detach()), torch.zeros(B,1))
+optD.zero_grad(); d_loss.backward(); optD.step()
+# (b) generator update (D's weights not stepped)
+g_loss = bce(D(fake), torch.ones(B,1))      # target 1: fool D
+optG.zero_grad(); g_loss.backward(); optG.step()
+```
+detach() stops gradients flowing into the generator during the discriminator update (so only D is trained). Labels: real = 1, fake = 0 for D; fake = 1 for G.
+@@ 11
+The discriminator is winning: it gives 0.95 on real images (almost correct) and 0.05 on fakes (almost correct). BCE on a real sample = −ln 0.95 = 0.051; on a fake sample (target 0) = −ln 0.95 = 0.051. The generator's loss uses target 1 for the fakes: −ln 0.05 = 3.00, which is large, and its gradient (Y − 1 = −0.95) is strong, so the next update will push the generator hard to produce samples the discriminator rates higher.
+@@ 12
+min over G, max over D of V(D,G) = E_x[log D(x)] + E_z[log(1 − D(G(z)))]. First term: the discriminator's score on real data; it wants D(x) near 1. Second term: on fakes; the discriminator wants D(G(z)) near 0 so that log(1 − D(G(z))) is large (maximise), while the generator wants D(G(z)) near 1 so that term is very negative (minimise). The real-data term does not depend on G (no G in it), so its gradient with respect to the generator parameters is zero and the generator update ignores it.
+@@ 13
+Generator: input 100 (noise), hidden 128 ReLU, output 784 (28 × 28). Parameters: 100×128 + 128 = 12,928; 128×784 + 784 = 101,136; total = 114,064. Discriminator: input 784 (flattened image), hidden 128 ReLU, output 1. Parameters: 784×128 + 128 = 100,480; 128×1 + 1 = 129; total = 100,609.
+@@ 14
+(a) Discriminator training, target 0: gradient = Y − 0 = [0.6, 0.3, 0.8, 0.5] (all positive: gradient descent lowers the output, pushing D to call fakes fake). (b) Generator training, target 1: Y − 1 = [−0.4, −0.7, −0.2, −0.5] (all negative: descent raises D(G(z)), so the fakes look more real). The largest magnitude (−0.7) is for the sample the discriminator rejects most confidently.
+@@ 15
+Architecture: noise vector z (a sample from latent distribution Z, dimension is a hyperparameter) → generator G → fake sample G(z) (distribution D′); real data X (distribution D) and fake samples go to the discriminator, which outputs real (1) or fake (0); its loss is back-propagated to update both networks in alternating steps. Diagram: Z → z → G → G(z) → D′; real data X ~ D; both → Discriminator → 1/0 → feedback loop to G and D. The generator maps latent space to the data space; the aim is D′ ≈ D. Closeness can be measured by how well the discriminator can tell them apart (D(X) and D(G(Z)) near 0.5 means the distributions are close), or by statistical distances between D and D′ (for example divergence measures).
+@@ 16
+Goal: generate realistic 4-D data from 2-D noise. Given 4 noise vectors N (2-D) and 4 real data vectors X (4-D). Generator: first linear layer (weights and bias), ReLU (negative values become 0), second linear layer and ReLU, giving 4-D fake data F. Discriminator: feed F and X through a linear layer, ReLU, a second linear layer, then a sigmoid to produce a probability (real or fake). ReLU adds non-linearity; sigmoid gives a value between 0 and 1. Training: discriminator targets are [0,0,0,0,1,1,1,1] (fake = 0, real = 1) and its gradient is Y − target (simple because sigmoid plus BCE simplifies); generator targets are [1,1,1,1] for the fake samples only, with gradient Y − 1.
+@@ 17
+```python
+import numpy as np
+rng = np.random.default_rng(0)
+relu = lambda x: np.maximum(0, x); sig = lambda x: 1/(1+np.exp(-x))
+N = rng.normal(size=(2,4)); X = rng.normal(size=(4,4))        # 4 noise (2-D), 4 real (4-D) as columns
+W1,b1 = rng.normal(size=(3,2)), rng.normal(size=(3,1)); W2,b2 = rng.normal(size=(4,3)), rng.normal(size=(4,1))
+F = relu(W2 @ relu(W1 @ N + b1) + b2)                           # fake 4-D data
+V1,c1 = rng.normal(size=(3,4)), rng.normal(size=(3,1)); V2,c2 = rng.normal(size=(1,3)), rng.normal(size=(1,1))
+D = lambda A: sig(V2 @ relu(V1 @ A + c1) + c2)
+Y = np.concatenate([D(F), D(X)], axis=1).ravel()               # 8 predictions
+bce = lambda y,t: -np.mean(t*np.log(y) + (1-t)*np.log(1-y))
+t_d = np.array([0,0,0,0,1,1,1,1]); loss_d = bce(Y, t_d); grad_d = Y - t_d      # (a),(c)
+Yf = Y[:4]; t_g = np.ones(4); loss_g = bce(Yf, t_g); grad_g = Yf - t_g         # (b),(c)
+```
+The generator's loss uses only the fake samples because the real data do not depend on the generator, so they cannot help it learn; it only wants the discriminator to rate its fakes as real (target 1).
+@@ 18
+Noise: z ~ Gaussian (or uniform) with dimension, say, 100 (a hyperparameter). Generator: maps z to a synthetic face image (transposed convolutions or an MLP for small images). Discriminator: a binary classifier of real vs generated faces. Labels: real = 1, generated = 0 for the discriminator; generated = 1 for the generator's loss. Loss: binary cross-entropy. Schedule: alternate: update D with a real batch and a fake batch (G frozen), then update G (D frozen). Interpretation: D(X) high and D(G(Z)) low means D is winning; near 0.5 for both means the generated distribution D′ is close to the real one D (the aim). Check synthetic images for privacy (no memorised patients) before sharing.
+@@ 19
+(i) Student A uses target 0 for the generator: wrong. The generator's target for generated images is 1 (it wants D to call them real); target 0 would make it help the discriminator. (ii) Student B updates both networks in the same step: the networks must be trained alternately, freezing one while updating the other, otherwise training is unstable. (iii) Student C has the labels reversed: the discriminator wants D(G(Z)) = 0 (fake) and the generator wants D(G(Z)) = 1; the slide bullet as stated is wrong. Corrected code: d_loss with fakes labelled 0 and reals 1; g_loss = bce(D(G(z)), ones); optimiser steps alternated.
+@@ 20
+Data: 28 × 28 greyscale clothing images (for example Fashion-MNIST), scaled to [−1, 1], batches of 64. Noise: z ~ N(0,1), dimension 100. Generator: Linear(100,128)-ReLU-Linear(128,784)-Tanh, reshaped to 28 × 28. Discriminator: Linear(784,128)-ReLU-Linear(128,1)-Sigmoid. Labels: real 1, fake 0 (for D); fake 1 (for G). Loss: BCE.
+```python
+for epoch in range(E):
+    for real in loader:
+        fake = G(torch.randn(B,100))
+        d_loss = bce(D(real), ones) + bce(D(fake.detach()), zeros)   # update D
+        optD.zero_grad(); d_loss.backward(); optD.step()
+        g_loss = bce(D(fake), ones)                                  # update G
+        optG.zero_grad(); g_loss.backward(); optG.step()
+```
+Monitor: D(X) and D(G(Z)) (near 0.5 is balanced; D(G(Z)) near 0 for long means G is losing; D(X) near 1 and D(G(Z)) near 0 means D is too strong), both losses (should not collapse to 0), and sample images every few epochs (diversity: all samples the same means mode collapse).

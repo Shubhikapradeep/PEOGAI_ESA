@@ -1,0 +1,65 @@
+@@ 1
+Models imitate their training data, and images labelled with a format usually contain the objects typical of that format. So the format changes content as well as style: "a stock photo of a business meeting" gives realistic people in an office with laptops; "an oil painting of a business meeting" gives painted figures with visible brushwork and no laptops; "an ancient Egyptian hieroglyph of a business meeting" gives flat carved figures with Egyptian headdresses. The format modifier steers which part of latent space is used, including people, props and clothing.
+@@ 2
+Quality boosters are words added at the end of a prompt, after a comma, that ask for higher quality, for example "4k", "very beautiful", "trending on artstation". They work because training images from sites such as ArtStation and Behance came with such labels, and models imitate the varied training data rather than aiming for the best quality by default. Side effect: they can also pull in a particular look (for example the ArtStation digital-art style) or reduce variety.
+@@ 3
+(a) "a city skyline at dusk::1 in the style of Van Gogh::0.8, in the style of Dalí::0.2". (b) "a city skyline at dusk::1 in the style of Dalí::5, Van Gogh::-1". Syntax: :: sets the weight of the text before it (default 1, subject first); a weight above 1 emphasises, 0.8 and 0.2 make mostly Van Gogh with a dash of Dalí; a negative weight (Van Gogh::-1) removes that influence, so the result is Dalí without Van Gogh.
+@@ 4
+Paintings are usually shown in frames hanging on walls in the training images, so "oil painting" and "frame" are intertwined concepts and the model adds them together. Use a negative prompt: "an oil painting of a lighthouse --no frame" (negative prompts separate intertwined concepts; add "wall" too if needed).
+@@ 5
+/describe takes an uploaded image and returns four prompt options that describe it, with the subject, style, artists and modifiers. You pick one and generate to get a new image in the same style, which reverse-engineers the prompt behind an image you like (it works on AI-generated and ordinary images). The open-source alternative is CLIP Interrogator, which gives less rich prompts and weaker style replication than Midjourney's /describe.
+@@ 6
+(i) Change only the dress colour: inpainting (Midjourney Vary Region, or Photoshop Generative Fill): select the dress and prompt only for the erased region. (ii) Portrait to landscape by generating new surroundings: outpainting (Midjourney Zoom Out / Custom Zoom with a new aspect ratio). (iii) Copy the look of a reference photo without describing it: prompting with an image (paste the image link first, optionally set --iw, or use /blend).
+@@ 7
+:: sets the weight of the preceding text. The default weight is 1 (earlier words have more effect, so put the subject first). Values above 1 emphasise that term; values below 1 reduce its influence; negative values remove it (Van Gogh::-1 strips his influence). --no is shorthand for ::-0.5, so "--no frame" equals "frame::-0.5".
+@@ 8
+Inpainting edits part of an image: erase or mask the region, then prompt only for what should fill the gap (Midjourney: Vary Region; Photoshop: Generative Fill; DALL-E pioneered it, edges blend automatically; Stable Diffusion: Img2Img inpaint tab with a mask). Tip: describe only the erased region. Outpainting extends the picture beyond its frame (a "zoom out"): the original stays, everything else is generated (Midjourney: Zoom Out and Custom Zoom; DALL-E: outpainting; Photoshop: Generative Expand; Stable Diffusion: extension, less reliable). Tip: give an example image when text alone cannot express the style.
+@@ 9
+Workflow: use inpainting. Erase or mask only the dress (Midjourney Vary Region, or Stable Diffusion inpainting with a mask), then prompt only the gap: "red embroidered dress with gold thread, fitted, extremely detailed". Better than regenerating the whole image because the face, pose and background stay exactly as they are, the result is consistent, and only the region changes (less time and no unwanted differences). Tool: Midjourney Vary Region for speed, or Stable Diffusion (SAM mask + inpaint) for fine control.
+@@ 10
+```python
+import itertools
+def grid_search_prompts(subject, artist1, artist2, step=0.2):
+    n = round(1 / step)
+    ws = [round(i * step, 1) for i in range(n + 1)]       # 0.0 ... 1.0
+    prompts = []
+    for w1, w2 in itertools.product(ws, ws):
+        prompts.append(f"{subject}::1 in the style of {artist1}::{w1}, in the style of {artist2}::{w2}")
+    return prompts
+print(len(grid_search_prompts("Golden Gate Bridge painting", "Van Gogh", "Dali")))   # 36
+```
+There are 6 weights (0, 0.2, 0.4, 0.6, 0.8, 1.0), so 6 × 6 = 36 prompts (if the weights are tied to sum to 1, as in the slide grid, there are 6). It implements "evaluate quality": test many combinations at a fixed step side by side and choose the region you like.
+@@ 11
+Procedure (Midjourney): upload the image to Discord, copy its link, paste the link first in the prompt, then add text (for example "... in the style of The Great Gatsby"). --iw sets the image weight (how strongly the image influences the result; same idea as ::), and /blend mixes several images. In Stable Diffusion the same is done with Img2Img (upload a base image, set denoising strength). It is called one-shot prompting because the image acts like one example in the prompt (like a one-shot example in text prompting). Caution: beware copyright when uploading other people's images.
+@@ 12
+Advice: naming a living artist is a legal grey area; the rule of thumb is to use artists who died at least a year ago and take legal advice for commercial use. Ethically, imitating a living artist's style without consent can harm them. Safer alternatives with the art-style technique: use art movements (for example "contemporary fantasy illustration", "Romanticism"), artists in the public domain (for example Lewis Carroll-era illustrations, Rembrandt), or a mix of styles with weights; use /describe to learn the style's elements and describe them in words; or commission the artist.
+@@ 13
+Realistic: "a stock photo of people in a business meeting, in a modern office, natural light, 4k, sharp focus --no text, watermark, logo". Oil painting: "an oil painting of people in a business meeting, textured oil paint, thick impasto and swirling brushstrokes, in the style of Rembrandt, dramatic lighting --no frame". Justification: the format modifier (stock photo or oil painting) sets the look and content; "stock photo" is the commercially key, royalty-free category; quality words (4k, sharp focus) at the end boost quality; the art style gives direction; negative prompts remove frame, text and watermark.
+@@ 14
+Specify format: stock photo, oil painting, hieroglyph (format modifiers). Give direction: art styles, quality boosters and negative prompts, for example "in the style of Van Gogh, 4k --no frame". Evaluate quality: grid search over weights to compare combinations such as Van Gogh::0.8 and Dalí::0.2. Provide examples: image prompts, inpainting and outpainting using an existing image as the example. Divide labour: use the right model for each job (DALL-E for quick composition, Midjourney for aesthetics, Stable Diffusion for control).
+@@ 15
+(1) Format modifiers: "an oil painting of a business meeting". (2) Art style modifiers: "in the style of Van Gogh" (artist or movement). (3) Reverse engineering: /describe (or CLIP Interrogator) to get a prompt from an image. (4) Quality boosters: ", 4k, trending on artstation" at the end. (5) Negative prompts: "--no frame". (6) Weighted terms: "Van Gogh::0.8, Dalí::0.2". (7) Prompting with an image: paste image URL first, "--iw 1", or /blend. (8) Inpainting: Vary Region, "Van Gogh style dress" for the erased area. (9) Outpainting: Zoom Out / Custom Zoom to extend, for example portrait to landscape. (10) Consistent characters: 2:1 canvas with two views, mask and reprompt, for example "side profile".
+@@ 16
+Procedure: (1) Generate two images side by side on a 2:1 canvas with a prompt such as "two images side by side, rockstar American middle-aged actor man, photo booth portrait". (2) Upscale one of them. (3) Mask the other half (inpainting / Vary Region). (4) Reprompt for a new angle, for example "side profile". (5) Repeat for more angles (three-quarter, back), then crop. Diagram: [left half = original character | right half = masked and regenerated new angle]. It keeps features consistent because half of the image is always present, so the model sees the character while generating the other half. More angles: keep one finished view as the fixed half each time and regenerate the other.
+@@ 17
+```python
+def compose_prompt(subject, fmt, artist_weights, quality_words, negatives, image_url=None, iw=None):
+    parts = []
+    if image_url: parts.append(image_url)
+    s = f"{subject}, {fmt}, " + ", ".join(f"{a}::{w}" for a, w in artist_weights.items())
+    s += ", " + ", ".join(quality_words)
+    if negatives: s += " --no " + ", ".join(negatives)
+    if iw is not None: s += f" --iw {iw}"
+    parts.append(s)
+    return " ".join(parts)
+print(compose_prompt("a space whale", "oil painting", {"Van Gogh": 0.8, "Dalí": 0.2},
+      ["4k", "trending on artstation"], ["frame"]))
+# a space whale, oil painting, Van Gogh::0.8, Dalí::0.2, 4k, trending on artstation --no frame
+```
+Order matters because the image URL must come first, earlier words have more effect (subject first), :: weights apply to the text before them, quality words go at the end after a comma, and parameters such as --no and --iw go last.
+@@ 18
+(i) Same fox in front, side and three-quarter views: consistent characters technique (2:1 canvas, upscale one, mask the other half, reprompt "side profile"; Midjourney). (ii) Square cover to wide banner: outpainting (Midjourney Zoom Out with Custom Zoom and a new aspect ratio; prompt each new region). (iii) Fix a wrong hand without changing the rest: inpainting (Vary Region; select only the hand and prompt "a well-formed hand"). Model: Midjourney for the aesthetics and its built-in tools for all three; Stable Diffusion with ControlNet/inpainting if more control or a custom fine-tuned character (DreamBooth) is needed.
+@@ 19
+Workflow: (1) /describe the reference poster to get four prompt options and read the style, artists and modifiers. (2) Choose or edit one, add the format modifier and the brand's product as the subject. (3) Prompting with an image: paste the poster link first, add the product text and set --iw to tune how much of the poster's look is kept; use /blend to mix two reference images. (4) Generate 3 posters. (5) For the final blend of two art styles, run a grid search over weights (for example Artist A::0.8, B::0.2 down to 0.2/0.8 at step 0.2) and pick the best region. Cautions: do not upload copyrighted posters without rights, avoid naming living artists for commercial work, and check the commercial licence.
+@@ 20
+(a) Oil painting always has a frame: use --no frame (separates the intertwined concepts); fairly reliable. (b) A face keeps showing a celebrity's red hair: add the celebrity's name to the negatives, or a negative weight (for example "--no Karen Gillan"), or specify another hair colour; moderately reliable. (c) A cartoon character looks odd after removing "cartoon": the concepts are entangled, so instead of removing it, strengthen other terms (style, "illustration") or lower the negative weight; negative prompts are not always reliable. (d) Element persists despite --no: use a stronger negative weight (::-1 or lower), rephrase, add positive description of the alternative, or fix with inpainting. Intertwined concepts occur because the training data pairs them (paintings with frames, characters with a style). Negatives for hands, eyes and extra fingers are largely not needed now because Midjourney v5 and SDXL mostly solved them.

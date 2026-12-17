@@ -1,0 +1,108 @@
+@@ 1
+Knowledge cut-off: the LLM knows nothing after its training date; RAG fetches current documents at query time. Hallucination: the model invents plausible but false answers; RAG supplies retrieved facts in the prompt and tells it to answer only from them (and cite them). Data blindness: the LLM has never seen private or proprietary data; RAG retrieves from the organisation's own documents, so no retraining is needed.
+@@ 2
+Two limitations: knowledge cut-off (the public LLM does not know the new interest rate) and data blindness (it has never seen internal loan policy), and it also hallucinates by stating the old rate confidently. RAG fixes both without retraining: the current rate sheet and loan-policy documents are embedded and stored in a vector database; at question time the relevant chunks are retrieved and added to the prompt, so the LLM answers from up-to-date, internal text.
+@@ 3
+Documents and queries must be embedded by the same model so that both live in the same vector space and have the same dimension; otherwise distances between them are meaningless or impossible to compute. FAISS, ChromaDB or Pinecone is the vector store/index: it stores the chunk vectors and performs fast similarity (nearest-neighbour) search to return the top-k chunks for a query vector.
+@@ 4
+```python
+import numpy as np
+def cosine_similarity(vq, vd):
+    vq, vd = np.array(vq), np.array(vd)
+    return vq @ vd / (np.linalg.norm(vq) * np.linalg.norm(vd))
+q, d1, d2 = [1,0,0], [1,0,1], [0,1,0]
+print(cosine_similarity(q, d1))   # 0.7071
+print(cosine_similarity(q, d2))   # 0.0
+```
+d1 gives 1 / (1 × √2) = 0.707; d2 gives 0. So d1 is closer to the query.
+@@ 5
+```python
+from langchain_community.document_loaders import Docx2txtLoader
+loader = Docx2txtLoader("file.docx")
+docs = loader.load()
+print(sum(len(d.page_content) for d in docs))
+```
+The loader returns a list of Document objects, each with page_content (the text) and metadata (such as the source path). For a .docx file it returns one Document for the whole file.
+@@ 6
+Four advantages of RAG over fine-tuning: (1) up-to-date: just update the documents, no retraining; (2) cheaper and faster, with no GPU training run; (3) reduces hallucination because answers are grounded in retrieved text, and sources can be cited for verification; (4) works with private data without baking it into model weights, and access can be controlled or removed by deleting documents.
+@@ 7
+Parametric memory is knowledge stored in the model's weights during training (for example the LLM knowing that Paris is the capital of France). Non-parametric memory is an external store the model retrieves from at run time (for example a vector database of company documents or Wikipedia passages). The 2020 RAG paper combines a parametric seq2seq generator with a non-parametric retriever over a Wikipedia index.
+@@ 8
+Retrieval: the user question is converted to a vector and the most similar chunks are fetched from the vector store. Content generation: those chunks are added to the prompt and the LLM writes the answer from them. Accuracy improves because the answer is grounded in real, current documents instead of the model's memory. Source verification is possible because the retrieved chunks (with their source metadata) can be shown or cited, so a user can check the claim.
+@@ 9
+Ingestion steps for an Industrial Revolution article: (1) Chunking: split the article into passages (for example one paragraph per chunk: "textile mills in Britain", "steam engine", "urbanisation"). (2) Embedding: an embedding model turns each chunk into a vector that captures its meaning. (3) Indexing: store the vectors with metadata (source, chunk id) in a vector store such as FAISS or Chroma so they can be searched by similarity later. This is done once (or when documents change).
+@@ 10
+cos(θ) = (Vq · Vd) / (‖Vq‖ ‖Vd‖), where Vq is the query vector, Vd the document vector, Vq · Vd their dot product (sum of products of components), and ‖Vq‖, ‖Vd‖ their lengths (Euclidean norms). It is described as "arrows pointing in space" because each vector is an arrow from the origin: arrows pointing the same way (small angle) mean similar meaning, regardless of length. For Vq = [3,4], Vd = [4,3]: dot = 12 + 12 = 24; ‖Vq‖ = ‖Vd‖ = 5; cos = 24 / 25 = 0.96, very similar.
+@@ 11
+One-time setup (purple-arrow path): (1) Document loader: Docx2txtLoader loads the 500 Word contracts as Document objects. (2) Splitter: RecursiveCharacterTextSplitter splits them into chunks. (3) Embedding service: OpenAIEmbeddings (or any embedding model) converts each chunk to a vector. (4) Vector store: FAISS or Chroma stores the vectors with metadata (file name, page). After this the contracts are searchable by similarity at query time.
+@@ 12
+=MERGE
+@@ 13
+```python
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_openai import OpenAIEmbeddings
+from langchain_community.vectorstores import FAISS
+
+splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)
+chunks = splitter.split_text(text)                              # (a)
+emb = OpenAIEmbeddings()                                        # (b)
+db = FAISS.from_texts(chunks, emb)                              # (c) embeds and stores
+retriever = db.as_retriever(search_kwargs={"k": 3})             # (d)
+docs = retriever.invoke("your question")
+```
+The k parameter controls how many of the most similar chunks are returned (top-k); a larger k gives more context but more noise and cost.
+@@ 14
+(1) User query: "Tell me about the Industrial Revolution period." (2) Query conversion: it is embedded by the same model as the chunks. (3) Vector comparison: the query vector is compared (cosine or L2) with all the chunk vectors. (4) Top-K retrieval: the K most similar chunks are selected. (5) Data retrieval: the text of those chunks (and metadata) is fetched. The LLM gets "relevant context" because the chosen chunks are the ones nearest in meaning to the question, so the facts it needs are in the prompt.
+@@ 15
+Ingestion: the right document may be split badly (too small or too large chunks, or tables lost), so the answer is not in any single chunk; fix: tune chunk size and overlap, and parse tables properly. Retrieval: the embedding model or top-k is wrong, so the right chunk ranks too low; fix: use a better or domain model, raise k, add hybrid search and re-ranking. Synthesis: the prompt lets the LLM ignore or misuse the context; fix: instruct "use only the context, say if unknown", order the chunks sensibly, and lower the temperature.
+@@ 16
+Pipeline: proprietary documents → (LangChain loader and splitter) → embedding model → vector store (embed and store phase, done once). At query time: user query → same embedding model → vector store similarity search → top-k chunks → prompt (context + question) → LLM API → answer. LangChain orchestrates the loading, chunking, retrieval and prompt steps; the vector store (FAISS, Chroma, Pinecone) holds and searches the vectors; the LLM API (for example OpenAI) generates the final response. The deck notes this shows how modern LLM stacks are built, not the original research formulation (the 2020 paper trained the retriever and generator together).
+@@ 17
+```python
+from langchain_community.document_loaders import PyPDFLoader
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_openai import OpenAIEmbeddings, ChatOpenAI
+from langchain_community.vectorstores import FAISS
+from langchain_core.prompts import ChatPromptTemplate
+
+docs = PyPDFLoader("handbook.pdf").load()                     # (a) load
+chunks = RecursiveCharacterTextSplitter(
+    chunk_size=500, chunk_overlap=50).split_documents(docs)   # (b) chunk
+db = FAISS.from_documents(chunks, OpenAIEmbeddings())         # (b,c) embed + store
+retriever = db.as_retriever(search_kwargs={"k": 3})           # (d) top-k
+prompt = ChatPromptTemplate.from_template(                    # (e) prompt
+    "Answer only from the context. If unknown, say so.\n"
+    "Context:\n{context}\n\nQuestion: {question}")
+llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+q = "What is the leave policy?"
+ctx = "\n\n".join(d.page_content for d in retriever.invoke(q))
+print(llm.invoke(prompt.format(context=ctx, question=q)).content)  # (f) generate
+```
+@@ 18
+Ingestion: load the treatment guidelines, chunk by section, embed, and store in a private vector store (on-premise Chroma or Milvus) with metadata (guideline name, version, date). Retrieval: embed the staff question, search the top-k chunks (filter by department if needed). Synthesis: put the chunks in a prompt and let the LLM write the answer. Prompt engineering to reduce hallucination: system message "Answer only from the context below; if the answer is not there, say you do not know; cite the guideline name and section for every statement", low temperature, and structured output with citations. A standalone LLM is unsuitable because it does not know the hospital's private guidelines (data blindness), may be out of date (knowledge cut-off), may hallucinate medical facts, and cannot give sources; fine-tuning would also be costly and hard to keep current.
+@@ 19
+```python
+import numpy as np
+def cos(a, b): return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
+docs = np.random.rand(5, 4)                 # 5 document vectors
+q = np.random.rand(4)
+scores = [cos(q, d) for d in docs]
+top_k = np.argsort(scores)[::-1][:2]        # indices of the top-K
+print(top_k, [scores[i] for i in top_k])
+```
+This brute-force loop compares the query with every document, which is O(N·d). At millions of vectors it is too slow and uses too much memory, so a vector database such as FAISS uses approximate nearest-neighbour indexes (IVF, HNSW) to avoid scanning everything, which is the point of the quiz question on nearest-neighbour search.
+@@ 20
+| | Ingestion | Retrieval | Synthesis |
+|---|---|---|---|
+| Purpose | Prepare knowledge for search | Find relevant chunks | Write the answer |
+| Key steps | Load, chunk, embed, index | Embed query, compare, top-K, fetch text | Build prompt with context, call LLM |
+| Input | Raw documents | User query and the index | Query plus retrieved chunks |
+| Output | Vector index with metadata | Top-K chunks | Final answer (with sources) |
+| When it runs | One-time (or when documents change) | Every query | Every query |
+Synthesis is "very similar to regular LLM generation, except with additional context": the LLM still just predicts the answer text from a prompt, but the prompt now also holds the retrieved chunks, so the answer is grounded in them.
+@@ 21
+(a) A vector database is needed to store embeddings and run fast similarity search at scale; scanning every vector for each query is too slow. (b) An embedding model (for example OpenAIEmbeddings) converts chunks to vectors. (c) Chunking is needed because documents are too long for the context window and a single vector for a long document is blurry; smaller chunks give precise retrieval. (d) Cosine similarity increases when the angle between the query and chunk vectors shrinks, that is when their meanings are closer.
+```python
+for doc, score in db.similarity_search_with_score(query, k=3):
+    print(round(score, 3), doc.page_content[:80])
+```

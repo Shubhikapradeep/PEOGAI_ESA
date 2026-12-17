@@ -1,0 +1,126 @@
+@@ 1
+Classification assigns an input to one of a set of predefined categories (sentiment, spam, topic, triage level). A traditional ML classifier must be trained on a labelled dataset for that exact task; an LLM can classify using only a prompt, because its pretraining gives it the language understanding and reasoning to apply the labels without task-specific training. Zero-shot example: "Classify 'The food was great' as Positive or Negative." Few-shot example: labelled review examples are given before the new review.
+@@ 2
+Zero-shot: the prompt gives only the instruction and labels, no examples ("Classify this review as Positive or Negative: 'The food was great.'"). Few-shot: the prompt also gives a few labelled examples so the model copies the pattern ("'Great service' → Compliment; 'Terrible app' → Complaint; classify: 'The staff were friendly'"). Few-shot gives more accurate, better-formatted results but uses more tokens; zero-shot is simpler and needs no examples.
+@@ 3
+Strategy: zero-shot classification. Prompt: "Classify the following job application as Suitable or Unsuitable for an AI engineer role. Application: 5 years of Python experience, led AI projects, and managed a team of developers. Answer with one word." Expected output: Suitable. It is zero-shot because no labelled examples are given; the LLM uses its prior knowledge of what the role needs.
+@@ 4
+Text classification applications: customer reviews (classify as positive, negative or neutral for product feedback), email filtering (spam or not spam, or route to the right team), social media sentiment (track brand opinion), news categorisation (sports, politics, tech) and résumé screening (suitable or unsuitable).
+@@ 5
+Majority vote: run the same classification prompt several times and pick the label that appears most often. Principle: random variation in a single output is reduced because consistent labels dominate. Benefit: higher reliability and consistency. Trade-off: more API calls, so more cost and time.
+@@ 6
+Responses: Neutral, Neutral, Compliment. Majority vote: Neutral appears twice and Compliment once, so the final classification is Neutral, since the label chosen most often is taken as the reliable one.
+@@ 7
+```python
+def most_frequent_classification(responses):
+    counts = {}
+    for label in responses:
+        counts[label] = counts.get(label, 0) + 1
+    return max(counts, key=counts.get)
+```
+@@ 8
+Majority vote asks the LLM several times and takes the most frequent label, so random outliers are outvoted: more reliable. But each extra call costs tokens and time (three calls cost about three times as much and take longer). The trade-off is justified in high-stakes applications such as medical triage, fraud detection or legal and financial review, where a wrong label is more costly than extra calls.
+@@ 9
+Failure: hallucination (the model fabricated numbers not in the report), a failure of grounding. Preventions: instruct the model to quote or cite the passage for every figure, to say "not stated in the report" when a number is missing, to use only numbers that appear in the text, lower the temperature, ask it to self-check each figure against the report, or verify outputs with a second pass or majority vote.
+@@ 10
+Prompt template:
+```
+Classify the text as Compliment, Complaint or Neutral.
+Text: The sun is shining. -> Neutral
+Text: Your support team is fantastic! -> Compliment
+Text: I had a terrible experience with your software. -> Complaint
+Text: The user interface is intuitive ->
+```
+Expected classification: Compliment.
+@@ 11
+Classification assigns an input to one of a set of predefined categories (sentiment, spam, topic, triage level). A traditional ML classifier must be trained on a labelled dataset for that exact task; an LLM can classify using only a prompt, because its pretraining gives it the language understanding and reasoning to apply the labels without task-specific training. LLMs, with strong reasoning, classify with zero or few examples; traditional models need retraining for each task. Examples: sentiment analysis (positive, negative, neutral), spam detection (spam or not), topic labelling (sports, politics, technology) and medical triage (urgent, routine).
+@@ 12
+Zero-shot: the prompt gives only the instruction and labels, no examples ("Classify this review as Positive or Negative: 'The food was great.'"). Few-shot: the prompt also gives a few labelled examples so the model copies the pattern ("'Great service' → Compliment; 'Terrible app' → Complaint; classify: 'The staff were friendly'"). Few-shot gives more accurate, better-formatted results but uses more tokens; zero-shot is simpler and needs no examples. When preferable: zero-shot when the labels are obvious and no examples exist; few-shot when labels are subtle or the output format must be exact. Original examples: zero-shot "Label this news headline as Sports, Politics or Tech: 'India wins the cricket series'" → Sports. Few-shot: "'Great app' → Positive; 'Crashes constantly' → Negative; 'It works' →".
+@@ 13
+(a) Prompt: "Classify the following job application as Suitable or Unsuitable for a Python developer role. Answer with one word." (b) Sample input: "3 years of Python and Django experience, built REST APIs." (c) Expected output: Suitable. It is zero-shot because the LLM was given no labelled examples and relied on its pretrained knowledge. Limitation: without examples the model does not know the company's specific criteria and may be inconsistent or biased; a hiring decision needs human review.
+@@ 14
+Examples: "The sun is shining." → Neutral; "Your support team is fantastic!" → Compliment; "I had a terrible experience with your software." → Complaint. New input: "The user interface is intuitive." Expected: Compliment. Examples improve output structure (the model copies the one-word label format) and accuracy (it sees what each class looks like), whereas zero-shot may give sentences or choose different labels.
+@@ 15
+(a) LLM output is stochastic, so a single call can be wrong; several requests on the same input expose that variation. (b) Majority vote: count the labels returned and pick the most frequent. (c) Trade-off: more reliable results but higher cost and time. Example: "Outside is rainy, but I am having a great day, I just don't understand how people live, I'm so sad!" got Neutral, Neutral, Compliment: Neutral occurs twice, so Neutral is the final label.
+@@ 16
+```python
+from openai import OpenAI
+client = OpenAI()
+
+base_prompt = '''Classify the text as Compliment, Complaint or Neutral.
+Text: The sun is shining. -> Neutral
+Text: Your support team is fantastic! -> Compliment
+Text: I had a terrible experience with your software. -> Complaint
+Text: {text} ->'''
+
+def classify(text):
+    r = client.chat.completions.create(
+        model="gpt-4",
+        messages=[{"role": "user", "content": base_prompt.format(text=text)}],
+        temperature=1)
+    return r.choices[0].message.content.strip()
+
+def most_frequent_classification(responses):
+    counts = {}
+    for label in responses:
+        counts[label] = counts.get(label, 0) + 1
+    return max(counts, key=counts.get)
+
+text = "Outside is rainy, but I am having a great day, I just don't understand how people live, I'm so sad!"
+responses = [classify(text) for _ in range(3)]       # three calls
+print(most_frequent_classification(responses))
+``` Explanation: base_prompt is the few-shot template with three labelled examples; classify() sends one request and returns the label; the loop calls it three times and stores the responses in a list; in most_frequent_classification(), the dictionary counts how many times each label occurs (counts.get(label, 0) + 1), and max(counts, key=counts.get) returns the label with the highest count (the mode).
+@@ 17
+Failure: hallucination (the model fabricated numbers not in the report), a failure of grounding. It happened despite the instruction because the LLM generates text by predicting plausible tokens and can still fill in typical-looking numbers (hallucination) if the grounding is not enforced. Improvements: (1) add a fallback ("If a figure is not in the report, write 'not stated'") and require quotes for every number; (2) ask the model to check its answer against the report before responding, and lower the temperature.
+@@ 18
+Prompt template: "Classify the email as Inquiry, Complaint or Spam. 'Can you send me the price list?' → Inquiry. 'My order arrived broken and nobody replied.' → Complaint. 'WIN a FREE iPhone, click now!!!' → Spam. Email: 'Congratulations, you have won ₹10 lakh, send your bank details' →". Three simulated responses: Spam, Spam, Inquiry. Majority vote: Spam appears 2 of 3 times, so the final label is Spam. Majority voting can still fail when the three answers are all different (a three-way tie) or when the model is consistently wrong (the same bias repeated).
+@@ 19
+Customer reviews: labels Positive/Negative/Neutral; zero-shot works because sentiment is common knowledge. Email filtering: Spam/Not spam; few-shot helps with company-specific spam patterns. Social media sentiment: Positive/Negative/Neutral; few-shot examples help with slang and sarcasm. News categorisation: Sports/Politics/Business/Tech; zero-shot is enough. Résumé screening: Suitable/Unsuitable; few-shot helps encode the employer's criteria. An LLM suits these because no labelled dataset or training is needed: you change the labels by editing the prompt, unlike a traditional classifier that must be retrained.
+@@ 20
+Math tutor: combine critical thinking time (ask the model to reason step by step) with inner monologue (put the reasoning in a hidden section and show the student only the final answer or hint). Majority vote with reference grounding: classify each document by prompting with the reference text, instructing the model to use only it; run the classification several times and take the majority label. Grounding reduces hallucination (labels come from the text), and the vote improves consistency across runs.
+@@ 21
+Classification assigns an input to one of a set of predefined categories (sentiment, spam, topic, triage level). A traditional ML classifier must be trained on a labelled dataset for that exact task; an LLM can classify using only a prompt, because its pretraining gives it the language understanding and reasoning to apply the labels without task-specific training. Reasoning ability: GPT-4 has strong language understanding and can follow label definitions, so it classifies from instructions alone (zero-shot) or a few examples. Examples: sentiment analysis (review text → Positive/Negative/Neutral: gauges customer opinion); spam detection (email → Spam/Not spam: protects users); topic labelling (article → Sports/Politics/Tech: organises content); medical triage (symptoms → Urgent/Routine: prioritises care, with human oversight).
+@@ 22
+Zero-shot: the prompt gives only the instruction and labels, no examples ("Classify this review as Positive or Negative: 'The food was great.'"). Few-shot: the prompt also gives a few labelled examples so the model copies the pattern ("'Great service' → Compliment; 'Terrible app' → Complaint; classify: 'The staff were friendly'"). Few-shot gives more accurate, better-formatted results but uses more tokens; zero-shot is simpler and needs no examples. Document examples: food review (zero-shot: "classify the food review") and staff-friendliness review (few-shot with labelled examples). Original: zero-shot: "Is this tweet about Sports or Politics?"; few-shot: three labelled bug reports, then a new one. Trade-offs: accuracy: few-shot is usually higher; effort: zero-shot needs no examples, few-shot needs good examples; prompt design: few-shot prompts are longer and cost more tokens, zero-shot prompts are short.
+@@ 23
+(a) Context: a recruitment platform receives many applications for an AI engineer role. (b) Prompt: "Classify the application as Suitable or Unsuitable for an AI engineer role; answer with one word." (c) Input: "5 years of Python experience, led AI projects, and managed a team of developers." (d) Output: Suitable: the model uses its prior knowledge that Python, AI projects and leadership match such a role. (e) Risks: bias (the model may reflect biases in its training data), inconsistency (different runs may differ), lack of employer-specific criteria, and no explanation or audit trail; high-stakes decisions need human review.
+@@ 24
+(a) Examples: "The sun is shining." → Neutral; "Your support team is fantastic!" → Compliment; "I had a terrible experience with your software." → Complaint. (b) Template: "Classify the message as Compliment, Complaint or Neutral. Reply with only the label." followed by the three examples and "Message: {text} →". (c) New input: "The user interface is intuitive." → Compliment. (d) Few-shot examples show the label set, the exact output format and the decision pattern, so outputs are more consistent and accurate than zero-shot, which may use other label words or add commentary.
+@@ 25
+(a) LLM answers vary between runs, so a single call may mislabel an ambiguous input. (b) Send the same prompt several times (for example three), count the labels and choose the most frequent. (c) Benefits: outliers are outvoted, so output is more reliable and consistent. (d) Trade-off: each call costs tokens and time, so three calls cost about three times as much. Example: "Outside is rainy, but I am having a great day, I just don't understand how people live, I'm so sad!" yields Neutral, Neutral, Compliment → Neutral appears 2 times, Compliment 1 → final decision Neutral.
+@@ 26
+```python
+from openai import OpenAI
+client = OpenAI()
+
+base_prompt = '''Classify the text as Compliment, Complaint or Neutral.
+Text: The sun is shining. -> Neutral
+Text: Your support team is fantastic! -> Compliment
+Text: I had a terrible experience with your software. -> Complaint
+Text: {text} ->'''
+
+def classify(text):
+    r = client.chat.completions.create(
+        model="gpt-4",
+        messages=[{"role": "user", "content": base_prompt.format(text=text)}],
+        temperature=1)
+    return r.choices[0].message.content.strip()
+
+def most_frequent_classification(responses):
+    counts = {}
+    for label in responses:
+        counts[label] = counts.get(label, 0) + 1
+    return max(counts, key=counts.get)
+
+text = "Outside is rainy, but I am having a great day, I just don't understand how people live, I'm so sad!"
+responses = [classify(text) for _ in range(3)]       # three calls
+print(most_frequent_classification(responses))
+``` Explanation: base_prompt is the few-shot template with three labelled examples; classify() sends one request and returns the label; the loop calls it three times and stores the responses in a list; in most_frequent_classification(), the dictionary counts how many times each label occurs (counts.get(label, 0) + 1), and max(counts, key=counts.get) returns the label with the highest count (the mode).
+@@ 27
+(a) Hallucination: the model fabricated numeric figures not found in the report. (b) It happens because the model generates plausible text from patterns, and an instruction alone does not stop it from producing likely-sounding numbers. (c) Robust prompt: "Use only the report between triple quotes. Quote the sentence supporting each figure. If a figure is not in the report, write 'not stated in the report'. Do not estimate." (d) Majority vote: run several times and keep only figures consistent across runs; self-evaluation: ask the model to check each figure against the report and remove unsupported ones.
+@@ 28
+Prompt template: "Classify the email as Inquiry, Complaint or Spam. 'Can you send me the price list?' → Inquiry. 'My order arrived broken and nobody replied.' → Complaint. 'WIN a FREE iPhone, click now!!!' → Spam. Email: 'Congratulations, you have won ₹10 lakh, send your bank details' →". Three simulated responses: Spam, Spam, Inquiry. Majority vote: Spam appears 2 of 3 times, so the final label is Spam. Majority voting can still fail when the three answers are all different (a three-way tie) or when the model is consistently wrong (the same bias repeated). (a)-(e) covered above: template with three labelled emails (Inquiry, Complaint, Spam), a new email, three simulated responses, majority logic (count labels, choose the highest) and the failure case: with a three-way tie (Inquiry, Complaint, Spam) there is no majority, so more calls or human review are needed.
+@@ 29
+Customer reviews: Positive/Negative/Neutral; zero-shot is enough; challenge: ambiguous or mixed sentiment. Email filtering: Spam/Inquiry/Complaint; few-shot is better because patterns are company-specific; challenge: new spam tricks. Social media sentiment: Positive/Negative/Neutral; few-shot is better to handle slang; challenge: sarcasm. Résumé screening: Suitable/Unsuitable; few-shot with the employer's criteria; challenge: domain-specific jargon and bias.
+@@ 30
+Workflow: message → few-shot classification prompt (Complaint, Compliment, Neutral, Spam with labelled examples) → run it 3 times and take the majority label (for ambiguous or low-confidence messages) → for the justification, a grounded prompt: "Using only the knowledge base below, explain the classification; if a fact (for example a known outage) is not in it, say so." → return JSON {label, justification, source}. Example prompts: classifier: "Classify the message as Complaint, Compliment, Neutral or Spam. Examples: ..."; grounding: "Knowledge base: [Outage on 12 March 10:00-14:00]. Message: 'Your app was down this morning.' Explain whether it relates to a known outage." Few-shot gives accurate labels, majority vote adds reliability, and grounding prevents invented facts.

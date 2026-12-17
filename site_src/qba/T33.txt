@@ -1,0 +1,169 @@
+@@ 1
+An output parser converts the raw text an LLM returns into a structured format (a Python object, list, dict, JSON, datetime, enum). It is needed because raw text is unpredictable and cannot be reliably used by downstream code; the parser also supplies format instructions for the prompt and validates the result. Examples of structured formats: JSON/dict, list, Pydantic object, datetime.
+@@ 2
+List parser: converts comma-separated text into a Python list (for example "red, green, blue"). Datetime parser: parses dates and times into datetime objects (for example for event dates). Enum parser: restricts output to a fixed set of values (for example Positive/Negative/Neutral). Auto-fixing parser: when parsing fails, it calls another LLM to fix the malformed output according to the format instructions. Pydantic parser: validates output against a typed schema. Retry parser: re-prompts after a failure.
+@@ 3
+.get_format_instructions() returns a string describing the expected output format, which is inserted into the prompt so the LLM knows how to format its answer. .parse(llm_output: str) takes the LLM's raw text response and converts it into the structured object, raising an error if it does not conform. One is used before the LLM call (instructions), the other after (parsing).
+@@ 4
+Auto-fixing parser: when parsing fails, it sends the bad output and the error message to another LLM call that fixes the output into valid format. A standard output parser raises an error on malformed output, whereas the auto-fixing parser tries to repair it automatically.
+@@ 5
+Pydantic defines the schema as a class with typed fields; the PydanticOutputParser uses it to generate format instructions and to validate the parsed output, converting types (for example "199" to float 199.0). If the LLM output does not match the schema (missing field, wrong type), validation raises an error (OutputParserException), which can then be handled by the auto-fixing or retry parser.
+@@ 6
+```python
+from pydantic import BaseModel, Field
+
+class ProductInfo(BaseModel):
+    name: str = Field(description="product name")
+    price: float = Field(description="price in dollars")
+    in_stock: bool = Field(description="whether it is available")
+```
+@@ 7
+```python
+from langchain_core.output_parsers import PydanticOutputParser
+parser = PydanticOutputParser(pydantic_object=ProductInfo)
+```
+parser.get_format_instructions() returns text describing the JSON schema; it is inserted into the prompt template (as {format_instructions}) so the LLM produces output the parser can parse.
+@@ 8
+chain = prompt | llm | parser: the prompt template fills in variables (and format instructions) to build the prompt; the LLM generates a text response from it; the parser converts that text into a structured object. Data flows left to right in that order. Without the parser the developer would receive a raw message or string, which would have to be parsed manually.
+@@ 9
+```python
+result = chain.invoke({"text": "The new SmartWatch costs $199 and is currently available."})
+```
+Expected structured output: ProductInfo(name='SmartWatch', price=199.0, in_stock=True).
+@@ 10
+The Pydantic (JSON) parser (or Structured output parser), because it extracts multiple named, typed fields (name, price, in_stock) into one object and validates them, whereas a List or Enum parser returns only one kind of value.
+@@ 11
+An output parser converts the raw text an LLM returns into a structured format (a Python object, list, dict, JSON, datetime, enum). It is needed because raw text is unpredictable and cannot be reliably used by downstream code; the parser also supplies format instructions for the prompt and validates the result. Examples of structured formats: JSON/dict, list, Pydantic object, datetime. Raw text is unsuitable for downstream processing because its format varies, may include extra commentary and cannot be reliably loaded into a database or used by code. Parsers act as a higher-level abstraction: you ask for a Python object and LangChain handles the format instructions and conversion (JSON, CSV, lists).
+@@ 12
+List parser: converts comma-separated text into a Python list (for example "red, green, blue"). Datetime parser: parses dates and times into datetime objects (for example for event dates). Enum parser: restricts output to a fixed set of values (for example Positive/Negative/Neutral). Auto-fixing parser: when parsing fails, it calls another LLM to fix the malformed output according to the format instructions. Pydantic (JSON) parser: validates JSON output against a Pydantic schema with typed fields. Retry parser: on failure, re-prompts the LLM with the original prompt and the bad output to get a valid answer. Structured output parser: extracts several named fields (a dictionary) from the output. XML parser: parses XML-formatted output. Example scenarios: List parser: five book recommendations; Datetime: extracting a meeting date; Enum: sentiment label; Auto-fixing: repairing a missing bracket in JSON; Pydantic: product records; Retry: re-asking after a missing field; Structured: person name, age, occupation; XML: tool outputs in XML.
+@@ 13
+Auto-fixing parser: when parsing fails, it sends the bad output and the error message to another LLM call that fixes the output into valid format. Retry parser: when parsing fails, it re-sends the original prompt along with the bad completion to the LLM and asks it to try again; it uses the original prompt context, so it can fix missing information. Difference: auto-fix repairs the existing output; retry regenerates it using the original prompt. Key difference: fixing calls another LLM on the bad output (using the error as a guide), while retry goes back to the original prompt and re-runs it.
+@@ 14
+Pydantic defines the schema as a class with typed fields; the PydanticOutputParser uses it to generate format instructions and to validate the parsed output, converting types (for example "199" to float 199.0). If the LLM output does not match the schema (missing field, wrong type), validation raises an error (OutputParserException), which can then be handled by the auto-fixing or retry parser. Example schema with three fields:
+```python
+from pydantic import BaseModel, Field
+
+class ProductInfo(BaseModel):
+    name: str = Field(description="product name")
+    price: float = Field(description="price in dollars")
+    in_stock: bool = Field(description="whether it is available")
+```
+The parser validates that name is a string, price is a number and in_stock is a boolean.
+@@ 15
+(a) Schema:
+```python
+from pydantic import BaseModel, Field
+
+class ProductInfo(BaseModel):
+    name: str = Field(description="product name")
+    price: float = Field(description="price in dollars")
+    in_stock: bool = Field(description="whether it is available")
+```
+(b) parser = PydanticOutputParser(pydantic_object=ProductInfo)
+(c) get_format_instructions() produces the JSON format description of the schema and is placed in the prompt template as {format_instructions}, so the LLM knows to return JSON with exactly those keys and types.
+@@ 16
+```python
+from pydantic import BaseModel, Field
+
+class ProductInfo(BaseModel):
+    name: str = Field(description="product name")
+    price: float = Field(description="price in dollars")
+    in_stock: bool = Field(description="whether it is available")
+```
+```python
+from langchain_core.output_parsers import PydanticOutputParser
+from langchain_core.prompts import PromptTemplate
+
+parser = PydanticOutputParser(pydantic_object=ProductInfo)
+prompt = PromptTemplate(
+    template="Extract the product information.\n{format_instructions}\nText: {text}",
+    input_variables=["text"],
+    partial_variables={"format_instructions": parser.get_format_instructions()})
+chain = prompt | llm | parser
+result = chain.invoke({"text": "The new SmartWatch costs $199 and is currently available."})
+print(result)   # name='SmartWatch' price=199.0 in_stock=True
+```
+The schema defines the fields, the prompt includes format instructions, the pipe builds the chain, and invoke returns the parsed ProductInfo.
+@@ 17
+chain = prompt | llm | parser: the prompt template fills in variables (and format instructions) to build the prompt; the LLM generates a text response from it; the parser converts that text into a structured object. Data flows left to right in that order. Without the parser the developer would receive a raw message or string, which would have to be parsed manually.
+@@ 18
+Auto-fixing parser: when the Pydantic parser fails (missing field or wrong type), the malformed output and the error are passed to an LLM that rewrites it into valid format. Retry parser: it re-sends the original prompt with the bad output to the LLM to obtain a new valid answer. Difference: auto-fixing repairs the text it already has; retry regenerates using the original prompt, which helps when information is missing.
+@@ 19
+List parser: converts comma-separated text into a list: preferable for "list five book recommendations" (a flat list of items). Structured output parser: returns named fields as a dictionary: preferable for a person's name, age and occupation (multiple related fields). Use the List parser for a single collection of similar items and the structured parser when different fields are needed.
+@@ 20
+```python
+class BookInfo(BaseModel):
+    title: str
+    author: str
+    price: float
+```
+Prompt template: "Extract the book details from the text.\n{format_instructions}\nText: {text}". For "Atomic Habits by James Clear costs $16.99" the expected output is BookInfo(title='Atomic Habits', author='James Clear', price=16.99).
+@@ 21
+(a) Raw LLM text is unstructured and varies in format, so code cannot rely on it. (b) Output parsers transform it into structured formats (JSON, CSV, lists, objects). (c) They are a higher-level abstraction: you request an object type and LangChain handles instructions and parsing. (d) Workflow: User input → Prompt template (with format instructions) → LLM response (raw text) → Output parser → Structured output used by the application.
+@@ 22
+List parser: converts comma-separated text into a Python list (for example "red, green, blue"). Datetime parser: parses dates and times into datetime objects (for example for event dates). Enum parser: restricts output to a fixed set of values (for example Positive/Negative/Neutral). Auto-fixing parser: when parsing fails, it calls another LLM to fix the malformed output according to the format instructions. Pydantic (JSON) parser: validates JSON output against a Pydantic schema with typed fields. Retry parser: on failure, re-prompts the LLM with the original prompt and the bad output to get a valid answer. Structured output parser: extracts several named fields (a dictionary) from the output. XML parser: parses XML-formatted output. Scenarios: List parser: brainstorming ideas; Datetime: extracting dates; Enum: classification labels; Auto-fixing: broken JSON; Pydantic: typed records; Retry: incomplete answers; Structured: multiple named fields; XML: XML-based tools.
+@@ 23
+.get_format_instructions() returns a string describing the expected output format, which is inserted into the prompt so the LLM knows how to format its answer. .parse(llm_output: str) takes the LLM's raw text response and converts it into the structured object, raising an error if it does not conform. One is used before the LLM call (instructions), the other after (parsing). Step-by-step: (1) create the parser; (2) call parser.get_format_instructions() and insert it into the prompt; (3) the LLM answers in that format; (4) parser.parse(response) converts the raw text into the structure (in a chain, the parser step does this automatically).
+@@ 24
+```python
+from pydantic import BaseModel, Field
+
+class ProductInfo(BaseModel):
+    name: str = Field(description="product name")
+    price: float = Field(description="price in dollars")
+    in_stock: bool = Field(description="whether it is available")
+```
+```python
+from langchain_core.output_parsers import PydanticOutputParser
+from langchain_core.prompts import PromptTemplate
+
+parser = PydanticOutputParser(pydantic_object=ProductInfo)
+prompt = PromptTemplate(
+    template="Extract the product information.\n{format_instructions}\nText: {text}",
+    input_variables=["text"],
+    partial_variables={"format_instructions": parser.get_format_instructions()})
+chain = prompt | llm | parser
+result = chain.invoke({"text": "The new SmartWatch costs $199 and is currently available."})
+print(result)   # name='SmartWatch' price=199.0 in_stock=True
+```
+@@ 25
+(a) Schema creation: a class with typed fields (name: str, price: float, in_stock: bool). (b) Automatic validation: Pydantic checks the parsed data against these types. (c) Error handling: if the data does not match, a validation error is raised, which can be handled by retry or auto-fixing parsers. (d) This ensures predictable, reliable data. If the LLM returns price as "$199" (a string with a dollar sign), validation fails because it cannot be converted to a float; if it returns "199", Pydantic can coerce it to 199.0. The developer would then use the Auto-fixing or Retry parser or tighten the prompt.
+@@ 26
+(a) Auto-fixing: sends the failed output and the error to an LLM to correct it. Retry: re-prompts the LLM with the original prompt and the bad output. (b) Recovery mechanism: auto-fix repairs the existing output via another LLM call; retry reruns the original task. (c) Scenarios: auto-fixing for output with a small syntax error (a missing bracket); retry when a required field is missing and the original instructions are needed to produce it. (d) Trade-offs: both add extra LLM calls (cost, latency); auto-fixing is cheaper but cannot invent missing information; retry is more thorough but costlier.
+@@ 27
+```python
+class EventInfo(BaseModel):
+    event_name: str
+    date: str
+    location: str
+    is_virtual: bool
+
+parser = PydanticOutputParser(pydantic_object=EventInfo)
+prompt = PromptTemplate(
+    template="Extract the event information. Return ONLY JSON with keys event_name, date, location, is_virtual.\n{format_instructions}\nText: {text}",
+    input_variables=["text"],
+    partial_variables={"format_instructions": parser.get_format_instructions()})
+chain = prompt | llm | parser
+print(chain.invoke({"text": "Join our AI webinar on 12 March, online."}))
+```
+Expected: EventInfo(event_name='AI webinar', date='12 March', location='online', is_virtual=True).
+@@ 28
+chain = prompt | llm | parser: the prompt template fills in variables (and format instructions) to build the prompt; the LLM generates a text response from it; the parser converts that text into a structured object. Data flows left to right in that order. Without the parser the developer would receive a raw message or string, which would have to be parsed manually. (b) Data flow: input variables → formatted prompt text → LLM text response → parsed object. (c) Without the parser the raw text may contain commentary or wrong formats, which could corrupt a database or crash code. (d) Format instructions in the prompt tell the LLM what structure to produce so the parser can parse it.
+@@ 29
+(a) LLMs generate text probabilistically, so even with instructions such as "Return ONLY a JSON object with keys name, price, in_stock. Do not include 'properties' or 'required'" they may add extra fields, schema words or malformed JSON. (b) The Pydantic parser validates the output against the schema and raises an error for extra, missing or wrongly typed fields. (c) Combining with auto-fixing or retry parsers gives the LLM another chance to correct it, and low temperature and clear instructions reduce the problem. (d) Result: only valid, typed data enters the application.
+@@ 30
+```python
+class ResumeInfo(BaseModel):
+    name: str
+    skills: list[str]
+    years_of_experience: int
+
+parser = PydanticOutputParser(pydantic_object=ResumeInfo)
+prompt = PromptTemplate(
+    template="Extract resume details.\n{format_instructions}\nResume: {text}",
+    input_variables=["text"],
+    partial_variables={"format_instructions": parser.get_format_instructions()})
+chain = prompt | llm | parser
+print(chain.invoke({"text": "Riya Sharma, 4 years as a backend developer, skilled in Python, SQL and Docker."}))
+```
+Expected: ResumeInfo(name='Riya Sharma', skills=['Python', 'SQL', 'Docker'], years_of_experience=4). The list type handles multiple skills; the int type forces a number.

@@ -1,0 +1,102 @@
+@@ 1
+Reference text grounding: the prompt supplies a trusted reference text and instructs the model to answer only from it, and to say it cannot find the answer if the text does not contain it. This reduces hallucination because the model draws on the supplied facts instead of guessing from memory.
+@@ 2
+Giving GPTs thinking time: ask the model to work through the problem step by step before giving the final answer. Core idea: the model has no hidden working memory, so writing the steps out lets later tokens use earlier results. Structured step-by-step reasoning improves accuracy because the model computes each intermediate result before concluding, instead of jumping to an answer.
+@@ 3
+Inner monologue: instruct the model to do its reasoning in a delimited internal section, then show the user only the final answer (the program strips the reasoning section). Unlike simply asking the model to show its reasoning, the steps are produced but hidden, so the user sees a clean answer while accuracy still benefits from the reasoning.
+@@ 4
+Task decomposition: breaking a complex problem into smaller subtasks solved one at a time, with each result feeding the next. Each subtask is simpler and clearer, so the model is more precise, errors are easier to find, and the final answer is more reliable than one big prompt.
+@@ 5
+Reference incorporation with citations: the model is given labelled reference sections and must answer using them and cite the section labels it used (for example [Section 2]). This makes outputs verifiable: a reader can check each claim against its cited source.
+@@ 6
+Self-eval: after the model's first response, ask it to critique its own output (find errors, missing features) and then improve it. The two-step process (generate, then critique and revise) catches mistakes and adds missing details, so quality improves.
+@@ 7
+Reference text grounding: the goal is to keep answers factual by restricting them to the supplied text, and the output is an answer (or "not found"). Reference incorporation with citations: the goal is verifiability; the output is an answer that also cites which labelled section supports each claim. Grounding stops hallucination; citations let the reader check the source.
+@@ 8
+In tutoring, showing the full reasoning would give away the solution and the student would not attempt the problem; with inner monologue the model reasons internally and gives a hint or the final check only, preserving learning. It also keeps the interface uncluttered and allows the tutor to compare the student's work with the hidden solution.
+@@ 9
+Prompt: "First work out the dosage step by step inside <reasoning> tags (internal). Then output only the final dosage in <answer> tags. Question: a patient weighs 60 kg and the dose is 5 mg/kg; the tablet strength is 100 mg: how many tablets?" Hidden reasoning: 60 × 5 = 300 mg; 300 ÷ 100 = 3 tablets. Visible answer: 3 tablets. Hiding is important because the nurse needs a clean, unambiguous final figure, long reasoning could be misread or distract in a time-critical setting, and only the verified final result should be acted on.
+@@ 10
+Prompt: "Answer only from this fact: 'Vaccine X was 95% effective in preventing symptomatic COVID-19 in a clinical trial.' If the answer is not in the text, say 'I cannot find this in the provided text.'" Question answerable: "How effective is Vaccine X?" → 95% effective at preventing symptomatic COVID-19 in the trial. Question not covered: "Does Vaccine X prevent long-term side effects?" → "I cannot find this in the provided text." The model must not invent claims.
+@@ 11
+Reference text grounding: the prompt supplies a trusted reference text and instructs the model to answer only from it, and to say it cannot find the answer if the text does not contain it. This reduces hallucination because the model draws on the supplied facts instead of guessing from memory. Example: Reference text: "Photosynthesis converts light energy into chemical energy in plants." Question: "What does photosynthesis convert?" Expected: light energy into chemical energy. Question: "Which gas is released?" (not in text) → "The answer is not found in the provided text." When the answer is present the model answers from the text; when absent it refuses instead of inventing.
+@@ 12
+(a) Instruction: "You are a support bot. Answer only from the policy text below. If the answer is not there, reply 'I don't have that information.' Do not guess."  "Our products can be returned within 30 days of purchase with a receipt." (c) Question with an answer present: "How long do I have to return a product?" → "30 days from purchase, with a receipt." (d) Question absent: "Do you offer free shipping?" → "The answer is not found in the provided text."
+@@ 13
+Giving GPTs thinking time: ask the model to work through the problem step by step before giving the final answer. Core idea: the model has no hidden working memory, so writing the steps out lets later tokens use earlier results. Four steps: (1) ask the model to solve the problem itself first; (2) encourage step-by-step reasoning; (3) compare its solution with the given one (or the student's); (4) optionally use an inner monologue to hide the reasoning. Benefit: higher accuracy and fewer careless errors. Example: "Jane has 5 apples and gives 2 to Tom, then buys 4 more. How many does she have? Think step by step." Steps: start 5; after giving, 5 − 2 = 3; after buying, 3 + 4 = 7. Answer: 7.
+@@ 14
+Inner monologue: instruct the model to do its reasoning in a delimited internal section, then show the user only the final answer (the program strips the reasoning section). Unlike simply asking the model to show its reasoning, the steps are produced but hidden, so the user sees a clean answer while accuracy still benefits from the reasoning. Nurse prompt: "Work out the dose inside <reasoning> tags, then output only the final dose: weight 60 kg, 5 mg/kg, tablet 100 mg." Hidden: 60 × 5 = 300 mg; 300 ÷ 100 = 3. Visible: 3 tablets. Supervisor prompt: "Reason internally, then give only the final number: each train has 12 coaches with 90 seats; there are 4 trains." Hidden: 12 × 90 = 1,080 per train; × 4 = 4,320. Visible: 4,320 passengers. In the medical case it matters because only a clear, verified final number should be acted on and long reasoning could confuse or be misread.
+@@ 15
+Grounding: purpose: keep answers within the supplied text to avoid hallucination; output: a plain answer or "not found". Citations: purpose: verifiability; output: an answer with section labels. Example (grounding): Reference "Section 1: The warranty lasts 2 years. Section 2: Batteries are not covered." Q: "How long is the warranty?" → "2 years." Example (citations): Q: "Is the battery covered during the warranty?" → "The warranty lasts 2 years [Section 1], but batteries are not covered [Section 2]."
+@@ 16
+Prompt: "Use only the labelled sections below to answer, and cite the section label for every statement. [Chemotherapy] ... [Radiation] ... [Immunotherapy] ... Question: How do the three treatments work and when are they used?" Expected output: "Chemotherapy uses drugs to kill fast-dividing cells [Chemotherapy]. Radiation uses high-energy beams to damage tumour DNA locally [Radiation]. Immunotherapy helps the immune system attack cancer cells [Immunotherapy]." Each claim carries its own label.
+@@ 17
+Self-eval: after the model's first response, ask it to critique its own output (find errors, missing features) and then improve it. The two-step process (generate, then critique and revise) catches mistakes and adds missing details, so quality improves. First prompt: "Write a Python function that prints Hello World." Output: def hello():
+    print("Hello World"). Follow-up prompt: "Critique this function and improve it: add type hints, a docstring and a default argument." Improved output:
+```python
+def hello(name: str = "World") -> None:
+    """Print a greeting for the given name."""
+    print(f"Hello {name}")
+```
+The function evolves from a fixed print to a typed, documented, parameterised function.
+@@ 18
+Hiding reasoning is beneficial in tutoring because showing the whole solution would remove the student's chance to think; the model can reason internally to avoid errors yet reveal only a check or hint. Prompt: "You are a maths tutor. Solve internally in <reasoning> tags. Student's answer to 2x + 3 = 11 is x = 5. Reveal only whether it is correct and, if not, one hint, without showing the full solution." Internal: 2x = 8, x = 4; student wrong. Visible: "Not quite: try subtracting 3 from both sides first." This preserves pedagogical value because the student still does the solving.
+@@ 19
+(a) Grounding: "Answer only from the report below; if absent, say 'not in the report'." (b) Task decomposition: for "Compare revenue and costs of Q1 and Q2 and give a recommendation", sub-prompts: 1) extract Q1 and Q2 revenue; 2) extract costs; 3) compute differences; 4) recommend. (c) Self-evaluation: "Check your answer: does it answer every part of the question using only the report? If anything is missing, revise." Example: the assistant extracts figures, computes the change, then reviews its answer for completeness before presenting.
+@@ 20
+Reference text grounding: the prompt supplies a trusted reference text and instructs the model to answer only from it, and to say it cannot find the answer if the text does not contain it. This reduces hallucination because the model draws on the supplied facts instead of guessing from memory. Examples: B2C/B2B customer: reference text defines B2C as selling to individual consumers and B2B to businesses; question "What is B2B?" → answered from the text; a question not covered gets "not found". Photosynthesis: reference text about photosynthesis; question about what it produces → answered from text. COVID-19 vaccine: reference text states a vaccine's trial efficacy; the question "How effective is it?" is answered from the text only, and for questions the text does not cover the model replies it cannot find the answer, so no fabricated medical claims appear. Prompt structure: instruction + reference text (in delimiters) + question; expected output: an answer taken from the text or a not-found message.
+@@ 21
+(a) System instruction: "Answer only from the lecture notes between triple quotes. If the answer is not in the notes, reply 'Not found in the lecture notes.'" (b) Excerpt: "Gradient descent updates weights in the direction that reduces the loss; the learning rate controls the step size." (c) Answerable: "What does the learning rate control?" → "The step size of each update." Unanswerable: "What is dropout?" → "Not found in the lecture notes." (d) The fallback response is a fixed refusal sentence, which stops the model from guessing and makes it clear when the notes do not cover the question.
+@@ 22
+(1) Solve first: "First solve the problem yourself, then compare with the student's answer." (2) Step-by-step reasoning: "Work through each calculation step before the final answer: a train has 12 coaches of 90 seats; how many seats?" (3) Compare with the solution later: "Only after you finish, compare your result with the student's solution and say whether it is correct." (4) Optional inner monologue: "Do your reasoning inside <reasoning> tags; show the student only the verdict."
+@@ 23
+Problem 1 (simple): "Jane has 8 apples, gives 3 away and buys 5 more. How many now?" Prompt: "Solve this yourself first, then show your step-by-step reasoning and the final answer." Reasoning: 8 − 3 = 5; 5 + 5 = 10. Problem 2 (harder): "Sarah has ₹500, spends 40% on books, then a third of the rest on lunch. How much is left?" Reasoning: 40% of 500 = 200; remaining 300; a third = 100; left = 200. Solving independently first and writing the steps lets the model check each calculation, reducing careless arithmetic errors.
+@@ 24
+Prompt 1: "Reason internally in <reasoning> tags, then output only the final number: each truck carries 120 boxes; 4,500 boxes need delivery; how many trucks?" Hidden: 4500 ÷ 120 = 37.5, so 38 trucks. Visible: 38 trucks. Prompt 2: "Reason internally; output only the total: 3 warehouses ship 240, 180 and 310 parcels." Hidden: 240 + 180 + 310 = 730. Visible: 730 parcels. Hiding the steps is appropriate because warehouse staff need only the final number to act, and the clutter of intermediate calculation would slow them down or cause confusion.
+@@ 25
+A plain summary condenses the document into shorter text without pointing to where each statement came from. Reference incorporation with citations answers a question using labelled sections and attaches a section label to each claim, so it is structured (claims plus labels) and functionally verifiable. Example (cancer treatments): "Chemotherapy uses drugs against rapidly dividing cells [Chemo]; radiation targets tumours locally [Radiation]." Physics: "Momentum equals mass times velocity [Section 1]; force is the rate of change of momentum [Section 2]." Verifiability matters in academic or clinical contexts because readers must check sources before relying on a claim.
+@@ 26
+(a) Clauses: [Clause 1] The contract term is 12 months. [Clause 2] Either party may terminate with 30 days' written notice. [Clause 3] Early termination within the first 3 months incurs a fee of ₹10,000. (b) Question: "If I end the contract after 2 months, what do I owe?" (c) Expected output: "You may terminate with 30 days' written notice [Clause 2], and because it is within the first 3 months you owe a ₹10,000 fee [Clause 3]." The prompt instructs: answer only from the clauses and cite the clause number for each statement.
+@@ 27
+Self-eval: after the model's first response, ask it to critique its own output (find errors, missing features) and then improve it. The two-step process (generate, then critique and revise) catches mistakes and adds missing details, so quality improves. First prompt: "Write a Python function that prints Hello World." Output: def hello():
+    print("Hello World"). Follow-up prompt: "Critique this function and improve it: add type hints, a docstring and a default argument." Improved output:
+```python
+def hello(name: str = "World") -> None:
+    """Print a greeting for the given name."""
+    print(f"Hello {name}")
+```
+The function evolves from a fixed print to a typed, documented, parameterised function. New task (prime check): first prompt "Write a function to check if a number is prime." Initial output:
+```python
+def is_prime(n):
+    if n < 2:
+        return False
+    for i in range(2, int(n**0.5) + 1):
+        if n % i == 0:
+            return False
+    return True
+```
+Follow-up: "Critique and improve it with type hints, a docstring and input checking." Improved output:
+```python
+def is_prime(n: int) -> bool:
+    """Return True if n is prime. Raises TypeError for non-integers."""
+    if not isinstance(n, int):
+        raise TypeError("n must be an integer")
+    if n < 2:
+        return False
+    for i in range(2, int(n ** 0.5) + 1):
+        if n % i == 0:
+            return False
+    return True
+```
+@@ 28
+(a) Prompt: "Write a basic Python function that divides two numbers." (b) Initial output: def divide(a, b): return a / b. (c) Follow-up (with chat history): "Identify what is missing in your function, such as error handling, documentation and default values, and rewrite it." Identified: no zero-division handling, no docstring, no types, no default. (d) Final function:
+```python
+def divide(a: float, b: float = 1.0) -> float:
+    """Divide a by b; raise ValueError if b is zero."""
+    if b == 0:
+        raise ValueError("b must not be zero")
+    return a / b
+```
+This mirrors code review: the first version is the author's draft, the follow-up is the reviewer's feedback and the final version incorporates the fixes.
+@@ 29
+Task decomposition: breaking a complex problem into smaller subtasks solved one at a time, with each result feeding the next. Each subtask is simpler and clearer, so the model is more precise, errors are easier to find, and the final answer is more reliable than one big prompt. Scenario: a customer writes "My order arrived late, the item is damaged, and I want a refund and an apology." Sub-prompts: 1) classify issues (late delivery, damage, refund request); 2) for each, retrieve the relevant policy; 3) draft a response paragraph for each issue; 4) combine into one polite reply. The combined outputs form a complete, structured response. Compared with one big request, decomposition gives each step a clear focus, makes errors easier to find and fix, and avoids the model skipping parts of a multi-part query.

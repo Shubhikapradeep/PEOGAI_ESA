@@ -1,0 +1,90 @@
+@@ 1
+A single prompt gives generic content because it breaks the five principles: Direction: tone instructions exist but it still sounds like AI, not like the author. Format: asking for "nine sections of two paragraphs" is likely ignored since LLMs are bad at counting. Examples: no sample of the task, so results are unreliable across topics and runs. Evaluation: instructions are added blindly without testing, so some waste tokens or hurt quality. (Division: the whole task is in one prompt, so you cannot tell which part succeeds or fails.)
+@@ 2
+(1) Topic research: Google top results are scraped and summarised. (2) Expert interview: the LLM asks 5 questions and the human answers them (information gain). (3) Outline: a blog title plus subheadings. (4) Text generation: write section by section using retrieval and memory. (5) Writing style: rewrite the draft in a chosen voice. (6) Title optimisation: A/B test titles with thumbs up/down. (7) Blog image: meta-prompt then a Stable Diffusion illustration. (8) User interface: a Gradio app to share and gather feedback.
+@@ 3
+```python
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+splitter = RecursiveCharacterTextSplitter(chunk_size=1500, chunk_overlap=400)
+chunks = splitter.split_text(page_text)
+```
+The step between chunk starts is 1500 − 400 = 1100, so a 10,000-character page gives about ⌈(10,000 − 1500)/1100⌉ + 1 = 9 chunks (the splitter cuts at natural boundaries, so the real number is about 8 to 9). Overlap keeps context across cut points, so a sentence at a boundary is not lost.
+@@ 4
+get_html_content_from_urls takes the first 3 URLs from the DataFrame, removes empty URLs, removes duplicates, and raises an error if no URLs remain, so empty entries and duplicates cannot crash the pipeline. The custom ChromiumLoader (a subclass of AsyncChromiumLoader using Playwright) loads each URL in a real Chromium browser and runs JavaScript, so pages built with JavaScript return their rendered text instead of almost nothing; it scrapes many pages asynchronously.
+@@ 5
+The outline chain is built with LCEL: prompt | LLM | parser, using the | pipe. PydanticOutputParser parses the LLM's reply into typed Pydantic objects: class SubHeading(BaseModel): title: str, and class BlogOutline(BaseModel): title: str; sub_headings: List[SubHeading]. The parser supplies format instructions to the prompt and returns a BlogOutline object. Typed output is useful because the next chain can use the fields directly (for example loop over sub_headings) with validation, instead of parsing free text.
+@@ 6
+(i) Unproven idea needing feedback this week: Gradio or Streamlit prototype (pure Python, runs in minutes, no server or database to build). (ii) Funded product with accounts and stored data: NextJS (React) + Tailwind CSS with a server for the Python code and a database for users. (iii) Demo for testers via a public link: Gradio, because demo.launch(share=True) makes a public link instantly (or host free on Hugging Face Spaces).
+@@ 7
+Information gain means adding angles and facts that the top Google results do not cover. The Expert Interview achieves it by asking the human expert 5 open-ended questions and saving their answers, so the writing contains unique opinions and experience. InterviewChain parts: a custom system message with role prompting ("You are a content SEO researcher..."), context ({topic} and {document_summaries}), rules (exactly 5 open-ended questions that add information gain), format ({format_instructions} from the output parser), and a PydanticOutputParser producing InterviewQuestions (questions list with question and answer fields).
+@@ 8
+Index once: the scraped web pages are split into overlapping chunks, each chunk is embedded as a vector and stored in the Chroma vector database. For every subheading: the subheading title is used as the query, a similarity search returns the top-k closest chunks, and these are given to the section prompt as background. Meaning, not keywords, decides retrieval because embeddings turn text into vectors, so semantically related chunks match even without the same words. Rule in the prompt: use the snippets for facts but never copy them.
+@@ 9
+OnlyStoreAIMemory extends ConversationSummaryBufferMemory and overrides save_context so it stores only the AI-written text (add_ai_message(output_str)); the retrieved documents and prompts are not stored. This stops memory bloat (retrieved documents are not saved), and the AI stays aware of its earlier sections so it does not repeat facts; past the token limit the older text is summarised. After four sections the memory holds a summary of sections 1 and 2 plus the text of sections 3 and 4 (the retrieved documents are not stored).
+@@ 10
+```python
+def generate_blog_post(outline, retriever, chain, k=5):
+    post = []
+    for sub in outline.sub_headings:
+        kk = k
+        while True:
+            try:
+                docs = retriever.invoke(sub.title)[:kk] if kk >= 0 else []
+                text = chain.invoke({"subheading": sub.title,
+                    "relevant_documents": "\n".join(d.page_content for d in docs) if docs else ""})
+                break
+            except Exception:                       # prompt too long for the context window
+                kk -= 1
+                if kk < 0:                          # fall back to empty text
+                    docs = []
+        post.append(text)
+    return "\n\n".join(post)
+```
+It is called graceful degradation because on failure the system retries with fewer documents and finally with none, so one failure never kills the whole post; quality drops a little instead of the program failing.
+@@ 11
+Three steps: (1) Describe: ask the model to describe a famous writer's style in detail without naming the writer (to avoid copying). (2) Mix and match: combine traits from several writers (meme unbundling). (3) Rewrite: rewrite the article in the combined style. The trick: end the prompt with "-" so the model answers in bullet points and leaves the author's name out. Traits of the winning style guide: informative and analytical; structured and organised (overview, details, challenges, when to apply); conversational but professional; practical and actionable; also balanced perspective, examples and analogies, direct and clear.
+@@ 12
+Metric: embedding distance using OpenAI text-embedding-ada-002; compare each output with a reference text using cosine similarity; a smaller angle means more similar, so a lower score = closer to the reference = better. Steps: for each prompt variant A to D generate text, embed it and the reference, compute the distance. Test cases: 3 (memetics, skyscraper technique, value-based pricing). Runs: 10 or more per case because outputs are nondeterministic. Interpretation: average the scores per prompt; the lowest average wins (it became the final style prompt). Remark: the only step that needed the larger model (GPT-4) was producing the style description.
+@@ 13
+P1: ratings [1,1,0,1,0] → average 3/5 = 0.6, 800 tokens. P2: [1,1,1,1,0] → average 4/5 = 0.8, 1,200 tokens. P2 scores higher (0.8 vs 0.6) but uses 50% more tokens (1,200 vs 800). Recommend P2 if quality matters more than cost (a 20-point gain in approval for 400 more tokens); choose P1 only if the token budget is tight. If neither is good enough use DSPy: define an evaluation metric and let it test combinations of instructions and few-shot examples and pick the best automatically.
+@@ 14
+Direction: role prompting, the style guide, named art style (Corporate Memphis); it fixes the generic voice. Format: Pydantic parsers, .md output, bullets; it fixes unreliable structure. Examples: writing samples and the expert's own interview answers; it fixes lack of examples and the generic content. Evaluation: embedding distance, A/B title tests, user feedback; it fixes blind prompting. Division: a chain of small LLM steps rather than one giant prompt; it makes each part visible, logged and improvable.
+@@ 15
+Pipeline: Topic Research (Google via SerpAPI, Playwright scraping, summaries) → Expert Interview (InterviewChain with Pydantic) → Outline (LCEL: prompt | LLM | parser) → Text Generation (Chroma embeddings and retrieval, OnlyStoreAIMemory) → Writing Style (style prompt) → Title Optimisation (A/B thumbs up/down, DSPy) → Blog Image (meta-prompt then Stable Diffusion XL) → User Interface (Gradio). Diagram: a left-to-right flow of these eight boxes. Splitting the task into a chain of small LLM steps (Division) makes the system maintainable (change one chain), logged (inspect every step's input and output) and easy to optimise (test and tune each prompt separately).
+@@ 16
+Packages: google-searchresults (scrapes Google results via SerpAPI), pandas (holds result URLs in tables), html2text (converts HTML to text), pytest-playwright (browser automation for JavaScript pages), chromadb (vector database), nest_asyncio (runs async code in Jupyter). Steps: Google search (top 3 results) → scrape pages with Playwright + Chromium → split text → summarise each chunk with an LLM at temperature 0 → structured Summary objects (Pydantic). Splitter: RecursiveCharacterTextSplitter with chunk size 1500 and overlap 400. The Pydantic output parser gives every summary the same structure. AsyncChromiumLoader is subclassed (class ChromiumLoader(AsyncChromiumLoader)) with an async load() that calls ascrape_playwright(url) for each URL and returns Document(page_content=text) objects.
+@@ 17
+```python
+from typing import List
+from pydantic import BaseModel
+from langchain.output_parsers import PydanticOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_openai import ChatOpenAI
+
+class InterviewQuestion(BaseModel):
+    question: str
+    answer: str = ""
+class InterviewQuestions(BaseModel):
+    questions: List[InterviewQuestion]
+class SubHeading(BaseModel):
+    title: str
+class BlogOutline(BaseModel):
+    title: str
+    sub_headings: List[SubHeading]
+
+parser = PydanticOutputParser(pydantic_object=BlogOutline)
+prompt = ChatPromptTemplate.from_template(
+    "Topic: {topic}\nGoogle summaries: {summaries}\nInterview Q&A: {qa}\n{format_instructions}"
+).partial(format_instructions=parser.get_format_instructions())
+outline_chain = prompt | ChatOpenAI(temperature=0) | parser
+
+for q in interview.questions:            # (d) ask the user the 5 questions
+    q.answer = input(q.question + " ")
+```
+The five parts of the InterviewChain prompt (role, context, rules, format, parser) work together: the role sets behaviour, the context gives the topic and summaries, the rules require exactly 5 open-ended questions, {format_instructions} tells the LLM the exact structure, and the parser turns the reply into an InterviewQuestions object whose answer fields you fill.
+@@ 18
+(i) Capture insights: use the Expert Interview stage, where the client answers 5 questions per article so each post contains unique opinions (information gain). (ii) Style: build a style guide from the client's own writing samples (describe, mix and match, rewrite) and evaluate variants A to D by embedding distance against reference text. (iii) Cost and model choice: use temperature 0, cheap models for summaries, reserve GPT-4 for the single step that needs it (style description), and track tokens. (iv) Long posts and context limits: write section by section with retrieval, OnlyStoreAIMemory, and reduce k on a context error (graceful degradation). (v) Feedback: collect thumbs up/down on titles and drafts, track embedding distance and use client feedback as the most valuable evaluation data; optimise prompts with DSPy.
+@@ 19
+Naming "Corporate Memphis" (vibrant colours, bold asymmetric shapes, organic and geometric forms) in the prompt is often enough for Stable Diffusion to reproduce the style, so a custom DreamBooth model is not needed (give direction by naming the style). Meta-prompting: one AI writes the prompt for another: GPT-4 gets the meta-prompt "Describe an image that would go well at the top of this blog post: {text}" with the blog title, and returns an image idea. Inside create_image(): (1) craft the image prompt with ChatOpenAI; (2) send it to the Stability AI API (Stable Diffusion XL) with the style text; (3) decode the base64 image and save it locally; (4) return the file path. Final prompt for "How Neural Networks Learn": "A glowing network of interconnected nodes and brains being assembled step by step by diverse people, in the style of Corporate Memphis, vibrant colours, bold asymmetric shapes".
+@@ 20
+Gradio workflow: (1) enter a topic and click "Summarize and Generate Questions" (collects Google results and creates interview questions); (2) answer the questions; (3) click "Generate Blog Post and Image" (the LLM writes the post and illustration). Share it with demo.launch(share=True) for a public link, and host it free on Hugging Face Spaces. Gradio is chosen over a production stack (NextJS + Tailwind, server, database) because it is pure Python, runs in minutes and an unproven idea should not cost weeks of engineering. Evaluation: thumbs up/down on titles and posts, embedding distance for style, DSPy to optimise prompts with a metric, and direct user feedback. Human feedback is the most valuable evaluation data because it measures what real readers value (and it was key to ChatGPT's alignment).

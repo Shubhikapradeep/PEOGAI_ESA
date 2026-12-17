@@ -1,0 +1,111 @@
+@@ 1
+Sparse retrieval represents text as long, mostly-zero vectors of word counts or weights and matches on exact shared terms (representative method: BM25, or TF-IDF). Dense retrieval represents text as short, fully populated embedding vectors and matches on meaning, so synonyms and paraphrases can match (representative method: embedding search with Sentence Transformers or OpenAI embeddings).
+@@ 2
+BM25: no. The query terms "electric" and "vehicle" do not appear in "EV battery performance improves", so its term-match score is 0 (unless synonym expansion is added). Embedding-based retrieval: yes. The embedding model places "electric vehicle" and "EV" close together, so the vectors are similar and the chunk is retrieved. This is the vocabulary-mismatch problem sparse methods cannot handle.
+@@ 3
+BM25's term-frequency part is f(k1+1) / (f + k1·(1 − b + b·|d|/avgdl)). As the count f grows, this approaches k1+1, so extra repeats of a word add less and less (saturation): the 10th occurrence barely helps compared with the 2nd. Long documents naturally contain more repeats, so without saturation they would win unfairly; saturation caps the benefit, and the b term further divides by relative document length.
+@@ 4
+BM25 is Elasticsearch's default because it is fast, needs no training, handles exact keyword matching well, and is tunable (k1, b) and robust across collections; it improves on TF-IDF with term saturation and length normalisation. In a RAG pipeline it is used as a first-stage retriever: it cheaply fetches the top few hundred keyword-matching candidates from millions of documents, and a slower dense or cross-encoder model then re-ranks them.
+@@ 5
+A self-querying retriever uses an LLM (the query constructor) with a description of the metadata fields. It splits the user question into (1) the semantic part, "tokenization bias", which is embedded and searched by similarity, and (2) a metadata filter, author == "Sharma". A translator converts the filter to the vector store's syntax, and the search runs on the semantic query restricted by the filter.
+@@ 6
+```python
+import math
+def idf(term, docs):
+    N = len(docs)
+    n = sum(1 for d in docs if term in d)
+    return math.log((N - n + 0.5) / (n + 0.5) + 1)
+```
+@@ 7
+(1) Foundation for retrieval: they store the document embeddings that RAG searches. (2) Scaling: they handle millions or billions of vectors with approximate indexes. (3) Speed and precision: fast nearest-neighbour search returns the most relevant chunks quickly. (4) Dynamic updates: documents can be added or removed without retraining, so the knowledge stays current. They are optimised for similarity (nearest-neighbour) search, usually approximate nearest neighbour (ANN).
+@@ 8
+TF-IDF: scores words by frequency times rarity (no saturation, no length handling, ignores meaning). BM25 improves it with term-frequency saturation and document-length normalisation. Dense embeddings improve on BM25 by matching meaning (synonyms and paraphrases) rather than exact words. ColBERT improves on single-vector dense retrieval by keeping one vector per token and matching them late (late interaction), capturing finer detail. "Chunking prepares the knowledge. Retrieval decides which knowledge to use": chunking sets the units that can be found (their size and boundaries), and retrieval then chooses which of those units reach the LLM; poor chunks cannot be rescued by good retrieval, and good chunks are useless if retrieval picks the wrong ones.
+@@ 9
+BM25(D,q) = Σ over query terms of IDF(t) × f(t,D)(k1+1) / ( f(t,D) + k1(1 − b + b|D|/avgdl) ). IDF = ln((N − n + 0.5)/(n + 0.5) + 1) rewards rare terms. k1 controls term-frequency saturation (larger k1 means counts matter longer). b (0 to 1) controls length normalisation: |D|/avgdl scales the denominator so longer-than-average documents are penalised. With b = 0 there is no length normalisation (document length is ignored). With k1 = 0 the TF part becomes 1 for any f ≥ 1, so only presence matters (binary matching, no frequency effect).
+@@ 10
+N = 3, avgdl = (100+50+50)/3 = 66.67. IDF = ln((3−2+0.5)/(2+0.5)+1) = ln 1.6 = 0.470 for both terms (each appears in 2 documents). Length factor k1(1−b+b|d|/avgdl): D1 = 1.2(0.25 + 0.75×1.5) = 1.65; D2, D3 = 1.2(0.25 + 0.75×0.75) = 0.975. TF = f(k1+1)/(f + factor): D1 neural 3×2.2/(3+1.65) = 1.419, network 5×2.2/(5+1.65) = 1.654; D2 network 4×2.2/(4+0.975) = 1.769, neural 0; D3 neural 1×2.2/(1+0.975) = 1.114, network 0. Scores = 0.470 × sum: D1 = 0.470 × 3.073 = 1.445; D2 = 0.470 × 1.769 = 0.831; D3 = 0.470 × 1.114 = 0.524. Ranking: D1 > D2 > D3.
+@@ 11
+```python
+import math
+from collections import Counter
+def bm25_rank(docs, query, k1=1.5, b=0.75):
+    N = len(docs); avgdl = sum(len(d) for d in docs) / N
+    df = Counter(t for d in docs for t in set(d))
+    scores = []
+    for d in docs:
+        tf = Counter(d); s = 0
+        for t in query:
+            if t not in df: continue              # absent from corpus: skip
+            idf = math.log((N - df[t] + 0.5) / (df[t] + 0.5) + 1)
+            f = tf[t]
+            s += idf * f * (k1 + 1) / (f + k1 * (1 - b + b * len(d) / avgdl))
+        scores.append(s)
+    return sorted(enumerate(scores), key=lambda x: -x[1])
+```
+Query terms absent from the corpus have n = 0 and f = 0 in every document, so they contribute nothing; the code skips them (this also avoids a division problem when a term has no postings).
+@@ 12
+1) Query constructor: an LLM, given the metadata schema (author, year, topic), parses "Papers by Sharma after 2022 on tokenization bias" into a structured query. 2) Query translator: converts that structure into the vector store's native filter syntax. 3) Vector store: runs the similarity search on the semantic query within the filter. Structured query: query = "tokenization bias", filter = and(eq("author","Sharma"), gt("year",2022)). For a vector store such as Chroma: where={"$and":[{"author":"Sharma"},{"year":{"$gt":2022}}]}.
+@@ 13
+Only the query translator changes: the LLM-based query constructor produces the same structured query, and the translator renders it in the target syntax. SQL: WHERE author = 'bar'. NoSQL (MongoDB-style): {"author": "bar"} (or {"author": {"$eq": "bar"}}).
+@@ 14
+```python
+from langchain.chains.query_constructor.base import AttributeInfo
+from langchain.retrievers.self_query.base import SelfQueryRetriever
+from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from langchain_community.vectorstores import Chroma
+
+fields = [
+  AttributeInfo(name="genre", description="Genre of the movie", type="string"),
+  AttributeInfo(name="year", description="Release year", type="integer"),
+  AttributeInfo(name="rating", description="Rating from 1 to 10", type="float"),
+]
+llm = ChatOpenAI(temperature=0)
+vs = Chroma.from_documents(docs, OpenAIEmbeddings())
+retriever = SelfQueryRetriever.from_llm(
+    llm, vs, "Brief summary of a movie", fields)
+retriever.invoke("Sci-fi movies after 2010 rated above 8")
+```
+The schema (field names, types, descriptions) tells the LLM which metadata can be filtered and how, so it can turn natural language into valid filters.
+@@ 15
+| Aspect | BM25 (sparse) | Dense retrieval |
+|---|---|---|
+| Matching basis | exact terms | meaning (embeddings) |
+| Synonyms | not handled | handled |
+| Vocabulary mismatch | fails | copes well |
+| Exact keywords / codes | excellent | can blur them |
+| Speed and cost | fast, cheap, no model | needs embedding model and vector index |
+| Best use | keyword, ID, legal or code search | conceptual and natural-language queries |
+Production systems combine them (hybrid search) because each covers the other's weakness: BM25 catches exact terms and rare identifiers; dense retrieval catches paraphrases. Together recall and precision are higher than either alone.
+@@ 16
+```python
+import numpy as np
+def minmax(x): x = np.array(x, float); return (x - x.min()) / (x.max() - x.min() + 1e-9)
+bm = minmax(bm25_scores)          # sparse scores per document
+de = minmax(dense_cosines)        # dense scores per document
+alpha = 0.6
+score = alpha * de + (1 - alpha) * bm
+for i in np.argsort(-score): print(docs[i], round(score[i], 3))
+```
+LangChain's EnsembleRetriever does the same idea with weights (for example [0.4, 0.6]) and rank fusion. Tune α on labelled queries by sweeping 0 to 1 and measuring Recall@k or MRR. Cost trade-off noted in the deck: running two retrievers means more latency and compute (two indexes to maintain) in exchange for better results.
+@@ 17
+| Retriever | Approach | Advantage | Limitation |
+|---|---|---|---|
+| MultiQueryRetriever | LLM rewrites the query into several variants and merges results | covers different phrasings, better recall | extra LLM calls, more latency and cost |
+| Contextual Compression | retrieved docs are compressed or filtered by an LLM to keep only relevant parts | fewer tokens, less noise | extra LLM cost, may drop useful text |
+| Ensemble Retriever | combines BM25 and dense (or several) retrievers with weights | hybrid strengths, robust | more infrastructure and tuning |
+| Parent Document Retriever | search small chunks but return the larger parent document | precise matching with full context | bigger prompts, storage of parents |
+| Time-Weighted Vector Store | score = similarity plus a recency decay | favours fresh information | needs reliable timestamps; may bury old but important facts |
+@@ 18
+(a) Time-Weighted Vector Store: recency boosts yesterday's reports; drawback: relevant older reports may be buried and it needs good timestamps. (b) MultiQueryRetriever: the LLM generates several rewordings of the vague question, so more relevant chunks are found; drawback: extra LLM calls (cost, latency) and possible off-topic variants. (c) Parent Document Retriever: matches on small precise chunks but returns the larger parent for context; drawback: larger prompts and storing parents. (d) Contextual Compression: strips irrelevant parts from long chunks to cut tokens; drawback: an extra LLM call and the risk of removing something needed.
+@@ 19
+RAG is not always best. Cost and latency: vector search and the extra context add time and money. Heavy workloads: at high volume the retrieval layer must scale. Simpler scenarios: if the task is simple and the knowledge small, a few static examples in the prompt suffice. Dynamic context: if the data changes constantly, RAG fits; if it is stable, fine-tuning can work. Situations: (1) FAQs of 20 fixed answers: static few-shot examples in the prompt (cheapest, fastest). (2) 10,000 changing product manuals: RAG (up to date, citations, no retraining). (3) A fixed brand tone or output format needed on every reply: fine-tuning (behaviour, not knowledge). Advice to the startup: begin with prompts plus RAG only where the knowledge is large or changing, and measure latency and cost.
+@@ 20
+(a) Architecture: query → self-querying LLM (extracts jurisdiction and year filters and the semantic query) → BM25 retrieves candidates (first stage, filtered) → dense model re-ranks the top 50 → top-k clauses → LLM answer. (b)
+```python
+cands = bm25_top(query, filters, n=50)               # BM25 first stage
+q = model.encode([query], normalize_embeddings=True)
+C = model.encode([c.text for c in cands], normalize_embeddings=True)
+order = (C @ q.T).ravel().argsort()[::-1]
+final = [cands[i] for i in order[:5]]                # dense re-rank
+```
+(c) With 2 million clauses, exact dense scoring of everything is too slow; a vector database with approximate nearest-neighbour search (HNSW or IVF) and metadata filters returns neighbours in milliseconds. (d) Limitation: BM25 first-stage can miss a relevant clause that shares no keywords with the query (it never reaches the re-ranker), so recall is capped by the first stage.

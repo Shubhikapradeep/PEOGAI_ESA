@@ -1,0 +1,104 @@
+@@ 1
+Structured output means the LLM returns data in a well-defined format (a list, JSON, XML or key-value pairs) instead of free-form prose, so downstream systems can parse and use it directly. It is needed because LLMs are stochastic and vary their wording; a fixed structure gives predictability and consistency, which API calls, automation, data extraction and database storage require (free prose would need fragile text parsing).
+@@ 2
+Pitfalls (Disney list example): Fixed formatting: the model produces a numbered list (30 items) that may not match the required format. Extra commentary: introductory text such as "Sure, here is a list..." makes parsing harder. Limited output control: list size and format are determined by the model unless specified.
+@@ 3
+Issue: extra commentary ("Sure, here is a list of 50 cities...") in the output, which makes parsing harder. Optimise the prompt: "List 50 cities as bullet points. Return only the list with no introduction or closing text." (restrict the format and remove commentary; also fix the size and category if needed).
+@@ 4
+Nested text data: hierarchical lists with multiple levels (for example article outlines). JSON: key-value structure ideal for APIs, applications and automated processing. YAML: human-readable structured data commonly used in configuration files.
+@@ 5
+Prompt: "Please provide the weather information for New York City in the following JSON format: {\"city\": \"city name\", \"temperature\": \"value\", \"conditions\": \"description\"}". Best practices (any three): return only valid JSON; avoid markdown backticks; exclude extra text; use correct key-value pairs; make sure it works with json.loads().
+@@ 6
+(b) {"Name": "John Smith"} is the valid JSON payload. (a) is invalid because it has extra text ("Sure, here's the JSON:") before the JSON, so json.loads() raises an error; the string must contain only the JSON object.
+@@ 7
+```python
+import json, csv
+llm_response = '''[
+ {"id": 1, "name": "Alice", "department": "HR", "salary": 50000},
+ {"id": 2, "name": "Bob", "department": "IT", "salary": 60000},
+ {"id": 3, "name": "Charlie", "department": "Finance", "salary": 55000}]'''
+employees = json.loads(llm_response)
+with open("employees.csv", "w", newline="") as f:
+    fieldnames = ["id", "name", "department", "salary"]
+    writer = csv.DictWriter(f, fieldnames=fieldnames)
+    writer.writeheader()
+    writer.writerows(employees)
+```
+@@ 8
+Summarisation is condensing long text into a shorter, coherent version that keeps its key information. Benefits of well-directed prompts: extract key points quickly; simplify complex or jargon-heavy text; tailor tone and depth to the audience; save time in research, reporting and content curation.
+@@ 9
+Prompt summarisation: directly ask the LLM ("Summarise this article in 3 bullet points"). Template-guided: use a fixed format ("Background, Key Findings, Conclusion"). Structured document summarisation: summarise each section or chapter separately, then combine. Map-reduce: split long text into chunks, summarise each, then merge the summaries. Iterative refine: start with a rough summary (200 words), then refine it (to 100 words focusing on key arguments).
+@@ 10
+Map-reduce summarisation. The contract is split into chunks that fit the context window, each chunk is summarised individually (map), and the chunk summaries are merged into one concise summary (reduce).
+@@ 11
+(a) Structured output is data in a defined format (list, JSON, key-value) that programs can parse, unlike free-form prose written for humans. (b) LLMs are stochastic and vary their wording, so a fixed structure makes outputs predictable and consistent across runs. (c) Process: the raw text input is converted to structured output by giving an LLM a schema (the required fields and format); the model fills the schema from the text, and the result is parsed (for example with json.loads()) for storage or API use.
+@@ 12
+Pitfalls (Disney list example): Fixed formatting: the model produces a numbered list (30 items) that may not match the required format. Extra commentary: introductory text such as "Sure, here is a list..." makes parsing harder. Limited output control: list size and format are chosen by the model unless specified. Inconsistent formatting: some entries carry extra detail ("Bagheera (The Jungle Book)") that needs cleanup. No filtering: results are neither filtered nor ranked, so more prompting or post-processing is needed.
+@@ 13
+Prompt optimisation fixes them: restrict the list to a fixed size (five items); filter by category (only male Disney characters); format correctly (bullet points); and remove unnecessary commentary ("Return only the list, no introduction"). Example: "List exactly five male Disney characters as bullet points. Output only the list, nothing else."
+@@ 14
+Nested text data: hierarchical lists with several levels, used for article outlines and structured notes. JSON: key-value format, used for APIs, applications and automated processing. YAML: human-readable structured data, used for configuration files. JSON is favoured for API-based applications because it is compact, language-independent, natively supported by libraries (json.loads() in Python, JSON.parse in JavaScript), and strictly defined, so programs can parse it reliably.
+@@ 15
+Prompt: "Please provide the weather information for New York City in the following JSON format: {\"city\": \"city name\", \"temperature\": \"value\", \"conditions\": \"description\"}". Best practices: return only valid JSON; avoid markdown formatting (no triple backticks); exclude extra text or comments; make the output parseable by json.loads(); use correct key-value pairs (no missing values, commas or brackets); generate clean output with only the JSON object. Why each matters: valid JSON parses without errors; backticks and extra text break json.loads(); correct key-value pairs prevent missing values, commas or brackets; clean output means no post-processing is needed.
+@@ 16
+Issues in the incorrect example: (1) extra text ("Sure, here's the JSON:") before the JSON: json.loads() expects JSON from the first character and raises an error; (2) markdown formatting (the json code fence): not part of JSON syntax; (3) the invalid-payload comment after the code; (4) "some_key": has no value, which is invalid JSON syntax (a missing value) and fails to parse. The correct output {"Name": "John Smith"} is valid.
+@@ 17
+```python
+import json, csv
+llm_response = '''[
+ {"id": 1, "name": "Alice", "department": "HR", "salary": 50000},
+ {"id": 2, "name": "Bob", "department": "IT", "salary": 60000},
+ {"id": 3, "name": "Charlie", "department": "Finance", "salary": 55000}]'''
+employees = json.loads(llm_response)
+with open("employees.csv", "w", newline="") as f:
+    fieldnames = ["id", "name", "department", "salary"]
+    writer = csv.DictWriter(f, fieldnames=fieldnames)
+    writer.writeheader()
+    writer.writerows(employees)
+``` fieldnames defines the column names and order of the CSV (matching the dictionary keys). writeheader() writes the header row (id, name, department, salary). writerows(employees) writes each dictionary in the list as one row. json.loads() first turns the LLM's JSON text into a Python list of dictionaries.
+@@ 18
+Prompt summarisation: directly ask the LLM ("Summarise this article in 3 bullet points"). Template-guided: use a fixed format ("Background, Key Findings, Conclusion"). Structured document summarisation: summarise each section or chapter separately, then combine. Map-reduce: split long text into chunks, summarise each, then merge the summaries. Iterative refine: start with a rough summary (200 words), then refine it (to 100 words focusing on key arguments). When to use: prompt summarisation for short text; template-guided when a fixed structure is needed; structured document for reports with chapters; map-reduce for very long documents beyond the context window; iterative refine when the summary must be progressively improved.
+@@ 19
+Map-reduce summarisation (chunk, summarise each chunk, merge): the document is split into chunks that fit the context window (text splitting); the map step summarises each chunk independently; the reduce step merges the chunk summaries into one concise final summary (repeating if needed). Feeding the whole 200-page contract at once would fail because it exceeds the context window (it would be truncated or rejected, losing content). Detail: chunking splits the text (with overlap if needed); each chunk summary captures its main points; the summaries are combined (and summarised again if still too long) so the final summary covers the whole contract within the context window.
+@@ 20
+A good summarisation prompt has: clear intent (state the goal: highlight arguments, focus on ethics, give 3 bullets); concise guidelines (word limit or format: bullets, short paragraph); audience focus (students, executives, general readers); stylistic cues (formal or casual, high-level or detailed). Example for a research paper: "Summarise the following technical research paper for a general audience (audience focus). State the main problem and finding (clear intent) in at most 120 words in 3 bullet points (concise guidelines), in a friendly, non-technical tone, avoiding jargon (stylistic cues)."
+@@ 21
+Structured output means the LLM returns data in a well-defined format (a list, JSON, XML or key-value pairs) instead of free-form prose, so downstream systems can parse and use it directly. It is needed because LLMs are stochastic and vary their wording; a fixed structure gives predictability and consistency, which API calls, automation, data extraction and database storage require (free prose would need fragile text parsing). Process: raw text plus a schema go to the LLM, which returns the structured result. Use cases (examples): API calls: a weather service returns {"city": "New York", "temperature": "21"} that an app consumes; automation: an email-triage bot outputs {"priority": "high"} to route tickets; data extraction: pulling invoice number and amount from text into fields; database storage: chatbot answers returned as rows ready to insert.
+@@ 22
+Pitfalls (Disney list example): Fixed formatting: the model produces a numbered list (30 items) that may not match the required format. Extra commentary: introductory text such as "Sure, here is a list..." makes parsing harder. Limited output control: list size and format are chosen by the model unless specified. Inconsistent formatting: some entries carry extra detail ("Bagheera (The Jungle Book)") that needs cleanup. No filtering: results are neither filtered nor ranked, so more prompting or post-processing is needed. Causes and fixes: fixed formatting (model default) → ask for bullets or JSON; extra commentary (chat-style politeness) → "Return only the list, no introduction"; limited control → specify the exact number; inconsistent formatting (some items have parentheses) → "names only, no extra details"; no filtering → specify the category and ranking criterion (for example only male characters).
+@@ 23
+(a) Poor prompt: "Give me a list of rivers in India." (it may return a numbered list of 30, with commentary such as "Sure, here are..." and details like "Ganga (flows through...)"). (b) Optimised prompt: "List exactly 10 rivers of India as bullet points. Names only, no details. Output only the list, with no introduction or closing text." (c) Exactly 10 restricts size; "rivers of India" filters the category; bullets fix the format; "names only" prevents inconsistent entries; "only the list" removes commentary. (d) Post-processing may still be needed because LLMs are stochastic: the model can still add a stray line, use a different bullet symbol or give 9 or 11 items, so code should strip, validate and retry.
+@@ 24
+(a) Nested text data: hierarchical lists for outlines; JSON: key-value structure for APIs and automation; YAML: human-readable, used in configuration. (b) Example (article outline): Nested text: 1. Introduction / 1.1 Background / 2. Methods. JSON: {"title": "AI", "sections": [{"name": "Introduction", "subsections": ["Background"]}, {"name": "Methods"}]}. YAML: title: AI, sections: - name: Introduction, subsections: [Background], - name: Methods. (c) JSON is favoured for APIs because it is compact, strictly defined and supported by every language's parser; YAML is favoured for configuration because it is easy for humans to read and edit (indentation, comments). (d) In hierarchical list generation, "hierarchical" makes the outline nested and well organised, and "incredibly detailed" gives extensive headings and subheadings.
+@@ 25
+(a) Prompt: "Please provide the weather information for New York City in this JSON format: {\"city\": \"city name\", \"temperature\": \"value\", \"conditions\": \"description\"}. Return only valid JSON." (b) Six practices: return only valid JSON; avoid markdown (no backticks); exclude extra text; ensure the output is parseable by json.loads(); use correct key-value pairs; generate clean output (the JSON object only). (c) Incorrect: Sure, here's the JSON: [json code fence] {"Name": "John Smith", "some_key":} (extra text, fence, missing value). Correct: {"Name": "John Smith"}. (d)
+```python
+import json
+try:
+    data = json.loads(llm_response)
+    print(data["city"], data["temperature"])
+except json.JSONDecodeError as e:
+    print("Malformed JSON:", e)      # retry the LLM or log the error
+```
+@@ 26
+```python
+import json, csv
+llm_response = '''[
+ {"id": 1, "name": "Alice", "department": "HR", "salary": 50000},
+ {"id": 2, "name": "Bob", "department": "IT", "salary": 60000},
+ {"id": 3, "name": "Charlie", "department": "Finance", "salary": 55000}]'''
+employees = json.loads(llm_response)
+with open("employees.csv", "w", newline="") as f:
+    fieldnames = ["id", "name", "department", "salary"]
+    writer = csv.DictWriter(f, fieldnames=fieldnames)
+    writer.writeheader()
+    writer.writerows(employees)
+``` (d) Extension: for nested JSON, flatten the fields (for example department.name) before writing, or use json.dump to keep it as JSON; for missing fields use record.get("salary", "") or DictWriter(restval="", extrasaction="ignore"); wrap json.loads in try/except and validate with a schema (for example Pydantic) so malformed rows are skipped or retried.
+@@ 27
+Prompt summarisation: directly ask the LLM ("Summarise this article in 3 bullet points"). Template-guided: use a fixed format ("Background, Key Findings, Conclusion"). Structured document summarisation: summarise each section or chapter separately, then combine. Map-reduce: split long text into chunks, summarise each, then merge the summaries. Iterative refine: start with a rough summary (200 words), then refine it (to 100 words focusing on key arguments). Additional examples: prompt summarisation: "Summarise these customer reviews in 3 bullets"; template-guided: "Summarise the contract into Parties, Obligations, Penalties"; structured document: summarise each section of a research paper (abstract, methods, results) and combine; map-reduce: summarise 500 reviews in batches, then merge; iterative refine: summarise a paper in 200 words, then refine to 100 words with the key arguments. Best suited: prompt for short text; template for repeatable reports; structured document for sectioned documents; map-reduce for very long documents; iterative refine when quality must be polished.
+@@ 28
+(a) A 200-page contract exceeds the context window, so it would be truncated or rejected and parts would be ignored. (b) Text splitting: divide the contract into chunks (for example by sections or 1,000-token pieces with overlap). (c) Map: ask the LLM to summarise each chunk individually (key clauses, obligations, dates). (d) Reduce: merge the chunk summaries into one concise final summary (summarise again if needed). (e) Tailored outputs: the same pipeline can produce Summary A (quick insights for fast understanding), Summary B (decision-focused content for informed choices) and Summary C (collaboration-ready summaries for communication) by changing the reduce prompt.
+@@ 29
+A good summarisation prompt has: clear intent (state the goal: highlight arguments, focus on ethics, give 3 bullets); concise guidelines (word limit or format: bullets, short paragraph); audience focus (students, executives, general readers); stylistic cues (formal or casual, high-level or detailed). Example for a research paper: "Summarise the following technical research paper for a general audience (audience focus). State the main problem and finding (clear intent) in at most 120 words in 3 bullet points (concise guidelines), in a friendly, non-technical tone, avoiding jargon (stylistic cues)." Poor prompt: "Please summarize this text" has no goal, length, audience or style, so the summary may be too long, too technical or miss what matters. Redesigned: "Summarise this technical whitepaper for business executives: state the main business benefit and risks in 5 bullets of under 20 words, in a formal, plain-language tone." Iterative refine: first generate a 200-word summary, then ask "Refine to 100 words focusing on key decisions" to improve it step by step.
+@@ 30
+(a) Prompt: "Generate five chatbot FAQ answers as a JSON array of objects with keys question and answer. Return only valid JSON, no backticks or extra text." (b) Validate: json.loads() in try/except, check that keys are present and values correct, and retry if malformed (best practices: only valid JSON, no markdown, no commentary, correct key-value pairs); insert into the database. (c) Policy digest: split the policy into chunks, summarise each (map), merge into a 1-page summary (reduce); optionally add audience and style cues for employees. (d) Structured output gives machines reliable, parseable data for storage and automation; summarisation gives people short, readable content from long text. They are complementary: one serves systems, the other serves users.

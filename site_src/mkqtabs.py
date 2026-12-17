@@ -1,0 +1,123 @@
+import json,re,html,sys
+from qb2 import parse_qb
+from build_qbank import fx
+E=lambda s:html.escape(s,quote=False)
+QB=parse_qb()
+name_clean=lambda n:re.sub(r'^\d+\s*\.?\s*','',n).replace('_',' ').strip()
+def qhtml(q):
+    t=fx(q); t=re.sub(r'\n\s*','\n',t)
+    return E(t).replace('\n','<br>')
+
+# ---------- answer renderer ----------
+def rich(t):
+    t=E(t)
+    t=re.sub(r'`([^`\n]+)`',r'<code>\1</code>',t)
+    t=re.sub(r'(?<=[.?;:)"”]) (?=\(?[b-f]\) )', '<br>', t)
+    return t
+def table(lines):
+    rows=[[c.strip() for c in l.strip().strip('|').split('|')] for l in lines]
+    rows=[r for r in rows if not all(re.fullmatch(r':?-{2,}:?',c) for c in r if c) ]
+    h=rows[0]; b=rows[1:]
+    return '<table><thead><tr>'+''.join(f'<th>{rich(c)}</th>' for c in h)+'</tr></thead><tbody>'+''.join('<tr>'+''.join(f'<td>{rich(c)}</td>' for c in r)+'</tr>' for r in b)+'</tbody></table>'
+def render(text):
+    out=[]
+    parts=re.split(r'```[a-zA-Z]*\n?(.*?)```',text,flags=re.S)
+    for i,p in enumerate(parts):
+        if i%2==1:
+            out.append('<pre><code>'+E(p.rstrip('\n'))+'</code></pre>'); continue
+        lines=p.split('\n'); buf=[]
+        def fl():
+            nonlocal buf
+            if buf: out.append(table(buf) if buf[0].lstrip().startswith('|') else '<p>'+rich(' '.join(buf))+'</p>'); buf=[]
+        tab=False
+        for l in lines:
+            if not l.strip(): fl(); continue
+            is_t=l.lstrip().startswith('|')
+            if buf and is_t!=buf[0].lstrip().startswith('|'): fl()
+            if is_t: buf.append(l)
+            else:
+                fl(); out.append('<p>'+rich(l.strip())+'</p>')
+        fl()
+    return ''.join(out)
+
+# ---------- load questions and answers ----------
+TOP=[]   # list of dict per topic
+for i,t in enumerate(QB):
+    qs=[]
+    for ln in open(f'../qbq/T{i:02d}.txt').read().split('\n'):
+        if not ln.strip(): continue
+        n,title,q=ln.split('\t',2); qs.append({'pos':len(qs)+1,'marks':title.split()[0],'q':q})
+    ans={}
+    raw=open(f'../qba/T{i:02d}.txt').read()
+    for blk in re.split(r'^@@ ',raw,flags=re.M)[1:]:
+        k,_,body=blk.partition('\n'); ans[int(k)]=body.strip()
+    assert len(ans)==len(qs),(i,len(ans),len(qs))
+    items=[]; skip=set()
+    for q in qs:
+        k=q['pos']
+        if ans[k]=='=MERGE':
+            nxt=qs[k]; nxt['q']=q['q']+' '+nxt['q']; continue
+        q['a']=ans[k]; items.append(q)
+    TOP.append({'i':i,'unit':t['unit'],'name':name_clean(t['name']),'items':items})
+
+# ---------- tab 2: QB with Claude answers ----------
+def item(q,tag=''):
+    return (f'<details class="qitem"><summary><span class="mk m{q["marks"]}">{q["marks"]}m</span>{tag} {qhtml(q["q"])}</summary>'
+            f'<div class="qans">{render(q["a"])}</div></details>')
+n_all=sum(len(t['items']) for t in TOP)
+o=[f'<div class="hero"><div class="eyebrow">Exam tools</div><h1>QB with Claude answers</h1><p><b>{n_all} practice questions</b> (4, 6 and 8 marks) from the PES course question bank. The PDF gives questions only, so every answer here was <b>written by Claude</b> from the slide content and standard references. They are study answers, not faculty-approved model answers: cross-check numbers and code, and add slide-specific wording where your lecturer used it.</p>'
+   '<label class="search" style="max-width:420px"><input id="qq" type="search" placeholder="Filter questions (for example HNSW, BERT, BM25)" aria-label="Filter questions"></label></div>']
+for u in '1234':
+    ts=[t for t in TOP if t['unit']==u]
+    o.append(f'<section class="sec" id="qc-u{u}" style="--c:var(--u{u})"><h2>Unit {u} <span class="muted">({sum(len(t["items"]) for t in ts)} questions)</span></h2>')
+    for t in ts:
+        o.append(f'<details class="qtopic card"><summary><b>{E(t["name"])}</b> <span class="muted">({len(t["items"])} questions)</span></summary>')
+        cur=None
+        for q in t['items']:
+            if q['marks']!=cur: cur=q['marks']; o.append(f'<h4>{cur} marks</h4>')
+            o.append(item(q))
+        o.append('</details>')
+    o.append('</section>')
+open('../site/t_qbclaude.html','w').write('\n'.join(o))
+
+# ---------- tab 3: top expected ----------
+KW=re.compile(r'calculat|python|code|pseudocode|write the|design|trace|compare|differentiate',re.I)
+picked=[]
+for t in TOP:
+    its=t['items']; chosen=[]
+    def first(marks,pred=None):
+        for q in its:
+            if q['marks']==marks and (pred is None or pred(q)) and q not in chosen: return q
+    c=[first('8',None), first('6',lambda q:KW.search(q['q'])) or first('6'), first('4')]
+    chosen=[q for q in c if q]
+    extra=first('8',lambda q:KW.search(q['q']))
+    if extra: chosen.append(extra)
+    for q in chosen: picked.append((t,q))
+print('picked',len(picked))
+# trim to 140: drop the 4th pick of the last topics in each unit order until size ok
+LIM=140
+if len(picked)>LIM:
+    by={}
+    for t,q in picked: by.setdefault(t['i'],[]).append((t,q))
+    order=sorted(by,key=lambda i:-i)
+    for i in order:
+        if len(picked)<=LIM: break
+        if len(by[i])>3:
+            drop=by[i][-1]; picked.remove(drop); by[i].pop()
+print('final',len(picked))
+o=[f'<div class="hero"><div class="eyebrow">Exam tools</div><h1>Top {len(picked)} expected questions</h1><p>A shortlist from the question bank, chosen so that <b>every topic is covered</b> and each topic has one 8-mark core question, one 6-mark applied question, one 4-mark short question and, where the topic has numbers or code, one extra practical question. Many QB questions are the same idea at 4, 6 and 8 marks, so learning these also covers their variants. This is my estimate of likely questions, not a leaked paper. Answers are Claude-generated.</p>'
+   '<label class="search" style="max-width:420px"><input id="qq" type="search" placeholder="Filter questions (for example HNSW, BERT, BM25)" aria-label="Filter questions"></label></div>']
+for u in '1234':
+    ps=[(t,q) for t,q in picked if t['unit']==u]
+    o.append(f'<section class="sec" id="qt-u{u}" style="--c:var(--u{u})"><h2>Unit {u} <span class="muted">({len(ps)} questions)</span></h2>')
+    cur=None
+    for t,q in ps:
+        if t['i']!=cur:
+            if cur is not None: o.append('</details>')
+            cur=t['i']; o.append(f'<details class="qtopic card" open><summary><b>{E(t["name"])}</b></summary>')
+        o.append(item(q))
+    if cur is not None: o.append('</details>')
+    o.append('</section>')
+open('../site/t_qtop.html','w').write('\n'.join(o))
+json.dump([[t['i'],q['pos'],q['marks']] for t,q in picked],open('top_picks.json','w'))
+print('done',n_all)

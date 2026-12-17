@@ -1,0 +1,133 @@
+@@ 1
+Query planning transforms a user's request into a structured plan of actions. Initial state: the user's query; goal state: the final answer or completed action. Unlike an LLM answering directly in one step, the system first decides what must be done (sub-tasks, tools, order) and then executes and combines the results. The plan can be a graph of tasks with dependencies.
+@@ 2
+Intent Recognition: work out what the user wants (for example find a flight). Query Decomposition: split the request into smaller sub-tasks. Tool Selection: choose the tool or API for each sub-task (database, search, email). Execution Order: decide the order using dependencies (what must run first and what can run in parallel). Response Synthesis: combine the results into one final answer.
+@@ 3
+Intent: find the cheapest flight to London (a flight search with a price comparison). Sub-tasks: (1) identify the user's origin and travel dates; (2) search flights to London across airlines; (3) compare prices and sort; (4) return the cheapest option.
+@@ 4
+Query: one node of the plan, with an id, a question (the task or SQL to run) and a dependencies list. QueryPlan: the whole plan, containing a query_graph, the list of Query objects. dependencies is the list of ids of other queries that must finish before this one can run, so it defines the graph edges and execution order.
+@@ 5
+Query 1: SELECT * FROM customers (no dependencies). Query 2: calculate the average age of the top 10 customers (depends on Query 1). Query 3: email John with the result (depends on Query 2). Query 4: email Sarah a welcome email (no dependencies). The dependencies force the order: Query 2 waits for 1, and 3 waits for 2; Query 4 has none, so it can be run any time.
+@@ 6
+Reason for the instruction: LLMs often copy the JSON schema (keys like $defs, properties, required) or add commentary instead of just returning the values, and the parser then fails. The instruction forces output of only the JSON values starting with { and ending with }, so PydanticOutputParser can parse it. Without it, extra text or schema metadata would cause a parsing/validation error (OutputParserException).
+@@ 7
+```python
+chain = prompt | llm | parser
+```
+prompt formats the planning instructions and the query; llm (ChatOllama) generates the plan as JSON text; parser (PydanticOutputParser) validates the text and returns a QueryPlan object.
+@@ 8
+Decomposition: (1) summarise transactions (database/transaction API); (2) detect fraud (fraud model or rules; depends on the transactions); (3) generate a compliance report (depends on 1 and 2). Summarising and fraud detection can run in parallel once the transactions are loaded; the compliance report must wait for both. Query planning is the right feature because the request has several sub-tasks, needing different tools and an order, which one direct call cannot do reliably.
+@@ 9
+=MERGE
+@@ 10
+Response Synthesis takes the outputs of all executed query nodes and merges them into one coherent answer: the result of the average-age query (34), the email-to-John confirmation and the welcome-email confirmation are combined into "The average age of your top 10 customers is 34. An email has been sent to John with this result, and Sarah has received a welcome email."
+@@ 11
+Query planning transforms a user's request into a structured plan of actions. Initial state: the user's query; goal state: the final answer or completed action. Unlike an LLM answering directly in one step, the system first decides what must be done (sub-tasks, tools, order) and then executes and combines the results. The plan can be a graph of tasks with dependencies. Graph: each query is a node; each dependency is an edge pointing from the prerequisite query to the dependent one, so the plan is a directed acyclic graph that shows what can be executed in parallel and what must wait.
+@@ 12
+Workflow: the Prompt Template combines the user's {query} with {format_instructions} (the schema of QueryPlan from the parser) and a strict JSON-only instruction; the LLM planner (ChatOllama) produces JSON; the parser converts it into a QueryPlan; the tool calls (SQL, email) are then executed for each query node following the dependencies. {format_instructions} tells the LLM the exact structure; {query} supplies the user's request.
+@@ 13
+```python
+from typing import List
+from pydantic import BaseModel, Field
+
+class Query(BaseModel):
+    id: int = Field(description="unique id of the query")
+    question: str = Field(description="the sub-task or SQL/action to run")
+    dependencies: List[int] = Field(default_factory=list, description="ids of queries that must finish first")
+
+class QueryPlan(BaseModel):
+    query_graph: List[Query]
+``` dependencies: List[int] holds the ids of prerequisite queries: an empty list means independent; [1] means it must run after query 1. This represents the ordering as a graph.
+@@ 14
+Decomposition: (1) summarise transactions (database/transaction API); (2) detect fraud (fraud model or rules; depends on the transactions); (3) generate a compliance report (depends on 1 and 2). Summarising and fraud detection can run in parallel once the transactions are loaded; the compliance report must wait for both. Response synthesis combines them into one answer. One direct LLM call would mix the tasks, give no tool use and no guarantee of order or completeness.
+@@ 15
+```python
+from langchain_ollama import ChatOllama
+from langchain_core.output_parsers import PydanticOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+
+parser = PydanticOutputParser(pydantic_object=QueryPlan)
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "Return ONLY a JSON object with values that match the schema below. "
+               "Do NOT include $defs, properties, required, or schema definitions. "
+               "Output must begin with '{{' and end with '}}'.\n{format_instructions}"),
+    ("human", "{query}")]).partial(format_instructions=parser.get_format_instructions())
+llm = ChatOllama(model="llama3", temperature=0)
+chain = prompt | llm | parser
+result = chain.invoke({"query": user_query})
+for q in result.query_graph:
+    print(q.id, q.question, q.dependencies)
+``` Each stage: the parser defines the output schema and format instructions; the system message enforces strict JSON; ChatOllama generates the plan; the chain connects them so the output is a QueryPlan object.
+@@ 16
+Query 1: SELECT * FROM customers (no dependencies). Query 2: calculate the average age of the top 10 customers (depends on Query 1). Query 3: email John with the result (depends on Query 2). Query 4: email Sarah a welcome email (no dependencies). Order: 1 → 2 → 3 sequential; Query 4 is independent, so it can run any time, even in parallel with Query 1. Query 4 (emailing Sarah) has no dependencies because it needs nothing from the database or average calculation; Query 3 depends on Query 2 because the email to John contains the computed average age.
+@@ 17
+Reason for the instruction: LLMs often copy the JSON schema (keys like $defs, properties, required) or add commentary instead of just returning the values, and the parser then fails. The instruction forces output of only the JSON values starting with { and ending with }, so PydanticOutputParser can parse it. Without it, extra text or schema metadata would cause a parsing/validation error (OutputParserException). If the response is malformed, PydanticOutputParser raises an OutputParserException (validation fails), which can be handled with an auto-fixing or retry parser.
+@@ 18
+A monolithic call may mix up, skip or poorly organise parts of a multi-part request. Query planning breaks "Find the definition of AI, then compare with ML" into Query 1: define AI; Query 2: compare AI with ML (depends on Query 1). Each step is focused, the order is explicit, and the results can be checked, so the final answer is more reliable and complete.
+@@ 19
+Parallel execution: independent tasks assigned to different agents run at the same time, reducing total latency and using resources efficiently. In the example, Query 4 (email Sarah) is independent and can run in parallel with Query 1 (SELECT customers); Query 2 must wait for Query 1 and Query 3 must wait for Query 2.
+@@ 20
+Query planning transforms a user's request into a structured plan of actions. Initial state: the user's query; goal state: the final answer or completed action. Unlike an LLM answering directly in one step, the system first decides what must be done (sub-tasks, tools, order) and then executes and combines the results. The plan can be a graph of tasks with dependencies. Advantage of a graph over a flat list: it shows exactly which tasks depend on which, allows independent tasks to run in parallel, and makes complex multi-step requests explicit and reliable.
+@@ 21
+Intent Recognition: work out what the user wants (for example find a flight). Query Decomposition: split the request into smaller sub-tasks. Tool Selection: choose the tool or API for each sub-task (database, search, email). Execution Order: decide the order using dependencies (what must run first and what can run in parallel). Response Synthesis: combine the results into one final answer. Original example (e-commerce order tracking): intent: track my order; decomposition: find the order, get shipment status, estimate delivery; tools: order database, courier API; order: find order first; synthesis: "Your order #123 shipped and arrives Friday." Healthcare scheduling: intent: book appointment; decomposition: check doctor availability, pick a slot, send confirmation.
+@@ 22
+```python
+from typing import List
+from pydantic import BaseModel, Field
+
+class Query(BaseModel):
+    id: int = Field(description="unique id of the query")
+    question: str = Field(description="the sub-task or SQL/action to run")
+    dependencies: List[int] = Field(default_factory=list, description="ids of queries that must finish first")
+
+class QueryPlan(BaseModel):
+    query_graph: List[Query]
+```
+```python
+from langchain_ollama import ChatOllama
+from langchain_core.output_parsers import PydanticOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+
+parser = PydanticOutputParser(pydantic_object=QueryPlan)
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "Return ONLY a JSON object with values that match the schema below. "
+               "Do NOT include $defs, properties, required, or schema definitions. "
+               "Output must begin with '{{' and end with '}}'.\n{format_instructions}"),
+    ("human", "{query}")]).partial(format_instructions=parser.get_format_instructions())
+llm = ChatOllama(model="llama3", temperature=0)
+chain = prompt | llm | parser
+result = chain.invoke({"query": user_query})
+for q in result.query_graph:
+    print(q.id, q.question, q.dependencies)
+``` Customer service scenario: "Check my order status, refund the damaged item and email me a confirmation": plan: Query 1 get order; Query 2 refund (depends on 1); Query 3 email confirmation (depends on 2).
+@@ 23
+Decomposition: (1) summarise transactions (database/transaction API); (2) detect fraud (fraud model or rules; depends on the transactions); (3) generate a compliance report (depends on 1 and 2). Summarising and fraud detection can run in parallel once the transactions are loaded; the compliance report must wait for both. Response synthesis combines them into one answer. One direct LLM call would mix the tasks, give no tool use and no guarantee of order or completeness. Tools: transaction database/API for summaries, fraud detection model or rules, report generator for compliance. Final response: combine the summary, fraud findings and compliance report into one answer.
+@@ 24
+(a) query_graph: [Query(id=1, question="SELECT * FROM customers", dependencies=[]), Query(id=2, question="Calculate average age of top 10 customers", dependencies=[1]), Query(id=3, question="Email John the result", dependencies=[2]), Query(id=4, question="Email Sarah a welcome email", dependencies=[])]. (b) Order: 1, then 2, then 3; 4 can run anytime. (c) Query 4 has no dependencies because it does not use the other queries' results. (d) Synthesis: the results are combined into one final message.
+@@ 25
+Reason for the instruction: LLMs often copy the JSON schema (keys like $defs, properties, required) or add commentary instead of just returning the values, and the parser then fails. The instruction forces output of only the JSON values starting with { and ending with }, so PydanticOutputParser can parse it. Without it, extra text or schema metadata would cause a parsing/validation error (OutputParserException). LLMs sometimes leak schema metadata ($defs, properties, required) because the format instructions contain the schema and the model may echo it; extra text appears because chat models like to add commentary. The strict instruction combined with parser.get_format_instructions() tells the model to output only the values and the parser validates it, reducing failures.
+@@ 26
+A monolithic call may mix up, skip or poorly organise parts of a multi-part request. Query planning breaks "Find the definition of AI, then compare with ML" into Query 1: define AI; Query 2: compare AI with ML (depends on Query 1). Each step is focused, the order is explicit, and the results can be checked, so the final answer is more reliable and complete. (a) A single response risks being incomplete or disorganised; (b) decomposition gives Query 1 define AI and Query 2 compare AI vs ML depending on Query 1; (c) the plan is clear, each step is simpler and results can be verified.
+@@ 27
+Travel booking: sub-tasks: (1) search flights; (2) check hotel availability; (3) calculate total trip cost. Dependency graph: 1 and 2 are independent, so different agents run them in parallel; 3 depends on both. Benefit: lower latency (flight and hotel search at the same time), specialised agents per task, and a clear plan. Synthesis: "Best option: flight X plus hotel Y, total ₹Z."
+@@ 28
+(a) Query and QueryPlan classes (see schema); (b) PydanticOutputParser(pydantic_object=QueryPlan) and the prompt template with {format_instructions} and {query}; (c) chain = prompt | llm | parser; result = chain.invoke({"query": ...}); (d) iterate over result.query_graph and execute each query's SQL or action string in dependency order (running independent ones in parallel).
+```python
+from langchain_ollama import ChatOllama
+from langchain_core.output_parsers import PydanticOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+
+parser = PydanticOutputParser(pydantic_object=QueryPlan)
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "Return ONLY a JSON object with values that match the schema below. "
+               "Do NOT include $defs, properties, required, or schema definitions. "
+               "Output must begin with '{{' and end with '}}'.\n{format_instructions}"),
+    ("human", "{query}")]).partial(format_instructions=parser.get_format_instructions())
+llm = ChatOllama(model="llama3", temperature=0)
+chain = prompt | llm | parser
+result = chain.invoke({"query": user_query})
+for q in result.query_graph:
+    print(q.id, q.question, q.dependencies)
+```
+@@ 29
+(a) Decompose into Query 1: summarise each PDF (one summary per document, using a retriever for each PDF); Query 2: rank the summaries by relevance. (b) Query 2 depends on Query 1 because the ranking needs all summaries. (c) Retrievers: a per-PDF vector retriever (or document loader plus summariser) for the first task; for the ranking, a scoring or reranking retriever. Summaries can run in parallel for each PDF, then ranking runs once. Synthesis returns a ranked list with short summaries.

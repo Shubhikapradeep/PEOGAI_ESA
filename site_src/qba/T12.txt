@@ -1,0 +1,81 @@
+@@ 1
+Video adds a time axis, so the model must keep consistency across frames. Four challenges (slide): temporal consistency (same face, clothes and background in every frame); motion and physics (water, cloth, gravity must look believable); compute cost (far more data per sample, slower and costlier); audio and clip length (newer models add synced sound; clips are usually 5 to 15 s, so long stories need stitching). Frames for a 5-second clip at 24 fps = 5 × 24 = 120 frames.
+@@ 2
+(a) Space-time patches: the video is cut into small 3D pieces (a small area × a few frames) that a transformer treats like tokens. (b) Temporal attention: each patch attends to its neighbours in the same frame and across frames. Together they let the model relate the same object in different frames, so characters and backgrounds stay consistent over time.
+@@ 3
+```python
+def clip_stats(seconds, fps, image_cost=1.0):
+    frames = seconds * fps
+    return frames, frames * image_cost
+print(clip_stats(5, 24))   # (120, 120.0)
+print(clip_stats(8, 30))   # (240, 240.0)
+```
+A 5 s clip at 24 fps needs 120 frames and an 8 s clip at 30 fps needs 240 frames, so video costs 120 to 240 times a single image (and more with temporal attention): compute grows linearly with duration and frame rate.
+@@ 4
+Cause: text-to-video lets the model invent everything each time, so the mascot's look differs per clip (no identity lock). Switch to image-to-video (or first/last frame mode): start from a fixed mascot image (a start frame) plus a motion prompt; this locks look, character and layout across clips.
+@@ 5
+(a) The text encoder (for example T5 or an LLM) converts the prompt into embeddings that guide denoising. (b) The 3D VAE compresses the video in space and time into a smaller video latent for denoising and, at the end, decodes the latent back to frames (and audio in some models), which keeps compute manageable.
+@@ 6
+(i) Veo 3.1 (Google): realistic video with native audio. (ii) Wan 2.2, HunyuanVideo or LTX-2: open weights that run locally (ComfyUI), so footage and prompts never leave the lab. (iii) Runway Gen-4.5: creator tools for editing and camera control.
+@@ 7
+Text-to-video: input is only a prompt; the model invents everything; fast exploration, least control. Image-to-video: a start frame plus a motion prompt; locks the look, character and layout; more control. First/last frame (or video-to-video): fix the start and end frames or restyle existing footage; the most control over the result.
+@@ 8
+Same encode–diffuse–decode idea as images: (1) the prompt (and optional start image) is encoded by a text encoder (T5/LLM) into embeddings; (2) a video latent of noise (frames × height × width) is created; (3) a diffusion transformer denoises it step by step guided by the embeddings, using space-time patches and attention across space and time; (4) a 3D VAE decodes the latent into frames. What is added: time (temporal attention and 3D patches for consistency across frames) and sound (newer models generate synced speech, music and effects).
+@@ 9
+Lesson: the video-model field changes month to month; even a leading product can disappear (Sora 2 launched in 2025 and was shut down in 2026), so check current models before building. Three design decisions: (1) put a model-agnostic abstraction layer between the product and any single API so providers can be swapped; (2) keep prompts, assets and start images in the company's own storage and test against at least one alternative (for example Veo, Kling or an open model like Wan 2.2); (3) monitor vendor announcements and keep a fallback or self-hosted open-weight option, with contracts and a migration plan.
+@@ 10
+```python
+def build_video_prompt(shot, action, setting, camera, style, sound, duration, aspect_ratio):
+    return (f"{shot}. {action}, {setting}. {camera}, {style}. "
+            f"Sound: {sound}. {duration} seconds, {aspect_ratio}.")
+p = build_video_prompt("Wide shot", "A golden retriever runs along the shoreline towards the camera, splashing water",
+                       "at golden hour on a beach", "Slow tracking shot", "shallow depth of field, cinematic look",
+                       "waves and distant gulls", 8, "16:9")
+print(p)
+```
+Each field is needed: shot (framing), action (one main action), setting (where and when), camera (motion), style (look and light), sound (audio), duration and aspect ratio (format); leaving one out makes the model guess.
+@@ 11
+Strong prompt: "Close-up shot at golden hour. A happy golden retriever eagerly eats from a bowl of premium dog food on a sunlit patio. Slow dolly-in, shallow depth of field, warm cinematic commercial lighting. Sound: upbeat acoustic music and a soft crunch. 8 seconds, 16:9." Annotations: Shot = close-up; subject and action = happy golden retriever eating from a bowl; setting and time = sunlit patio, golden hour; camera motion = slow dolly-in; style and lighting = shallow depth of field, warm cinematic; sound = upbeat acoustic music, crunch; format = 8 seconds, 16:9.
+@@ 12
+Issues: deepfakes (fake speeches, scams and misinformation); consent (never use a real person's likeness without permission); copyright (training data and styles are contested); misleading content. Provenance tools: Google's SynthID embeds an invisible watermark in generated content; C2PA content credentials attach signed metadata about how a file was made. Recommended publishing practice: label AI-generated video when you publish it, keep the provenance information, obtain consent and rights, and do not present synthetic video as real.
+@@ 13
+Plan the story as several shots, each 8 to 10 seconds. Create a hero reference image (with a consistent look) and use image-to-video (or a multi-shot character-consistency feature such as Kling or Seedance) for each shot. Use the last frame of one clip as the start image of the next, keep the same prompt wording for the character, and fix a seed where possible. Stitch clips in an editor, add one continuous audio track. To control drift: reuse the same reference image and description, review each clip, regenerate any clip where the face or clothes change, and use first/last-frame control for scene transitions.
+@@ 14
+Identity drift: faces and objects change across frames (the hero's jacket changes colour); reduce with image-to-video from a fixed reference image, shorter clips and multi-shot consistency models. Physics errors: melting hands, objects passing through each other; reduce by simple actions, one main action per clip, and regenerating or cropping out bad parts. Short clips: usually 5 to 15 s per generation; stitch shots using the last frame as the next start frame, and plan the story as short shots.
+@@ 15
+| | Image generation | Video generation |
+|---|---|---|
+| Output | one still | a sequence of frames (for example 120 for 5 s at 24 fps) |
+| Consistency | within one image | across all frames (same face, clothes, background) |
+| Motion and physics | none | must move believably |
+| Compute | lower | far higher |
+| Audio | none | newer models generate synced sound |
+| Length | one image | usually about 5 to 15 s per generation |
+Diagram: Prompt (+ optional start image) → text encoder (T5/LLM) → video latent (noise in frames × H × W) → denoise with space-time patches and temporal attention → 3D VAE decoder → frames (+ audio). It extends image diffusion by adding the time axis: patches are 3D, attention also runs across frames, and the VAE compresses in space and time.
+@@ 16
+Workflow: (1) Key frame: design the hero still of the shoe (Midjourney or Stable Diffusion) with exact framing, lighting and brand look. (2) Mode: image-to-video, using that key frame as the start frame (first/last-frame mode gives the most control if the end frame is also designed). (3) Motion prompt example: "Slow orbit around the shoe as it lands on wet pavement, water splashes, cinematic lighting, shallow depth of field, sound: bass beat and impact. 10 seconds, 16:9." (4) Iteration: generate several takes, keep the best, tweak the motion prompt or key frame, and extend or stitch. This is how most professionals work because still-image tools give strong control over look, and image-to-video locks that look while only adding motion.
+@@ 17
+```python
+def make_video(shots, out="final.mp4"):
+    clips, start = [], None
+    for s in shots:                       # s = {"prompt": ..., "duration": ...}
+        clip = generate_clip(s["prompt"], start, s["duration"])
+        clips.append(clip)
+        start = clip.last_frame()         # last frame becomes next start image
+    final = concatenate(clips)            # stitch (for example moviepy)
+    final.write_videofile(out)
+```
+Starting each shot from the previous last frame keeps the character, setting and look continuous, which reduces identity drift. Limitations remain: small errors accumulate over many shots, motion discontinuities at the cuts, clips are still short, and the style can drift slowly.
+@@ 18
+Risks: consent and likeness (the CEO must approve, and employees' likenesses too); deepfake and scam risk (the same avatar can be misused for fake announcements and fraud); copyright (training data and style, and any music); misinformation and trust. Safeguards: obtain written consent and limit who can generate CEO content; use watermarking (SynthID) and C2PA content credentials so authenticity can be verified; label the video as AI-generated; protect the avatar models and credentials; publish only on official channels and tell customers how to verify real announcements. Governance policy: approval workflow, labelling rules, provenance tags, incident response for fake videos (takedown and public notice), access control and audit logs.
+@@ 19
+| Criterion | Veo 3.1 | Kling 3.0 | Runway Gen-4.5 | Seedance 2.x | Wan 2.2 / HunyuanVideo / LTX-2 |
+|---|---|---|---|---|---|
+| Quality | very high, native audio | strong motion | high, polished | good multi-shot | good, improving |
+| Privacy | cloud | cloud | cloud | cloud | runs locally, nothing leaves campus |
+| Cost | subscription or per use | subscription | subscription | subscription | free weights, needs GPU |
+| Control / tools | prompts | multi-shot consistency | editing, camera control | multi-shot storytelling | full control, ComfyUI |
+| Setup effort | low | low | low | low | higher |
+Strategy: use open-weight models locally for sensitive student footage and bulk experiments (privacy and low cost), and a cloud tool (for example Veo or Runway) for the occasional polished short using non-sensitive material; check licences and keep an abstraction so models can change.
+@@ 20
+Direction: state a clear brief ("24-second travel advertisement on Kerala backwaters, calm and inviting") and a style. Format: three 8-second shots, 16:9, with shot, action, setting, camera, style, sound. Examples: use a start image or reference frames (a Midjourney still of a houseboat) for consistent look. Shot 1: "Aerial wide shot at sunrise over Kerala backwaters, a houseboat glides between palm trees, slow forward drone motion, soft golden light, sound: birds and gentle water. 8 seconds, 16:9." Shot 2: "Medium shot on the houseboat deck, a traveller sips tea, slow pan to the water, warm cinematic style, sound: ambient music. 8 seconds." Shot 3: "Close-up of the traveller smiling at a fisherman's canoe passing, shallow depth of field, sound: oars and soft music. 8 seconds." Evaluate: quality checks (same character and boat, no melting hands, correct lighting, audio fits, 8 s). Divide labour: generate each shot separately using the last frame as the next start frame, then edit. If the first output is flawed (face drifts), fix the start image, simplify the action to one movement, add the specific problem to the prompt or a negative description, regenerate, and keep the best take.

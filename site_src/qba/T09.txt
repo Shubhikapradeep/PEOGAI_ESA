@@ -1,0 +1,128 @@
+@@ 1
+AdalFlow is a lightweight Python library for building and auto-optimising LLM pipelines (retrieval, generation, agents). It gives a small set of building blocks (model client, prompt template, generator, component) so the prompt and model are explicit and under the developer's control, and it supports automatic prompt optimisation. Its purpose: to make LLM pipelines modular, transparent and reusable, whichever model provider is used.
+@@ 2
+Model Client: the connector to a model provider (for example OllamaClient, OpenAIClient) that sends requests and receives responses. Prompt Template: the text with placeholders such as {{sentence}} that defines the task and output format. Generator: the unit that combines the model client, model arguments and prompt template and is called to get an output. Component: a reusable class (af.Component) that groups generators and logic into a pipeline with __init__() and call().
+@@ 3
+| | DSPy | AdalFlow |
+|---|---|---|
+| Prompt creation | generated from Signatures by the optimizer; developer does not write the prompt | developer writes an explicit prompt template, with full control |
+| Model selection | dspy.configure(lm=...) | model_client + model_kwargs on each Generator |
+| Building blocks | Signature, Module (Predict, ChainOfThought), Example, metric, optimizer | Model Client, Prompt Template, Generator, Component |
+@@ 4
+A prompt template is a string with Jinja-style placeholders such as {{sentence}} that are filled at call time. A good template states the task, constrains the output and marks where input goes:
+```python
+template = """Classify the sentiment of the sentence as positive, negative or neutral.
+Answer with exactly one word.
+Sentence: {{sentence}}
+Answer:"""
+```
+It has an instruction, a format constraint and a named placeholder that must match the key in prompt_kwargs.
+@@ 5
+Create an OllamaClient (it connects to the local Ollama server, default http://localhost:11434) and choose the model in model_kwargs, then pass both to the Generator:
+```python
+from adalflow.components.model_client import OllamaClient
+model_client = OllamaClient()
+model_kwargs = {"model": "llama3.2"}
+```
+No cloud key is needed, the model runs locally (Ollama must be running and the model pulled).
+@@ 6
+The Generator fills the template using prompt_kwargs, a dictionary whose keys are the placeholder names: classify(prompt_kwargs={"sentence": "I love this phone"}). {{sentence}} is replaced by the value. The call returns a result object; result.data holds the model's output text, so print(result.data) displays the label.
+@@ 7
+Four common mistakes: (1) the key in prompt_kwargs does not match the placeholder name (for example "review" vs {{sentence}}), so the variable is not replaced; (2) forgetting to pass model_client or model_kwargs, or wrong model name, so the Generator fails; (3) reading result instead of result.data (printing the whole object) or using the wrong attribute; (4) Ollama server not running or model not pulled; also not calling super().__init__() in a Component, or defining call() with the wrong name.
+@@ 8
+A Generator is the callable that runs the LLM. It is created from three parts: a Model Client (how to talk to the provider), Model Kwargs (settings such as the model name and temperature) and a Prompt Template (the instruction with placeholders). When called with prompt_kwargs it renders the template, sends the prompt through the client, and returns the output (result.data).
+```python
+gen = Generator(model_client=model_client, model_kwargs={"model": "llama3.2"}, template=template)
+```
+@@ 9
+print_prompt() prints the final prompt text that the Generator will send to the LLM, after the placeholders are replaced. It lets developers check that variables were filled, the instructions are as intended and the format is right, before spending a call.
+```python
+classify.print_prompt(sentence="I love this product!")
+```
+It would show the instruction followed by "Sentence: I love this product!" and "Answer:".
+@@ 10
+Create an OllamaClient, a prompt template "Classify the review as positive, negative or neutral. Answer with one word. Review: {{review}}" and a Generator. Execution: for each review, call classify(prompt_kwargs={"review": text}); the template is rendered, sent to the model, and result.data holds the label; collect the labels in a list or table. Store them for reporting; if the volume is large, wrap the Generator in a Component so the pipeline is reusable.
+@@ 11
+Make the instructions stricter and the output format explicit so the model has no room to explain:
+```python
+template = """Classify the sentiment of the sentence.
+Reply with exactly one word: positive, negative or neutral.
+Do not explain. Do not add punctuation.
+Sentence: {{sentence}}
+Answer:"""
+```
+Constraining the allowed outputs, forbidding explanations and ending the template with "Answer:" make the model produce just the label.
+@@ 12
+```python
+from adalflow.core import Generator
+from adalflow.components.model_client import OllamaClient
+
+model_client = OllamaClient()
+model_kwargs = {"model": "llama3.2"}
+template = """Classify the sentiment as positive, negative or neutral.
+Answer with one word.
+Sentence: {{sentence}}
+Answer:"""
+classify = Generator(model_client=model_client, model_kwargs=model_kwargs, template=template)
+text = input("Enter a sentence: ")
+result = classify(prompt_kwargs={"sentence": text})
+print(result.data)
+```
+@@ 13
+Error: the key in prompt_kwargs is "review" but the template placeholder is {{sentence}}, so nothing is substituted. Correct: result = classify(prompt_kwargs={"sentence": "Excellent product!"}). The names must match exactly because the template engine looks up each placeholder by name in prompt_kwargs; a mismatch leaves the variable empty or raises an error.
+@@ 14
+A Component (af.Component) is a reusable class that bundles one or more Generators and logic into a single pipeline object. __init__() builds the Generators; call() defines how data flows. It makes pipelines reusable and testable: you create it once and call it on many inputs, and components can be nested. Example: SummarizeThenClassify holds a summarizer Generator and a classifier Generator; call() summarises a text and then classifies the summary.
+@@ 15
+Architecture: Complaint → Generator 1 (summariser, template "Summarize in one sentence: {{text}}") → one-sentence summary → Generator 2 (classifier, template with {{sentence}}) → sentiment label. Execution sequence: (1) summarizer(prompt_kwargs={"text": complaint}); (2) take summary.data; (3) classifier(prompt_kwargs={"sentence": summary.data}); (4) return the label. Output transfer: the first Generator's result.data string becomes the value of the second Generator's prompt_kwargs placeholder.
+@@ 16
+```python
+import adalflow as af
+from adalflow.core import Generator
+
+class SummarizeThenClassify(af.Component):
+    def __init__(self, model_client, model_kwargs):
+        super().__init__()
+        self.summarizer = Generator(model_client=model_client, model_kwargs=model_kwargs,
+                                    template="Summarize in one sentence: {{text}}")
+        self.classifier = Generator(model_client=model_client, model_kwargs=model_kwargs,
+                                    template="Classify the sentiment as positive, negative or neutral. "
+                                             "One word. Sentence: {{sentence}} Answer:")
+    def call(self, text):
+        summary = self.summarizer(prompt_kwargs={"text": text})
+        label = self.classifier(prompt_kwargs={"sentence": summary.data})
+        return label.data
+```
+@@ 17
+```python
+class FeedbackAnalyzer(af.Component):
+    def __init__(self, model_client, model_kwargs):
+        super().__init__()
+        self.summarizer = Generator(model_client=model_client, model_kwargs=model_kwargs,
+                                    template="Summarize this student feedback in one sentence: {{feedback}}")
+        self.classifier = Generator(model_client=model_client, model_kwargs=model_kwargs,
+                                    template="Sentiment (positive, negative or neutral), one word: {{sentence}}")
+    def call(self, feedback):
+        s = self.summarizer(prompt_kwargs={"feedback": feedback})
+        return s.data, self.classifier(prompt_kwargs={"sentence": s.data}).data
+analyzer = FeedbackAnalyzer(OllamaClient(), {"model": "llama3.2"})
+print(analyzer("The lectures were clear but the labs were too crowded."))
+```
+__init__() builds the Generators once so they are reused; call() defines the pipeline steps for one input; prompt_kwargs is the dictionary that supplies the template variables; result.data is the model's output text that is passed on or returned.
+@@ 18
+(i) Variables not replaced: the key in prompt_kwargs does not match the placeholder; correct: prompt_kwargs={"sentence": text} for {{sentence}}. (ii) Generator call error: missing or wrong model_client/model_kwargs, a model not available in Ollama, or passing the text directly instead of prompt_kwargs; correct: Generator(model_client=OllamaClient(), model_kwargs={"model": "llama3.2"}, template=t) and classify(prompt_kwargs={"sentence": text}). (iii) Component does not execute the pipeline: super().__init__() missing, or the logic is not in call(), or call() was never invoked; correct: call super().__init__(), define def call(self, text): ..., and run pipeline(text) .
+@@ 19
+Define the pipeline once as a Component: the Generators (model client, kwargs, templates) are created in __init__(), so they are not rebuilt for each input, and call() holds the steps. Then loop over many reviews calling the same object.
+```python
+pipeline = SummarizeThenClassify(OllamaClient(), {"model": "llama3.2"})   # built once
+results = [pipeline(r) for r in reviews]                                  # reused
+```
+This gives reusability (one definition, many inputs), consistency (same prompts), and easier maintenance.
+@@ 20
+| | DSPy | AdalFlow |
+|---|---|---|
+| Working principle | declare Signature and metric; compiler generates the prompt | write the prompt template; library runs it and can optimise |
+| Prompt control | automatic, less direct control | full, explicit control |
+| Model configuration | one global dspy.configure(lm) | per-Generator model_client and model_kwargs |
+| Building blocks | Signature, Module, Example, metric, optimizer | Model Client, Prompt Template, Generator, Component |
+| Optimization | optimizers (BootstrapFewShot and so on) search demos and instructions | optimisation tools built on the same components |
+When developers need complete control and transparency over the exact prompt, AdalFlow is more suitable, because the template is written by hand and visible with print_prompt(); DSPy hides prompt writing behind the compiler (inspectable but generated).

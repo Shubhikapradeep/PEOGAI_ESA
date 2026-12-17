@@ -1,0 +1,107 @@
+@@ 1
+TextGrad is a framework that optimises text (answers, prompts, code) by using an LLM's written feedback as the "gradient". It is called the PyTorch for text because it mimics PyTorch's workflow: variables, a loss, loss.backward() and an optimizer step; here the loss is a critique in natural language, backward passes the critique back to variables, and the step rewrites the text to address it.
+@@ 2
+Textual gradient: the natural-language feedback from an LLM on how a variable should change to improve the objective (it plays the role of the numerical gradient). Variable: a piece of text (answer, prompt) wrapped as tg.Variable that can be optimised. Repeat: the cycle of answer, critique, feedback and rewrite is repeated for several iterations until the text is good enough.
+@@ 3
+| | PyTorch | TextGrad |
+|---|---|---|
+| Tensor | numeric tensor | tg.Variable holding text |
+| Loss function | numeric loss (MSE, cross-entropy) | TextLoss: an LLM critique from an instruction |
+| loss.backward() | computes numerical gradients | produces textual feedback for each variable |
+| Optimizer step | updates weights using gradients | TGD rewrites the text using the feedback |
+@@ 4
+tg.Variable() wraps text so TextGrad can track and optimise it.
+```python
+answer = tg.Variable("Paris is the capital of France.",
+        role_description="answer to the question", requires_grad=True)
+```
+value is the actual text. role_description tells the LLM what the variable is (so feedback is relevant). requires_grad=True marks it as something to optimise; False means it is fixed input (like a question).
+@@ 5
+```python
+import textgrad as tg
+from textgrad.engine import get_engine
+engine = get_engine("ollama-llama3.2")          # local model served by Ollama
+tg.set_backward_engine(engine, override=True)   # engine that writes the feedback
+```
+get_engine("ollama-<model>") returns an engine object that sends requests to the local Ollama server, so TextGrad runs without a cloud model; Ollama must be running with the model pulled.
+@@ 6
+tg.BlackboxLLM(engine) wraps an LLM as a callable module in TextGrad's graph. Passing a Variable (for example the question) runs the forward pass: model(question) sends the text to the LLM and returns a new Variable holding the answer, remembering how it was produced so that feedback can later flow back to the inputs. "Blackbox" means only inputs and outputs matter, not the model's internals.
+@@ 7
+```python
+loss_fn = tg.TextLoss("Evaluate whether the answer is correct and explained in one short, simple sentence. Be critical.")
+loss = loss_fn(answer)
+```
+The loss instruction tells the evaluator LLM what to check (correctness, one short simple sentence), so its critique, which becomes the textual loss, points at those criteria.
+@@ 8
+Flow: Question → LLM → Answer (Variable) → TextLoss produces a Critique (loss) → loss.backward() turns the critique into Feedback (textual gradient) on the answer → TGD optimizer.step() Rewrites the answer using the feedback → new answer; repeat. Sequence: Answer: the model's first output. Critique (Loss): another LLM evaluates it against the instruction. Feedback (Backward): the critique is converted into specific suggestions attached to the variable. Rewrite (Step): the optimizer edits the text according to the suggestions.
+@@ 9
+Textual Gradient Descent (TGD) is TextGrad's optimizer: tg.TGD(parameters=[answer]). Given a variable and its textual gradient (the feedback), it asks an LLM to rewrite the variable's value so as to address the feedback, then updates the value. In PyTorch the step subtracts learning_rate × numerical gradient from the weights; in TGD the "gradient" is words and the update is a rewrite by an LLM, but both move the variable in a direction that reduces the loss.
+@@ 10
+answer.gradients holds the feedback text produced by backward: you can print it to see exactly what the LLM thinks is wrong (for example "give a shorter explanation and show the calculation"), which makes the optimisation transparent. loss.backward() creates those gradients; optimizer.step() reads them and rewrites answer.value. Together: loss → feedback → rewrite, making the answer better each iteration.
+@@ 11
+Define the answer as a Variable with requires_grad=True and a loss instruction such as "Check that the math is correct and the explanation is short, clear and uses simple steps." Run: loss = loss_fn(answer); loss.backward() (the critique says the explanation is too long and should show only the key steps); optimizer.step() (TGD rewrites the answer to be concise and clear). Repeat once or twice until the critique is satisfied.
+@@ 12
+Make the system prompt a Variable: system_prompt = tg.Variable("You are a helpful assistant.", role_description="system prompt", requires_grad=True). Build model = tg.BlackboxLLM(engine, system_prompt=system_prompt). For each training question get the answer, compute a TextLoss ("accurate and concise"), call loss.backward(), then optimizer.step() with tg.TGD(parameters=[system_prompt]) to rewrite the system prompt; repeat over several questions. The final system_prompt.value is the optimised prompt.
+@@ 13
+```python
+import textgrad as tg
+from textgrad.engine import get_engine
+engine = get_engine("ollama-llama3.2")                 # local model
+tg.set_backward_engine(engine, override=True)
+question = tg.Variable("What is 15% of 200?", role_description="question", requires_grad=False)
+model = tg.BlackboxLLM(engine)                         # wraps the LLM
+answer = model(question)                               # forward pass -> Variable
+print(answer.value)
+```
+Engine: connects to the local model; Variable: wraps the question as a fixed input; BlackboxLLM: callable LLM node; model(question): generates the answer as a new Variable.
+@@ 14
+Sequence: (1) loss = loss_fn(answer): the evaluator LLM critiques the answer; loss holds the critique (textual loss). (2) loss.backward(): converts the critique into feedback for the answer variable. (3) print(answer.gradients): shows that feedback (what to improve). (4) optimizer.step(): TGD rewrites the answer using the feedback. (5) print(answer.value): shows the improved answer.
+@@ 15
+Variable: holds the answer (requires_grad=True) so it can be improved. BlackboxLLM: generates the initial answer from the student's question. TextLoss: an evaluator instruction such as "Check that the answer is accurate, concise and explains the steps" produces a critique. Backward: converts the critique into feedback attached to the answer. TGD: rewrites the answer using that feedback. The loop (answer, critique, feedback, rewrite) repeats until the answers are clear, short and well explained.
+@@ 16
+```python
+import textgrad as tg
+from textgrad.engine import get_engine
+engine = get_engine("ollama-llama3.2")
+tg.set_backward_engine(engine, override=True)
+q = tg.Variable("What is 15% of 3949423? Explain", role_description="question", requires_grad=False)
+model = tg.BlackboxLLM(engine)
+answer = model(q)
+answer.set_role_description("answer to the math question")
+print("Before:", answer.value)
+loss_fn = tg.TextLoss("Check the calculation and explain in short simple steps. Be critical.")
+optimizer = tg.TGD(parameters=[answer])
+loss = loss_fn(answer)
+loss.backward()
+optimizer.step()
+print("After:", answer.value)       # 15% of 3,949,423 = 592,413.45
+```
+@@ 17
+```python
+system_prompt = tg.Variable("You are a helpful assistant.",
+    role_description="system prompt for the support chatbot", requires_grad=True)
+model = tg.BlackboxLLM(engine, system_prompt=system_prompt)
+optimizer = tg.TGD(parameters=[system_prompt])
+loss_fn = tg.TextLoss("The reply must be accurate, concise and easy to understand.")
+for q in questions:
+    qv = tg.Variable(q, role_description="customer query", requires_grad=False)
+    answer = model(qv)
+    optimizer.zero_grad()
+    loss = loss_fn(answer)
+    loss.backward()
+    optimizer.step()
+print(system_prompt.value)
+```
+requires_grad=True marks the system prompt as the parameter to optimise (queries are not). optimizer.zero_grad() clears feedback from the previous question so old gradients do not accumulate. loss_fn(answer).backward() creates textual feedback and sends it back to the system prompt. optimizer.step() rewrites the system prompt using that feedback.
+@@ 18
+Conventional backpropagation computes numerical gradients of a loss by calculus and updates weights by a small numeric step. TextGrad has no numeric loss: an LLM critiques the output in words, backward() propagates that feedback through the computation graph (each component receives feedback on its own part), and the optimizer asks an LLM to rewrite text. Example: a pipeline of retrieval, reasoning and answer; if the final answer is wrong because the reasoning step is unclear, the feedback tells the reasoning variable to be clearer. This helps improve individual components (prompts, code, answers) even when they are not differentiable.
+@@ 19
+Reasons: a small model gives weak, vague or inconsistent critiques, and makes rewrites that may drop requirements, so each iteration can add errors and the prompt drifts from the goal. Because the feedback is the "gradient", poor feedback is a poor gradient. Using a stronger feedback model (set via set_backward_engine, while the small model can stay as the forward model) gives accurate, specific feedback and more faithful rewrites, so optimisation converges to better prompts; it costs more per call but improves stability.
+@@ 20
+| | DSPy | AdalFlow | TextGrad |
+|---|---|---|---|
+| Principle | declare signature and metric; compile | explicit template, generator, component; optimisable | text feedback as gradient (backprop) |
+| Prompt improvement | optimizer searches instructions and demos using a metric | developer controls template; optimisation tools available | LLM critiques and rewrites variables |
+| How outputs improve | compiled prompts with demos | tuned templates and components | iterative rewrite from feedback |
+| Suitable when | you have a dataset and metric, many pipelines | you want full control and transparency | no big dataset; improve a single answer, prompt or code with feedback |
+Examples: DSPy for a classifier with 200 labelled tickets; AdalFlow for a pipeline where the team must see and edit every prompt; TextGrad for polishing a system prompt or a math explanation through critique loops.

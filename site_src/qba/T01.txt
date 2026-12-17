@@ -1,0 +1,124 @@
+@@ 1
+The policy text and the question mean almost the same thing, so their embeddings are close in vector space even though they share no keywords. The question "How many sick days do I get?" is embedded with the same model as the policy chunks; similarity search (cosine) returns the chunk about "medical leave entitlement" as the nearest vector. Embedding search matches meaning (synonyms, paraphrases), where keyword search needs identical words.
+@@ 2
+TF-IDF (sparse) suits exact-term searches such as a product code, brand or part number, where a rare word must match exactly; sparse vectors are long, mostly zeros, and weight term importance. OpenAI embeddings (dense) suit natural-language or synonym searches such as "cheap laptop for students" matching "budget notebook"; dense vectors are short, all non-zero, and capture meaning and similarity.
+@@ 3
+A contextual embedding (BERT or other transformer) computes each word's vector from the whole sentence through self-attention, so "bank" in "river bank" (near river, water) gets a different vector from "bank" in "bank loan" (near money, loan). Word2Vec and GloVe are static: one fixed vector per word type, so all senses of "bank" are averaged into a single vector and cannot be told apart.
+@@ 4
+```python
+import numpy as np
+def cosine_sim(a, b):
+    a, b = np.array(a), np.array(b)
+    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
+print(cosine_sim([1,2,3],[2,4,6]))   # 1.0
+```
+a·b = 2+8+18 = 28; ‖a‖ = √14, ‖b‖ = √56 = 2√14, so cos = 28/28 = 1.0. The vectors point in the same direction (b = 2a), so they are maximally similar even though their lengths differ; cosine ignores magnitude.
+@@ 5
+Smaller top-k is better because: (1) less irrelevant text, so less noise that can mislead the model; (2) fewer tokens, so lower cost; (3) lower latency; (4) it fits the context window and avoids the model overlooking facts buried in the middle of a long prompt; (5) less risk of contradictory chunks. Choose k just large enough to hold the answer.
+@@ 6
+```python
+def chunk_text(text, chunk_size, overlap):
+    words = text.split()
+    step = chunk_size - overlap
+    return [" ".join(words[i:i+chunk_size])
+            for i in range(0, len(words), step)]
+```
+Benefit of overlap: a sentence or idea that falls on a chunk boundary still appears whole in at least one chunk, so context is not lost at the cut.
+@@ 7
+The index holds 384-dimensional vectors, but the queries are 768-dimensional: most libraries raise a dimension-mismatch error. Even if it were forced, the two models place text in different, unrelated vector spaces, so distances would be meaningless. Correct practice: use the same embedding model (and the same version and preprocessing) for documents and queries; if the model changes, re-embed and rebuild the index.
+@@ 8
+(1) Load the handbook (PDF loader). (2) Clean it and split it into chunks of a few hundred tokens with some overlap, ideally by section. (3) Pick an embedding model and convert each chunk to a vector (for example 384 or 768 dimensions). (4) Store the vectors in a vector index (FAISS, Chroma and so on; HNSW or IVF if large). Metadata to store with each vector: source file, page number, section title, chunk id and date. Why: to show citations, filter (for example by section), update or delete a document, and trace an answer back to its source.
+@@ 9
+Query phase: (1) the question "Do we get free unicorn rides?" is converted to a vector by the same embedding model. (2) The index computes similarity with the stored vectors. (3) The top-k most similar chunks are returned with scores. (4) These relevant chunks go to the LLM as context (and, since the handbook has nothing on unicorns, the scores will be low and the LLM should say it does not know). Cosine similarity compares direction (angle), ignoring length, and is the usual choice for text; L2 distance compares straight-line distance and is affected by vector length. On normalised vectors they give the same ranking.
+@@ 10
+```python
+from sentence_transformers import SentenceTransformer
+from sklearn.metrics.pairwise import cosine_similarity
+import numpy as np
+model = SentenceTransformer("all-MiniLM-L6-v2")
+sents = ["Cats are pets", "Dogs are loyal", "Stocks fell today",
+         "Python is a language", "Birds can fly"]
+E = model.encode(sents)                 # (a) shape (5, 384)
+q = model.encode(["best pets"])         # (b) shape (1, 384)
+scores = cosine_similarity(q, E)[0]     # (c)
+for i in np.argsort(-scores)[:3]:
+    print(sents[i], scores[i])
+```
+The embedding matrix has shape (5, 384): 5 sentences by 384 dimensions (all-MiniLM-L6-v2 gives 384-dimensional vectors).
+@@ 11
+(i) 20-word chunks are too small: a clause gets separated from its definition or condition, so retrieved chunks lack context, and many tiny chunks add noise. (ii) Whole 10-page sections are too large: one vector blurs many topics so matching is imprecise, the chunk wastes the context window and cost, and the LLM must find the needle itself. Balanced strategy: chunks of about 200 to 500 tokens split at clause or paragraph boundaries, with 10 to 20% overlap, plus metadata (contract, clause heading) so neighbours or the parent section can be fetched when needed.
+@@ 12
+(a) Product recommendation / similar-item search: embed products and return nearest neighbours of the viewed shoes (content-based similarity). (b) Long-term memory for a chatbot (personalisation): store past statements as embeddings and retrieve the relevant ones ("prefers budget hotels") in later chats. (c) Multimodal (text-to-image) search: a joint text-image embedding model such as CLIP puts the text and matching images close together, so the text query retrieves images.
+@@ 13
+```python
+import numpy as np
+from sklearn.cluster import KMeans
+# docs: list of 100 strings, emb: array (100, d) from an embedding model
+km = KMeans(n_clusters=3, random_state=0, n_init=10).fit(emb)
+for c in range(3):
+    print("Cluster", c)
+    for doc, lab in zip(docs, km.labels_):
+        if lab == c: print("  ", doc)
+```
+Documents with similar meaning have nearby embeddings, so KMeans groups them by topic without labels. This supports content organisation: auto-tagging, grouping support tickets or articles, finding themes and duplicates.
+@@ 14
+The search can only be as good as the vectors: the embedding model decides what "similar" means. Model bias: it reflects its training data and can rank some groups or viewpoints unfairly. Knowledge gaps: facts or words after its training cut-off, or rare ones, are poorly represented. Domain terms: a general model may place "MI" or "consideration" near their everyday meanings. Example: in a medical search "MI" (myocardial infarction) should be near "heart attack", and in a legal one "consideration" means something of value in a contract, not "thoughtfulness"; a general model can retrieve the wrong passages, so use a domain-tuned model and test it.
+@@ 15
+Pipeline: (1) Load and clean the PDFs (extract text, drop headers). (2) Chunk to about 300 to 500 tokens with overlap, by section. (3) Embed each chunk with one model (a strong general model such as OpenAI or a Sentence Transformer; multilingual if needed). (4) Store vectors plus metadata (policy name, page, department, date) in a vector database (Chroma or Milvus; HNSW index for 10,000 documents). (5) Query flow: embed the question with the same model, filter by metadata if needed, search for top-k (k about 3 to 5). (6) Build a prompt with the retrieved chunks and the question, with the rule "answer only from the context", and send it to the LLM; show citations. Diagram: PDFs → chunker → embedder → vector DB; question → embedder → vector DB → top-k chunks → prompt → LLM → answer. Each choice trades precision, cost and latency: small chunks are precise, a shared model keeps vectors comparable, metadata allows filtering and citations.
+@@ 16
+```python
+import numpy as np
+from sentence_transformers import SentenceTransformer
+class SemanticIndex:
+    def __init__(self):
+        self.model = SentenceTransformer("all-MiniLM-L6-v2")
+        self.chunks, self.meta, self.vecs = [], [], None
+    def add_documents(self, docs, size=100, overlap=20):
+        for src, text in docs.items():          # docs: {source: text}
+            w = text.split()
+            for i in range(0, len(w), size - overlap):
+                self.chunks.append(" ".join(w[i:i+size]))
+                self.meta.append(src)
+        self.vecs = self.model.encode(self.chunks, normalize_embeddings=True)
+    def search(self, query, k=3):
+        q = self.model.encode([query], normalize_embeddings=True)[0]
+        scores = self.vecs @ q                   # cosine (normalised)
+        top = np.argsort(-scores)[:k]
+        return [(self.chunks[i], float(scores[i]), self.meta[i]) for i in top]
+```
+For millions of vectors, replace the brute-force dot product with a FAISS or Chroma/Milvus index (IVF or HNSW), persist it to disk, add vectors in batches, and add metadata filtering.
+@@ 17
+(a) Dense embeddings alone can blur an exact code like "SKU-4471-B" (it may match similar-looking codes), and sparse TF-IDF alone cannot understand that "lightweight waterproof jacket" matches "light rain coat". (b)
+```python
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+tf = TfidfVectorizer().fit(docs)
+sparse = cosine_similarity(tf.transform([q]), tf.transform(docs))[0]
+dense = cosine_similarity(model.encode([q]), model.encode(docs))[0]
+alpha = 0.5
+score = alpha * dense + (1 - alpha) * sparse
+```
+(c) Choose α by testing on labelled queries: try values from 0 to 1, measure Recall@k or MRR, and pick the best; lean towards sparse for code-heavy queries and dense for conceptual ones (or set it per query type).
+@@ 18
+| Method | Vector type | Contextual? | Dimensions | Best use |
+|---|---|---|---|---|
+| TF-IDF | sparse | no | vocabulary size (thousands) | exact keyword matching |
+| Word2Vec | dense | no (static) | about 100 to 300 | word similarity, analogies |
+| GloVe | dense | no (static) | about 50 to 300 | word similarity from global co-occurrence |
+| Sentence Transformers | dense | yes | about 384 to 768 | sentence and FAQ semantic search |
+| OpenAI Embeddings | dense | yes | about 1536 or more | high-quality general semantic search |
+For a multilingual, context-sensitive FAQ search I would choose a multilingual Sentence Transformer or OpenAI embeddings: they are contextual (handle word senses), dense (match paraphrases) and cover many languages, whereas TF-IDF, Word2Vec and GloVe are not contextual and are language-bound.
+@@ 19
+(a) Each remembered statement is embedded and stored in a vector database with metadata (user id, date). Because the store persists across sessions, it acts as long-term memory. (b) The new query "Any food recommendations in Tokyo?" is embedded; similarity search returns the nearest memories ("I like local food"), which are added to the prompt so the answer is personalised ("try local izakayas, not chains"). (c) Limitations: stale or irrelevant memories may be retrieved (mitigate with timestamps, recency weighting and filters); storage and retrieval cost, and privacy concerns, grow with history (mitigate by summarising, deleting on request, and limiting to top-k).
+@@ 20
+(a) Recall@k = fraction of test queries whose relevant chunk appears among the top-k results.
+(b)
+```python
+def recall_at_k(results, truth, k):
+    # results: list of ranked id lists, truth: list of relevant ids
+    hits = sum(1 for r, t in zip(results, truth) if t in r[:k])
+    return hits / len(truth)
+for k in (1, 3, 5):
+    print(k, recall_at_k(results, truth, k))
+```
+(c) Recall@1 = 0.40 means the right chunk is first only 40% of the time, while 0.85 at k = 5 means it is usually in the top 5: the retriever finds it but ranks it poorly. Fixes: better chunking (right size and overlap) so the answer chunk is more focused; a better or domain-tuned embedding model; or pass k = 5 to the LLM (or add re-ranking). (d) Embedding large collections costs time and money, and query embedding adds latency, so choose a smaller or faster model, batch the embedding, cache vectors, and balance quality against response time.

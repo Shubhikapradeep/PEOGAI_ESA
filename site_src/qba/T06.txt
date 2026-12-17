@@ -1,0 +1,149 @@
+@@ 1
+A ReAct agent decides one step at a time, so over many tool calls the overall goal gets buried in the growing context. Plan-and-Execute separates a Planner (writes the list of tasks from the objective: research, draft, email) from an Executor (does one task at a time), so the plan stays fixed and visible and the executor focuses on one small task. Shared state both can access: the objective, the current tasks, and the completed tasks.
+@@ 2
+Single ReAct agent: one LLM both plans and acts step by step, with one growing context. Plan-and-Execute: a planner LLM plans first and an executor LLM acts (two LLMs, possibly different sizes), sharing objective, task list and results. The extra complexity is justified for long multi-step goals where losing the plan is likely, for example a research-and-report workflow, or when a cheap model can execute while a stronger one plans.
+@@ 3
+Without the prioritization_agent, the loop still creates and executes tasks but the task queue is no longer reordered or trimmed, so tasks run in the order created (first-in first-out). Quality drops: less important or redundant tasks may run before important ones, the list can grow without focus, objective drift and wasted tokens follow.
+@@ 4
+Chain-of-thought follows one linear path of reasoning with no way to try alternatives or undo a wrong step; in the Game of 24 an early wrong combination of numbers ruins everything and the model cannot back up. Tree of Thoughts addresses this with (1) multiple candidate thoughts per step (branching, exploring alternatives) and (2) self-evaluation with backtracking (judge each thought, prune bad ones, return to an earlier state).
+@@ 5
+```python
+from langchain_core.callbacks import BaseCallbackHandler
+class MyHandler(BaseCallbackHandler):
+    def on_llm_start(self, serialized, prompts, **kwargs):
+        print("LLM started")
+    def on_tool_end(self, output, **kwargs):
+        print("Tool finished:", output)
+```
+@@ 6
+```python
+from langchain_community.callbacks import get_openai_callback
+from langchain_openai import ChatOpenAI
+llm = ChatOpenAI()
+with get_openai_callback() as cb:
+    llm.invoke("Tell me a joke")
+    print(cb.total_tokens, cb.total_cost)
+```
+cb is a callback handler object that records token usage and cost for every OpenAI call made inside the with block (successful_requests, total_tokens, prompt_tokens, completion_tokens, total_cost).
+@@ 7
+```python
+agent_executor = AgentExecutor(agent=agent, tools=tools,
+                               tags=["billing-agent"], verbose=True)
+```
+Tags are labels attached to a component (and the runs it spawns). Callback handlers and logs receive the tags, so with 15 chains you can filter logs to those with the tag "billing-agent" and ignore the rest.
+@@ 8
+Iteration 1: the initial task is "Make a list of key research questions about the electric scooter market in India". The execution agent (using the LLM and relevant results from the vector DB) produces a result such as a list of questions (market size, players, regulation, subsidies). The result is stored (embedded) in the vector DB. The task creation agent then creates new tasks (for example "Find the market size", "List top competitors", "Review FAME subsidy policy"). The prioritization agent reorders them (market size first). Iteration 2 takes the top task, "Find the market size", retrieves earlier context from the vector DB, executes it, stores the result, creates further tasks (for example "Analyse sales trend by city") and re-prioritizes the queue again. The vector DB is used to store each result and to fetch relevant past results as context for the next task.
+@@ 9
+In BabyAGI the vector DB stores the embedded results of every completed task. Before executing a new task, the execution agent retrieves the most relevant earlier results by similarity. That persistence beyond the context window is why it is called long-term memory. Without it the execution agent would forget earlier results, repeat work, lose consistency and have only the immediate task text to go on.
+@@ 10
+```python
+def execution_agent(objective, task):
+    context = vector_db.search(task, k=5)          # long-term memory
+    return llm(f"Objective: {objective}\nContext: {context}\nTask: {task}")
+def task_creation_agent(objective, result, task, pending):
+    # ask the LLM for new tasks as a list of dicts
+    return [{"task_name": "Find market size"}, {"task_name": "List competitors"}]
+def prioritization_agent(tasks, objective):
+    return sorted(tasks, key=lambda t: score(t))   # LLM or rule re-orders and renumbers
+tasks = [{"task_name": "Make a research list"}]
+while tasks:
+    task = tasks.pop(0)
+    result = execution_agent(objective, task["task_name"])
+    vector_db.add(result)
+    tasks += task_creation_agent(objective, result, task, tasks)
+    tasks = prioritization_agent(tasks, objective)
+```
+A list of dictionaries is useful because each task carries fields (name, id, priority) and is easy to add, sort, serialise and pass between agents.
+@@ 11
+Root: the start of the route problem. Branch: generate several candidate paths (thoughts) from the current point, for example A, B and C. Evaluate: the LLM scores each as sure, maybe or impossible (for example C is blocked). Prune: drop weak branches (C). Continue: expand the promising branches (A, B) and repeat. Backtracking happens when a branch turns out to be a dead end: the search returns to the last parent node and tries another candidate branch, instead of being stuck with the early wrong choice as a linear chain would be.
+@@ 12
+(a) Request callbacks: the handler is passed only for that one call, so only that user's request streams to the websocket. (b)
+```python
+chain.invoke({"q": "..."}, config={"callbacks": [WebsocketHandler(ws)]})
+# or chain.run(q, callbacks=[WebsocketHandler(ws)])
+```
+(c) on_llm_new_token fires for every new token; the condition: the model must have streaming=True (for example ChatOpenAI(streaming=True)).
+@@ 13
+Local debugging: verbose=True (quick and simple console trace). Production monitoring: constructor callbacks (attached when the component is created, they apply to every call so logging is always on) with handlers that send to monitoring/logging systems; request callbacks suit a single specific request. verbose=True is effectively adding a ConsoleCallbackHandler: it prints the chain's start/end, prompts and outputs to the console.
+@@ 14
+(a)
+```python
+import asyncio
+from langchain_community.callbacks import get_openai_callback
+with get_openai_callback() as cb:
+    await asyncio.gather(llm.agenerate(["Q1"]), llm.agenerate(["Q2"]))
+    print(cb.total_tokens, cb.prompt_tokens, cb.completion_tokens)
+```
+(b) 30 + 205 = 235, so the total is consistent. (c) Completion tokens (205) are far above prompt tokens (30): the answers are long, and output tokens usually cost more. Respond by asking for shorter answers (instructions or max_tokens), a cheaper model, or trimming the output format.
+@@ 15
+Planner LLM: turns the goal (a campaign) into tasks such as research audience, outline calendar, write posts, schedule, review results. Executor LLM (agent with tools): does one task at a time with tools (writer, scheduler API, analytics). Shared state: objective, pending tasks and completed tasks with results. Feedback loop: analytics results are added to completed tasks and the Planner revises the remaining tasks (for example shift topics to what performs). Better than a single ReAct agent because the long multi-stage goal stays visible in the plan, tasks can be re-planned as results arrive, the Executor stays focused on one task, and different models can be used for planning and writing.
+@@ 16
+(a) A thought = a partial or complete assignment of one cell (or several cells) to the grid, together with its validity check. (b)
+```python
+grid = [[3,0,0,2],[1,0,3,0],[0,1,0,3],[4,0,0,1]]   # 0 = empty
+def valid(g, r, c, v):
+    if v in g[r] or v in [g[i][c] for i in range(4)]: return False
+    br, bc = r//2*2, c//2*2
+    return all(g[i][j] != v for i in range(br, br+2) for j in range(bc, bc+2))
+def solve(g):
+    for r in range(4):
+        for c in range(4):
+            if g[r][c] == 0:
+                for v in range(1, 5):               # generate candidate thoughts
+                    if valid(g, r, c, v):           # evaluate: prune invalid
+                        g[r][c] = v
+                        if solve(g): return True    # continue
+                        g[r][c] = 0                 # backtrack
+                return False
+    return True
+```
+(c) A single chain of thought commits to one fill in sequence and cannot recover if an early cell is wrong; ToT branches over candidate values, evaluates each against row, column and box rules, prunes the invalid ones and backtracks to try another branch.
+@@ 17
+```python
+import time
+from langchain_core.callbacks import BaseCallbackHandler
+class AuditHandler(BaseCallbackHandler):
+    def on_agent_action(self, action, **kw):
+        print(time.time(), "TOOL CHOSEN", action.tool, action.tool_input)
+    def on_tool_error(self, error, **kw):
+        print(time.time(), "TOOL ERROR", repr(error))
+    def on_agent_finish(self, finish, **kw):
+        print(time.time(), "FINAL", finish.return_values)
+h = AuditHandler()
+agent_executor = AgentExecutor(agent=agent, tools=tools, callbacks=[h])   # constructor (global)
+agent_executor.invoke({"input": "..."}, config={"callbacks": [h]})        # request (single call)
+```
+Constructor callbacks are attached to that object and are used on every call, but they are not inherited by child chains or sub-objects created elsewhere. Request callbacks are passed when making the call and are inherited by all child runs in that request (the chain, its LLM and tool calls), but only for that one request.
+@@ 18
+(a)
+```python
+with get_openai_callback() as cb:
+    r1 = chain1.invoke(x); r2 = chain2.invoke(r1); r3 = chain3.invoke(r2)   # 3 sequential
+    await asyncio.gather(llm.agenerate([p1]), llm.agenerate([p2]))        # 2 parallel
+print(cb.successful_requests, cb.total_tokens, cb.total_cost)
+```
+(b) successful_requests = number of completed API calls (5 here); total_tokens = prompt + completion tokens; prompt_tokens = tokens sent in; completion_tokens = tokens generated; total_cost = money spent (USD) for them. (c) Optimizations: shorten or compress prompts and use a smaller model for easy steps (cuts prompt tokens and cost); cap max_tokens and request concise outputs (cuts completion tokens); cache repeated calls; batch or parallelise independent calls to reduce latency.
+@@ 19
+| | CoT agent | ToT agent |
+|---|---|---|
+| Reasoning paths | one linear path | many branching paths |
+| Self-evaluation | none | each thought scored |
+| Backtracking | no | yes |
+| Planning | step by step, no look-ahead | explores and looks ahead |
+| Best use | simple multi-step reasoning | search/puzzle problems (Game of 24) |
+(b) ToT explores alternatives, rates them and abandons dead ends, so it can reach the 24 combination that a single chain misses (74% vs 4%). (c) Drawback: many more LLM calls, so high cost and latency. Callbacks log each call and token counting (get_openai_callback) measures cost per run so the team can cap the branching factor, depth or budget.
+@@ 20
+(a) Architecture: objective → task queue → execution agent (LLM + vector DB retrieval) → result stored in vector DB → task creation agent (LLM) → new tasks → prioritization agent (LLM) → queue; the callback handler observes the chain events. (b)
+```python
+class TaskMonitor(BaseCallbackHandler):
+    def __init__(self): self.tasks = 0
+    def on_chain_start(self, serialized, inputs, **kw): self.tasks += 1
+    def on_chain_error(self, error, **kw): print("ERROR:", repr(error))
+```
+(c)
+```python
+with get_openai_callback() as cb:
+    run_babyagi(objective, callbacks=[TaskMonitor()])
+print("Total cost:", cb.total_cost)
+```
+(d) I used request callbacks for the monitor (passed with the run, inherited by all child chains) so every sub-chain is counted; a constructor callback would only cover the object it was attached to.

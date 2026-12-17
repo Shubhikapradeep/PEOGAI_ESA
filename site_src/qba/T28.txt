@@ -1,0 +1,115 @@
+@@ 1
+Prompt: "You are a sentiment analysis expert. Classify the product review below as Positive, Negative or Neutral. Return only JSON: {\"sentiment\": ..., \"confidence\": 0-1, \"explanation\": ...}. Review: {text}". It outperforms "Is this review positive or negative?" because it names the three classes (the vague prompt has no neutral option), fixes the output format so it can be parsed at scale, and gives a role and clear instructions, producing consistent, accurate results.
+@@ 2
+A sentiment model that sees the positive words "great" and "amazing" may label it positive, missing the sarcasm. Correct reasoning:
+notice the contrast between the positive words ("great", "amazing") and the negative situation (another Monday morning at the office); the quotation marks around "amazing" and "just what I needed" signal irony, so the intended sentiment is the opposite of the literal words: negative. A naive model counting positive words would say positive.
+@@ 3
+Preprocessing: remove special characters (emojis, hashtags, punctuation noise), convert to lowercase, and correct spelling. Example: "Happyy!!! #BestDayEver" → remove special characters: "Happyy BestDayEver" → lowercase: "happyy bestdayever" → spelling correction (and splitting the hashtag): "happy best day ever". This gives the model clean, normal words, so classification is more consistent and accurate. Without these steps emojis, hashtags and misspellings give inconsistent tokens, so results vary.
+@@ 4
+Shortcomings of "Analyze this review": no task (sentiment? topics?), no output format, no label set, no length limit, so the output is long, inconsistent prose. Optimised prompt: "Classify the sentiment of the review as Positive, Negative, Neutral or Mixed. Return only JSON with keys sentiment, confidence and explanation (max 20 words). Review: {text}".
+@@ 5
+Sentiment analysis is the NLP task of identifying the opinion or emotion in text (positive, negative, neutral). With LLMs like GPT-4 it has become essential because businesses and researchers can process huge volumes of reviews, tweets and feedback quickly and with good understanding of context, to monitor brand reputation, generate insights, track market trends and improve products.
+@@ 6
+Consistency: a fixed instruction and output format gives the same style of answer every time (example: always return one of Positive/Negative/Neutral). Accuracy: clear instructions, examples and guidance on mixed sentiment reduce misclassification (example: telling the model how to handle "great design, bad battery"). Efficiency: a precise prompt avoids long, unneeded prose, saving tokens, time and cost. Scalability: a structured output (JSON) can be parsed automatically across thousands of reviews.
+@@ 7
+Poor prompt ("Is this text positive or negative?"): no clarity on output format, no examples, no guidance on mixed sentiment, so the answer is vague prose that differs run to run. Optimised prompt: gives a role ("You are a sentiment analysis expert"), clear instructions, labelled examples, an explicit output format (JSON with sentiment, confidence, explanation) and says how to handle mixed sentiment. Result: structured, consistent, machine-readable output.
+@@ 8
+Sarcasm/irony: the words are positive ("great", "amazing") but the intended meaning is negative, so a model that reads surface words misclassifies it. Context-specific sentiment: the same word means different things in different domains ("unpredictable" is positive for a thriller, negative for a car's steering). They are hard because the meaning depends on tone, world knowledge and context beyond the literal words.
+@@ 9
+```python
+!pip install transformers torch
+from transformers import pipeline
+
+classifier = pipeline("sentiment-analysis",
+                      model="distilbert-base-uncased-finetuned-sst-2-english")
+
+def analyze_sentiment(text):
+    result = classifier(text)[0]
+    label, score = result["label"], result["score"]
+    return {
+        "sentiment": label,
+        "confidence": round(score, 4),
+        "explanation": f"The text is classified as {label} with {score:.0%} confidence."
+    }
+
+print(analyze_sentiment("The phone design is great, but the battery drains too quickly."))
+```
+The pipeline loads the pretrained model and tokenizer; the function takes the top label and score and wraps them with an explanation into a JSON-like dictionary.
+@@ 10
+Trace: the pipeline tokenises the sentence and DistilBERT outputs a label (POSITIVE or NEGATIVE) with a probability. DistilBERT-SST-2 is binary and has no neutral class, so for this mixed sentence it will pick one side, probably NEGATIVE with moderate-to-high confidence (for example about 0.99 is typical; the exact score depends on the model), because the final clause "drains too quickly" is strongly negative. Expected output: {"sentiment": "NEGATIVE", "confidence": 0.99 (approx.), "explanation": "The text is classified as NEGATIVE with about 99% confidence."}. This shows the limitation with mixed sentiment.
+@@ 11
+Prompt: Role: "You are a brand-monitoring sentiment analyst." Instructions: "Classify each post as Positive, Negative, Neutral or Mixed; treat sarcasm as the opposite of its literal words; handle mixed sentiment by labelling Mixed." Output format: "Return only JSON: {\"sentiment\":..., \"confidence\":..., \"explanation\":...}". Consistency: fixed labels and format. Accuracy: instructions for sarcasm/mixed cases and examples. Efficiency: short prompt and brief explanation limit tokens. Scalability: JSON output is parsed automatically for thousands of posts in real time.
+@@ 12
+Review: "I absolutely love the design of this phone, but the battery life is quite disappointing." The first prompt ("positive or negative?") forces a binary choice for a mixed review, so the answer could be "Positive" or "Negative" with a vague explanation, and differs between runs. The structured prompt returns e.g. {"sentiment": "Mixed", "confidence": 0.9, "explanation": "Positive about design, negative about battery life"}: it supports mixed sentiment, gives confidence and a reason, and is parseable, so it is more reliable.
+@@ 13
+The chatbot read the surface words ("great", "amazing", "just what I needed") as positive. The phenomenon is sarcasm/irony: the literal meaning is the opposite of the intended one, signalled by quotation marks and the negative situation (another Monday morning). Fixes: prompt design: tell the model "detect sarcasm and irony; judge the intended sentiment", add a sarcastic example with its label, ask it to explain; preprocessing: keep quotation marks and punctuation cues instead of stripping them. The correct label is negative.
+@@ 14
+Pipeline on "Happyy!!! #BestDayEver": (1) remove special characters (!!! and #): "Happyy BestDayEver"; (2) lowercase: "happyy bestdayever"; (3) spelling correction and hashtag splitting: "happy best day ever". Each step reduces noise and variation so the model sees standard words, improving classification accuracy and consistency.
+@@ 15
+Prompt engineering: clear instructions, structured JSON output and short prompts keep token use low and results parseable. Model choice: for thousands of reviews daily at minimal cost, a fine-tuned DistilBERT (small, fast, cheap, runs locally, but only positive/negative and weaker on sarcasm and mixed sentiment) is efficient; GPT-4 with a well-engineered prompt is more accurate on nuance and can explain, but costs more per call and is slower. A good design: DistilBERT for bulk screening, GPT-4 for difficult or low-confidence cases.
+@@ 16
+Sentiment analysis is the NLP task of identifying the opinion or emotion in text (positive, negative, neutral). With LLMs like GPT-4 it has become essential because businesses and researchers can process huge volumes of reviews, tweets and feedback quickly and with good understanding of context, to monitor brand reputation, generate insights, track market trends and improve products. Use cases: businesses track customer satisfaction and brand reputation; researchers study public opinion; developers build review analysers and chatbots.
+@@ 17
+Consistency: a fixed instruction and output format gives the same style of answer every time (example: always return one of Positive/Negative/Neutral). Accuracy: clear instructions, examples and guidance on mixed sentiment reduce misclassification (example: telling the model how to handle "great design, bad battery"). Efficiency: a precise prompt avoids long, unneeded prose, saving tokens, time and cost. Scalability: a structured output (JSON) can be parsed automatically across thousands of reviews. Poorly engineered prompts violate each: inconsistency (different formats each time), inaccuracy (no guidance on mixed or sarcastic text), inefficiency (long prose, extra tokens) and no scalability (output cannot be parsed automatically).
+@@ 18
+Poor prompt ("Is this text positive or negative?"): no clarity on output format, no examples, no guidance on mixed sentiment, so the answer is vague prose that differs run to run. Optimised prompt: gives a role ("You are a sentiment analysis expert"), clear instructions, labelled examples, an explicit output format (JSON with sentiment, confidence, explanation) and says how to handle mixed sentiment. Result: structured, consistent, machine-readable output. The optimised version resolves lack of clarity with explicit instructions, insufficient examples with a few labelled examples, and mixed sentiment with an explicit rule and a Mixed label.
+@@ 19
+Sarcasm/irony: the words are positive ("great", "amazing") but the intended meaning is negative, so a model that reads surface words misclassifies it. Context-specific sentiment: the same word means different things in different domains ("unpredictable" is positive for a thriller, negative for a car's steering). They are hard because the meaning depends on tone, world knowledge and context beyond the literal words. Example from the material: "Oh great, another 'amazing' Monday morning in the office — just what I needed." Correct interpretation: the contrast between positive words and a negative situation, plus the quotation marks, signals sarcasm, so the true sentiment is negative; this needs instructions or examples about sarcasm and domain context.
+@@ 20
+```python
+!pip install transformers torch
+from transformers import pipeline
+
+classifier = pipeline("sentiment-analysis",
+                      model="distilbert-base-uncased-finetuned-sst-2-english")
+
+def analyze_sentiment(text):
+    result = classifier(text)[0]
+    label, score = result["label"], result["score"]
+    return {
+        "sentiment": label,
+        "confidence": round(score, 4),
+        "explanation": f"The text is classified as {label} with {score:.0%} confidence."
+    }
+
+print(analyze_sentiment("The phone design is great, but the battery drains too quickly."))
+```
+The pipeline loads the pretrained model and tokenizer; the function takes the top label and score and wraps them with an explanation into a JSON-like dictionary. Trace: the pipeline tokenises the sentence and DistilBERT outputs a label (POSITIVE or NEGATIVE) with a probability. DistilBERT-SST-2 is binary and has no neutral class, so for this mixed sentence it will pick one side, probably NEGATIVE with moderate-to-high confidence (for example about 0.99 is typical; the exact score depends on the model), because the final clause "drains too quickly" is strongly negative. Expected output: {"sentiment": "NEGATIVE", "confidence": 0.99 (approx.), "explanation": "The text is classified as NEGATIVE with about 99% confidence."}. This shows the limitation with mixed sentiment. DistilBERT is a distilled (smaller, faster) version of BERT, about 40% smaller and 60% faster while keeping most of BERT's accuracy; fine-tuned on SST-2 it is accurate for sentiment, runs on a CPU, is cheap and gives consistent results, unlike a full LLM which is slower and costlier per call.
+@@ 21
+Prompt: "You are a multilingual brand-sentiment analyst. The post may be in any language: first understand it in its cultural context. Classify as Positive, Negative, Neutral or Mixed; treat sarcasm by its intended meaning. Return only JSON: {\"language\":..., \"sentiment\":..., \"confidence\":..., \"explanation\":...} with an explanation under 20 words." Consistency: fixed labels and schema. Accuracy: sarcasm and mixed rules, examples. Efficiency: short prompt and capped explanation; batch posts. Scalability: JSON parsed automatically; cheaper model for first pass. Remaining pitfalls: sarcasm, cultural idioms and slang, code-mixed text (Hinglish), domain-specific sentiment and low-resource languages may still be misclassified, so use human review for low-confidence cases.
+@@ 22
+Shortcomings: lack of clarity (no output format or label set, so the answer is vague prose); no examples (the model does not know the desired style); no guidance on mixed sentiment (a binary choice forces one side for a mixed review). Redesigned: "You are a sentiment analysis expert. Classify the review as Positive, Negative, Neutral or Mixed. Return only JSON with sentiment, confidence and explanation. Example: 'Great screen but slow' → {\"sentiment\":\"Mixed\", ...}." Each improvement fixes one shortcoming. Expected output for the review: {"sentiment": "Mixed", "confidence": 0.9, "explanation": "Positive on design, negative on battery life"}.
+@@ 23
+Sarcasm/irony: the words are positive ("great", "amazing") but the intended meaning is negative, so a model that reads surface words misclassifies it. Context-specific sentiment: the same word means different things in different domains ("unpredictable" is positive for a thriller, negative for a car's steering). They are hard because the meaning depends on tone, world knowledge and context beyond the literal words. Ideal reasoning: notice the contrast between the positive words ("great", "amazing") and the negative situation (another Monday morning at the office); the quotation marks around "amazing" and "just what I needed" signal irony, so the intended sentiment is the opposite of the literal words: negative. A naive model counting positive words would say positive. Strategies: prompt-level: instruct "detect sarcasm; judge intended meaning" and add a sarcastic few-shot example; preprocessing-level: keep punctuation and quotation marks (do not strip them), and optionally add a sarcasm-detection step before classification.
+@@ 24
+Preprocessing: remove special characters (emojis, hashtags, punctuation noise), convert to lowercase, and correct spelling. Example: "Happyy!!! #BestDayEver" → remove special characters: "Happyy BestDayEver" → lowercase: "happyy bestdayever" → spelling correction (and splitting the hashtag): "happy best day ever". This gives the model clean, normal words, so classification is more consistent and accurate. Skipping the steps: emojis and hashtags become unknown tokens, different casing and spelling make the same word look different ("Happyy" vs "happy"), so the model's accuracy and consistency drop.
+@@ 25
+Accuracy: GPT-4 with prompt engineering handles nuance, mixed sentiment and explanations better; DistilBERT is good for simple positive/negative text but weaker on sarcasm and has no neutral class. Consistency: DistilBERT is deterministic; GPT-4 can vary unless the prompt and temperature are controlled. Cost/efficiency: DistilBERT is small, fast, cheap and can run locally; GPT-4 is costlier per call and slower. Scalability: DistilBERT scales easily to thousands of reviews at low cost; GPT-4 scales but at higher cost. Recommendation: use fine-tuned DistilBERT for the bulk and escalate low-confidence or complex reviews to GPT-4 with an optimised prompt, balancing cost and accuracy.
+@@ 26
+Sentiment analysis is the NLP task of identifying the opinion or emotion in text (positive, negative, neutral). With LLMs like GPT-4 it has become essential because businesses and researchers can process huge volumes of reviews, tweets and feedback quickly and with good understanding of context, to monitor brand reputation, generate insights, track market trends and improve products. LLMs have transformed it: they understand context, sarcasm and mixed opinions better than keyword methods, can give explanations, work across domains with prompts alone (no retraining), generate insights from open-ended feedback, support real-time brand monitoring, and help predict market trends from social media sentiment.
+@@ 27
+Consistency: a fixed instruction and output format gives the same style of answer every time (example: always return one of Positive/Negative/Neutral). Accuracy: clear instructions, examples and guidance on mixed sentiment reduce misclassification (example: telling the model how to handle "great design, bad battery"). Efficiency: a precise prompt avoids long, unneeded prose, saving tokens, time and cost. Scalability: a structured output (JSON) can be parsed automatically across thousands of reviews. Consequences of neglect at scale: inconsistent outputs break pipelines; low accuracy gives wrong business decisions; inefficient prompts inflate cost and latency; unscalable output needs manual cleanup.
+@@ 28
+Poor prompt ("Is this text positive or negative?"): no clarity on output format, no examples, no guidance on mixed sentiment, so the answer is vague prose that differs run to run. Optimised prompt: gives a role ("You are a sentiment analysis expert"), clear instructions, labelled examples, an explicit output format (JSON with sentiment, confidence, explanation) and says how to handle mixed sentiment. Result: structured, consistent, machine-readable output. Shortcomings and fixes: lack of clarity → clear instructions and defined labels; insufficient examples → few-shot examples that show the pattern; no guidance on mixed sentiments → explicit Mixed label rule; unstructured output → defined JSON format that is parseable.
+@@ 29
+Sarcasm/irony: the words are positive ("great", "amazing") but the intended meaning is negative, so a model that reads surface words misclassifies it. Context-specific sentiment: the same word means different things in different domains ("unpredictable" is positive for a thriller, negative for a car's steering). They are hard because the meaning depends on tone, world knowledge and context beyond the literal words. Examples: sarcasm ("Oh great, another Monday") and domain context ("The plot was unpredictable" is positive for a movie, "unpredictable steering" is negative). Even advanced LLMs struggle because intent depends on tone, culture and background knowledge that text may not show. Improvements: few-shot examples with sarcasm, domain-specific fine-tuning or retrieval of domain context, asking for reasoning before the label, and human review for low-confidence cases.
+@@ 30
+```python
+!pip install transformers torch
+from transformers import pipeline
+
+classifier = pipeline("sentiment-analysis",
+                      model="distilbert-base-uncased-finetuned-sst-2-english")
+
+def analyze_sentiment(text):
+    result = classifier(text)[0]
+    label, score = result["label"], result["score"]
+    return {
+        "sentiment": label,
+        "confidence": round(score, 4),
+        "explanation": f"The text is classified as {label} with {score:.0%} confidence."
+    }
+
+print(analyze_sentiment("The phone design is great, but the battery drains too quickly."))
+```
+The pipeline loads the pretrained model and tokenizer; the function takes the top label and score and wraps them with an explanation into a JSON-like dictionary. Trace: the pipeline tokenises the sentence and DistilBERT outputs a label (POSITIVE or NEGATIVE) with a probability. DistilBERT-SST-2 is binary and has no neutral class, so for this mixed sentence it will pick one side, probably NEGATIVE with moderate-to-high confidence (for example about 0.99 is typical; the exact score depends on the model), because the final clause "drains too quickly" is strongly negative. Expected output: {"sentiment": "NEGATIVE", "confidence": 0.99 (approx.), "explanation": "The text is classified as NEGATIVE with about 99% confidence."}. This shows the limitation with mixed sentiment. DistilBERT is a distilled (smaller, faster) version of BERT, about 40% smaller and 60% faster while keeping most of BERT's accuracy; fine-tuned on SST-2 it is accurate for sentiment, runs on a CPU, is cheap and gives consistent results, unlike a full LLM which is slower and costlier per call. Compared with a full LLM, it needs far less memory and compute and gives fast, deterministic answers, though with less nuance.

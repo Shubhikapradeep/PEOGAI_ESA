@@ -1,0 +1,125 @@
+@@ 1
+An LLM is stateless: each API call is independent, and the model keeps no record of earlier calls. A chatbot appears to remember because the application stores the conversation and sends the history back with each new message; the model is "really re-reading the history" every time and answering with all of it in the prompt. If the history is not resent, it forgets.
+@@ 2
+Cause: the bot has no memory, so "what about clothing?" arrives without the earlier "I'm travelling to Goa", and the model cannot tell what "what about" refers to. With memory the earlier message is added to the prompt, so the model knows the trip is to Goa and can answer with clothing suitable for Goa's weather.
+@@ 3
+Every memory system does two operations in a chain run. Read: before the core logic runs, memory loads the stored history (or state) and adds it to the chain input, so the prompt contains past context. Write: after the core logic runs, the new input and output are saved to memory so the next run can read them.
+@@ 4
+In-memory chat history is fastest and simplest but is lost when the program stops (lifetime = one process), so it suits demos and prototypes. Database-backed history (for example MongoDB) is slower (a network call) but persistent across restarts and shared by many servers, so it suits production. Demo: in-memory. Production chatbot: database-backed.
+@@ 5
+```python
+from langchain_mongodb import MongoDBChatMessageHistory
+h = MongoDBChatMessageHistory(connection_string=uri, session_id="s1",
+        database_name="chat", collection_name="history")
+h.add_user_message("Hi, I'm James")
+h.add_ai_message("Hello James!")
+print(h.messages)
+```
+.messages returns a list of message objects (HumanMessage and AIMessage), in order, for that session.
+@@ 6
+```python
+from langchain.memory import ConversationBufferMemory
+m = ConversationBufferMemory()
+m.save_context({"input": "Hi, I'm James"}, {"output": "Hello James!"})
+print(m.load_memory_variables({}))
+# {'history': "Human: Hi, I'm James\nAI: Hello James!"}
+```
+The returned dictionary has the key "history" (the memory key) and a string value (or a list of messages if return_messages=True).
+@@ 7
+The session_id is the key under which messages are stored in the database. After the restart the user comes back with the same session_id, the app loads that session's messages and the conversation resumes. If two users shared one session_id, their messages would be mixed in one history, so each would see the other's conversation (a privacy and correctness bug).
+@@ 8
+Every memory system decides (1) how state is stored (a list of messages, summaries, a vector store, a database) and (2) how it is queried. Basic: return the last few messages; simple and cheap but ignores relevance. Nuanced: return a summary or the most relevant past messages; better use of context but needs more computation. Advanced: use extracted knowledge such as entity memory or knowledge graphs, returning only facts about what is being discussed; most precise but most complex and costly to maintain.
+@@ 9
+The advanced level is most suitable: entity-based memory. It extracts entities (such as Project Alpha) from the conversation and stores facts about each (status, owner, deadline). For "Update on Project Alpha?" it looks up only Alpha's facts and sends those to the LLM instead of all ten projects' chatter, saving tokens and avoiding confusion. Added complexity: an extra LLM step to extract and update entity facts, plus storage and lookup logic.
+@@ 10
+```python
+from operator import itemgetter
+from langchain.memory import ConversationBufferMemory
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_core.runnables import RunnableLambda
+from langchain_openai import ChatOpenAI
+
+memory = ConversationBufferMemory(return_messages=True)
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "You are a helpful assistant."),
+    MessagesPlaceholder("history"),
+    ("human", "{input}")])
+load = RunnableLambda(memory.load_memory_variables) | itemgetter("history")
+chain = {"input": itemgetter("input"), "history": load} | prompt | ChatOpenAI()
+inp = {"input": "Hi, I'm James"}
+out = chain.invoke(inp)
+memory.save_context(inp, {"output": out.content})   # manual write step
+```
+@@ 11
+Chat models take a list of message objects, not one string. With return_messages=True the memory returns messages, which MessagesPlaceholder can insert into the prompt; without it you get a plain string that does not fit a placeholder. SystemMessage sets behaviour and rules, HumanMessage is the user's turn, and AIMessage is the model's earlier reply. variable_name must match the memory key "history" because the placeholder looks up that key in the chain input to fill the messages; a mismatch means the history is not inserted.
+@@ 12
+(a) In an LCEL chain memory is not automatic: the chain reads memory but nothing writes to it, and since save_context is never called the memory stays empty, so the second call has no record of "Hello James!". (b) AgentExecutor (or ConversationChain) handles the write step itself, saving each input and output to the attached memory after each run. (c) Fix: after each call run memory.save_context({"input": user_text}, {"output": response.content}) (or wrap the chain in RunnableWithMessageHistory).
+@@ 13
+(a) Prompt change: add MessagesPlaceholder("history") (before the human input) and keep MessagesPlaceholder("agent_scratchpad") at the end. (b) AgentExecutor change: pass memory=memory (a ConversationBufferMemory(memory_key="history", return_messages=True)).
+```python
+memory = ConversationBufferMemory(memory_key="history", return_messages=True)
+agent_executor = AgentExecutor(agent=agent, tools=tools, memory=memory, verbose=True)
+```
+agent_scratchpad holds the agent's intermediate steps in the current run (thoughts, tool calls and observations) and is cleared when the run ends. history holds the earlier conversation turns and persists across runs.
+@@ 14
+(1) Context length: it stores everything, so a long chat eventually exceeds the context window and gets expensive (a 100-turn support chat). (2) Relevance: old irrelevant turns are sent along with relevant ones, adding noise (a chat about food then a tax question still carries the food talk). (3) No summarisation: it keeps raw text, not a condensed form (an hour of chat is not shrunk to a few key facts). The four memory types offered: ConversationBufferWindowMemory, ConversationSummaryMemory, ConversationSummaryBufferMemory and ConversationTokenBufferMemory.
+@@ 15
+| Type | Idea | Good use | Weakness |
+|---|---|---|---|
+| BufferWindow (k) | keep only the last k exchanges | short, recent-context chats | forgets anything older than k |
+| Summary | LLM keeps a running summary instead of raw text | long chats needing the gist | extra LLM cost; loses detail |
+| SummaryBuffer | recent turns kept raw; older turns summarised once a token limit is crossed | long chats needing recent detail and old gist | needs an LLM and tuning; more complex |
+| TokenBuffer | keep recent messages up to max_token_limit tokens | strict token or cost budgets | cuts old messages abruptly, may split context |
+@@ 16
+```python
+from langchain.memory import ConversationBufferWindowMemory, ConversationTokenBufferMemory
+m = ConversationBufferWindowMemory(k=1)
+m.save_context({"input": "Hi"}, {"output": "Hello"})
+print(m.load_memory_variables({}))   # shows exchange 1
+m.save_context({"input": "I'm James"}, {"output": "Hi James"})
+print(m.load_memory_variables({}))   # only exchange 2; exchange 1 dropped
+t = ConversationTokenBufferMemory(llm=llm, max_token_limit=50)
+```
+k = number of most recent exchanges kept. llm = the model whose tokenizer counts tokens (and for summary types writes the summary). max_token_limit = the maximum tokens of history kept; older messages are dropped when exceeded.
+@@ 17
+(a) ConversationBufferMemory stores all 50+ turns, so the prompt grows large, costs more, may exceed the context window, and early plan details are lost or buried. (b) ConversationSummaryBufferMemory: it keeps the recent turns verbatim (the current complaint) while older turns (plan details) are condensed into a summary, so both are available. (c) When the raw history exceeds max_token_limit the oldest messages are removed from the buffer and passed to the LLM, which folds them into the running summary. (d) Cost: extra LLM calls to summarise, plus some loss of fine detail in the summary.
+@@ 18
+| | Window | Token |
+|---|---|---|
+| Limit type | number of exchanges (k) | number of tokens (max_token_limit) |
+| Precision | imprecise: exchanges vary in length | precise control of prompt size |
+| Old messages | dropped when beyond k | dropped when over the token limit |
+| Parameter | k | max_token_limit (and llm for counting) |
+With a per-token bill and a strict 2,000-token budget, choose Token memory: it caps the history in tokens exactly, so the prompt cannot overshoot the budget, whereas k exchanges could be very long.
+@@ 19
+```python
+from langchain_mongodb import MongoDBChatMessageHistory
+from langchain.memory import ConversationBufferMemory
+hist = MongoDBChatMessageHistory(connection_string=uri, session_id="user42",
+          database_name="chat", collection_name="history")            # (a)
+memory = ConversationBufferMemory(chat_memory=hist, return_messages=True)   # (b)
+# (c) one chain call using it
+inp = {"input": "What's my name?"}
+out = chain.invoke(inp)
+memory.save_context(inp, {"output": out.content})
+```
+(d) To resume the chat, the connection (database), database_name, collection_name and especially session_id must stay the same between runs; the stored messages are found by that session_id.
+@@ 20
+(a) Architecture: user input → prompt (system message + MessagesPlaceholder("history") + human input + agent_scratchpad) → OpenAI-functions agent (LLM) → tool call with several arguments → tool result → LLM → answer; AgentExecutor loops and writes input and output to memory. (b)
+```python
+from langchain.agents import AgentExecutor, create_openai_functions_agent
+from langchain.memory import ConversationBufferMemory
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_core.tools import StructuredTool
+tool = StructuredTool.from_function(func=area, name="area",
+        description="Area of a rectangle", args_schema=AreaInput)  # multi-parameter tool
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "You are a maths tutor. Always show your working."),  # custom system message
+    MessagesPlaceholder("history"),
+    ("human", "{input}"),
+    MessagesPlaceholder("agent_scratchpad")])
+memory = ConversationBufferMemory(memory_key="history", return_messages=True)
+agent = create_openai_functions_agent(llm, [tool], prompt)
+ex = AgentExecutor(agent=agent, tools=[tool], memory=memory, verbose=True)
+```
+(c) On each run AgentExecutor reads the history from memory into the "history" placeholder before calling the agent, and writes the new human input and AI output back after the run finishes; agent_scratchpad is per run and not stored. (d) For production use database-backed history (for example MongoDB with a session_id) with ConversationSummaryBufferMemory or a token buffer: it survives restarts, supports many users, and keeps the prompt within the token budget.

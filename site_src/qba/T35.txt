@@ -1,0 +1,167 @@
+@@ 1
+Document loaders are LangChain utilities that import data from external sources (files, web, apps, databases) and convert it into standardised Document objects: the first step of a RAG pipeline. Each Document has page_content (the text) and metadata (a dictionary with details such as source, page number). Example: Document(page_content="Introduction to RAG...", metadata={"source": "manual.pdf", "page": 0}).
+@@ 2
+.load() reads the whole source and returns a list of Documents in memory. .lazy_load() returns an iterator that yields Documents one at a time. Prefer lazy_load for very large files or many documents to save memory and start processing early.
+@@ 3
+File-based: PyPDFLoader, TextLoader, CSVLoader, JSONLoader (local files). Web-based: WebBaseLoader, RecursiveUrlLoader (web pages). Productivity tools: Google Drive, Notion, Slack loaders. APIs & databases: SQL database loaders, API-based loaders (for example Wikipedia, ArXiv).
+@@ 4
+All loaders inherit from BaseLoader, which defines the common load() and lazy_load() interface. Developers can swap one loader for another without changing the rest of the pipeline, giving consistency and easy extension in RAG pipelines.
+@@ 5
+Data Sources → Document Loader (imports data) → Standardised Document (page_content + metadata) → Text Splitter (chunks) → Embeddings (vectors) → Vector Store (indexes) → Retriever (finds relevant chunks) → LLM (generates with context) → Answer. Loaders come first because every later stage needs data in a uniform Document format.
+@@ 6
+```python
+from langchain_community.document_loaders import PyPDFLoader
+loader = PyPDFLoader("file.pdf")
+docs = loader.load()
+for d in docs:
+    print(d.page_content[:10], d.metadata)
+```
+@@ 7
+```python
+from langchain_community.document_loaders import PyMuPDFLoader
+loader = PyMuPDFLoader("file.pdf")
+docs = loader.load()
+```
+PyMuPDFLoader uses the PyMuPDF library, which is generally faster and extracts richer metadata and layout; PyPDFLoader uses pypdf (pure Python, lighter to install).
+@@ 8
+```python
+from langchain_community.document_loaders import TextLoader
+docs = TextLoader("notes.txt").load()
+print(docs[0].page_content[:50], docs[0].metadata)
+```
+TextLoader reads the whole .txt file into one Document, with metadata {'source': 'notes.txt'}.
+@@ 9
+```python
+from langchain_community.document_loaders import CSVLoader
+docs = CSVLoader("data.csv").load()
+```
+Each row becomes a Document whose page_content contains the row's column: value pairs (for example "name: Alice\nage: 30"), and metadata includes source and row number.
+@@ 10
+```python
+from langchain_community.document_loaders import JSONLoader
+loader = JSONLoader(file_path="productcatalog.json", jq_schema=".[]", text_content=False)
+docs = loader.load()
+```
+jq_schema is a jq expression selecting which part of the JSON becomes documents; ".[]" iterates over every item of a top-level array, so each product is one Document. text_content=False allows the selected values to be objects (dicts) rather than plain strings.
+@@ 11
+Document loaders are LangChain utilities that import data from external sources (files, web, apps, databases) and convert it into standardised Document objects: the first step of a RAG pipeline. Each Document has page_content (the text) and metadata (a dictionary with details such as source, page number). Example: Document(page_content="Introduction to RAG...", metadata={"source": "manual.pdf", "page": 0}). All loaders inherit from BaseLoader, which defines the common load() and lazy_load() interface. Developers can swap one loader for another without changing the rest of the pipeline, giving consistency and easy extension in RAG pipelines.
+@@ 12
+Unified data access: one interface for many sources. Automated ingestion: load data without manual copying. Foundation for RAG: documents feed the splitter and embeddings. Metadata retention: source and page info kept for citations. Scalability: handle many documents (lazy loading). Seamless integration: Documents plug into other LangChain components.
+@@ 13
+Data Sources → Document Loader (imports data) → Standardised Document (page_content + metadata) → Text Splitter (chunks) → Embeddings (vectors) → Vector Store (indexes) → Retriever (finds relevant chunks) → LLM (generates with context) → Answer. Loaders come first because every later stage needs data in a uniform Document format. Roles: splitter makes chunks; embeddings convert chunks to vectors; vector store indexes them; retriever finds relevant chunks; LLM writes the answer.
+@@ 14
+File-based: PyPDFLoader, TextLoader, CSVLoader, JSONLoader (local files). Web-based: WebBaseLoader, RecursiveUrlLoader (web pages). Productivity tools: Google Drive, Notion, Slack loaders. APIs & databases: SQL database loaders, API-based loaders (for example Wikipedia, ArXiv). Use cases: file-based for company manuals; web-based for scraping documentation; productivity tools for team knowledge in Notion or Drive; APIs and databases for live or structured data.
+@@ 15
+```python
+from langchain_community.document_loaders import PyPDFLoader
+loader = PyPDFLoader("file.pdf")
+docs = loader.load()
+for d in docs:
+    print(d.page_content[:10], d.metadata)
+```
+Metadata fields typically include producer, creator, creationdate, moddate (PDF info), source (file path), total_pages, page (zero-based page number) and page_label.
+@@ 16
+PyPDFLoader (pypdf): pure Python, simple install, good for basic text. PyMuPDFLoader (PyMuPDF/fitz): faster, handles complex layouts better and gives richer metadata, but needs the PyMuPDF package. Code:
+```python
+from langchain_community.document_loaders import PyPDFLoader
+loader = PyPDFLoader("file.pdf")
+docs = loader.load()
+for d in docs:
+    print(d.page_content[:10], d.metadata)
+```
+```python
+from langchain_community.document_loaders import PyMuPDFLoader
+loader = PyMuPDFLoader("file.pdf")
+docs = loader.load()
+```
+@@ 17
+TextLoader creates one Document for the whole file; CSVLoader creates one Document per row.
+```python
+TextLoader("a.txt").load()   # 1 document
+CSVLoader("a.csv").load()     # N documents, one per row
+```
+@@ 18
+```python
+from langchain_community.document_loaders import JSONLoader
+loader = JSONLoader(file_path="productcatalog.json", jq_schema=".[]", text_content=False)
+docs = loader.load()
+```
+jq_schema is a jq expression selecting which part of the JSON becomes documents; ".[]" iterates over every item of a top-level array, so each product is one Document. text_content=False allows the selected values to be objects (dicts) rather than plain strings.
+@@ 19
+CSVLoader: one Document per row; page_content has "column: value" lines; metadata has source and row. JSONLoader: one Document per item selected by jq_schema; page_content is the selected value; metadata has source and sequence number (seq_num). Choose CSV for flat tabular data and JSON for nested or hierarchical records, where jq lets you select the fields you need.
+@@ 20
+Multi-source: PDF manual → PyPDFLoader; CSV of FAQs → CSVLoader; JSON catalog → JSONLoader. All return Document objects, so they are combined into one list (docs = pdf_docs + csv_docs + json_docs), split with a text splitter, embedded and stored in one vector store, which the retriever queries.
+@@ 21
+Document loaders are LangChain utilities that import data from external sources (files, web, apps, databases) and convert it into standardised Document objects: the first step of a RAG pipeline. Each Document has page_content (the text) and metadata (a dictionary with details such as source, page number). Example: Document(page_content="Introduction to RAG...", metadata={"source": "manual.pdf", "page": 0}). .load() reads the whole source and returns a list of Documents in memory. .lazy_load() returns an iterator that yields Documents one at a time. Prefer lazy_load for very large files or many documents to save memory and start processing early. Significance of BaseLoader: a consistent interface for all loaders.
+@@ 22
+Unified data access: one interface for many sources. Automated ingestion: load data without manual copying. Foundation for RAG: documents feed the splitter and embeddings. Metadata retention: source and page info kept for citations. Scalability: handle many documents (lazy loading). Seamless integration: Documents plug into other LangChain components. Each solves a problem: without loaders, each source needs custom code, text and metadata are lost, and the pipeline cannot scale.
+@@ 23
+Data Sources → Document Loader (imports data) → Standardised Document (page_content + metadata) → Text Splitter (chunks) → Embeddings (vectors) → Vector Store (indexes) → Retriever (finds relevant chunks) → LLM (generates with context) → Answer. Loaders come first because every later stage needs data in a uniform Document format. Transformations: raw data → Documents → chunks → vectors → index → retrieved chunks → prompt → answer.
+@@ 24
+File-based: PyPDFLoader, TextLoader, CSVLoader, JSONLoader (local files). Web-based: WebBaseLoader, RecursiveUrlLoader (web pages). Productivity tools: Google Drive, Notion, Slack loaders. APIs & databases: SQL database loaders, API-based loaders (for example Wikipedia, ArXiv). Challenges: file-based: scanned PDFs need OCR; web-based: dynamic pages and changing HTML; productivity tools: authentication and rate limits; APIs and databases: schema differences and credentials.
+@@ 25
+```python
+from langchain_community.document_loaders import PyPDFLoader
+loader = PyPDFLoader("file.pdf")
+docs = loader.load()
+for d in docs:
+    print(d.page_content[:10], d.metadata)
+```
+```python
+from langchain_community.document_loaders import PyMuPDFLoader
+loader = PyMuPDFLoader("file.pdf")
+docs = loader.load()
+```
+PyMuPDFLoader uses the PyMuPDF library, which is generally faster and extracts richer metadata and layout; PyPDFLoader uses pypdf (pure Python, lighter to install). Comparison: PyMuPDFLoader is typically faster and better for large, complex manuals; PyPDFLoader is lighter and simple.
+@@ 26
+TextLoader: one Document for the file. CSVLoader: one Document per row. JSONLoader: one Document per item selected by jq_schema.
+```python
+from langchain_community.document_loaders import TextLoader
+docs = TextLoader("notes.txt").load()
+print(docs[0].page_content[:50], docs[0].metadata)
+```
+TextLoader reads the whole .txt file into one Document, with metadata {'source': 'notes.txt'}.
+```python
+from langchain_community.document_loaders import CSVLoader
+docs = CSVLoader("data.csv").load()
+```
+Each row becomes a Document whose page_content contains the row's column: value pairs (for example "name: Alice\nage: 30"), and metadata includes source and row number.
+```python
+from langchain_community.document_loaders import JSONLoader
+loader = JSONLoader(file_path="productcatalog.json", jq_schema=".[]", text_content=False)
+docs = loader.load()
+```
+jq_schema is a jq expression selecting which part of the JSON becomes documents; ".[]" iterates over every item of a top-level array, so each product is one Document. text_content=False allows the selected values to be objects (dicts) rather than plain strings.
+@@ 27
+(a) pip install jq langchain-community; from langchain_community.document_loaders import JSONLoader. (b)
+```python
+from langchain_community.document_loaders import JSONLoader
+loader = JSONLoader(file_path="productcatalog.json", jq_schema=".[]", text_content=False)
+docs = loader.load()
+```
+jq_schema is a jq expression selecting which part of the JSON becomes documents; ".[]" iterates over every item of a top-level array, so each product is one Document. text_content=False allows the selected values to be objects (dicts) rather than plain strings.
+(c) With jq_schema=".[]", each product object in the array becomes one Document, ready for splitting, embedding and retrieval.
+@@ 28
+Multi-source: PDF manual → PyPDFLoader; CSV of FAQs → CSVLoader; JSON catalog → JSONLoader. All return Document objects, so they are combined into one list (docs = pdf_docs + csv_docs + json_docs), split with a text splitter, embedded and stored in one vector store, which the retriever queries.
+```python
+from langchain_community.document_loaders import PyPDFLoader
+loader = PyPDFLoader("file.pdf")
+docs = loader.load()
+for d in docs:
+    print(d.page_content[:10], d.metadata)
+```
+```python
+from langchain_community.document_loaders import CSVLoader
+docs = CSVLoader("data.csv").load()
+```
+Each row becomes a Document whose page_content contains the row's column: value pairs (for example "name: Alice\nage: 30"), and metadata includes source and row number.
+```python
+from langchain_community.document_loaders import JSONLoader
+loader = JSONLoader(file_path="productcatalog.json", jq_schema=".[]", text_content=False)
+docs = loader.load()
+```
+jq_schema is a jq expression selecting which part of the JSON becomes documents; ".[]" iterates over every item of a top-level array, so each product is one Document. text_content=False allows the selected values to be objects (dicts) rather than plain strings.
+@@ 29
+(a) jq_schema is a jq expression that navigates the JSON structure; ".[]" iterates over a top-level array. (b) If the file is {"products": [...]}, ".[]" would iterate the top-level object's values (the whole list) and not individual products, giving wrong or failing results. (c) Fix: jq_schema=".products[]" to iterate over the products array. Always check the JSON structure first.
+@@ 30
+Metadata such as producer, creator, creationdate, moddate, source, total_pages, page and page_label is kept with each page. Retaining it lets a RAG answer cite the source file and exact page, supports filtering (by date or document) and traceability. (a) It allows exact citations ("page 12 of manual.pdf"), filtering and auditing. (b) Because the metadata stays attached through splitting and retrieval, the final answer can show where each fact came from.

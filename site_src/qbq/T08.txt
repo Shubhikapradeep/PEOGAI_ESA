@@ -1,0 +1,20 @@
+1	4 marks	A Four common problems motivate DSPy: endless hand-tweaking of a giant prompt, a tuned prompt breaking when the model changes, brittle multi - step pipelines, and the wish to describe what you want rather than how to ask. For each, explain the problem and how DSPy responds.
+2	4 marks	Write a Signature called Keywords that takes a text and returns exactly three keywords, create a Predict module, and print the result for a sample sentence.
+3	4 marks	A student defines the Sentiment signature with an output field named sentiment, but prints result.label and gets an error. Explain the cause and fix it.
+4	4 marks	Match each need to a DSPy building block: (a) describe the task’s inputs and outputs; (b) decide whether to think step by step; (c) supply labeled examples; (d) judge whether an answer is correct.
+5	4 marks	How does dspy.ChainOfThought differ from dspy.Predict, and what stays the same?
+6	4 marks	Write a MathGenius-style Signature whose solution must not exceed 3 lines or 20 words. What is the role of desc?
+7	4 marks	What does dspy.configure(lm=lm) do, and why might a team use a local small model through Ollama?
+1	6 marks	A query Two engineers build a sentiment tool. Priya hand-writes and tunes a long prompt; Arun writes a DSPy Signature and compiles it. Both are then told to switch to a different model. Compare what each must do and why.
+2	6 marks	Write a ChainOfThought program that solves logic word problems with a short final answer, and print both the reasoning and the answer. Explain which part is generated automatically.
+3	6 marks	A Design a metric for the MathGenius program and test it mentally on three cases: (i) expected “45 mph”, predicted “The speed is 45 mph”; (ii) expected “96”, predicted “98”; (iii) expected “30”, predicted “30.”.
+4	6 marks	Describe the workflow of a DSPy optimization run by placing the five building blocks in the order they are used and saying what each contributes.
+5	6 marks	Write code that measures how many trainset examples the program answers correctly according to the metric, before optimization, and explain how this relates to what the optimizer does.
+6	6 marks	After switching from Predict to ChainOfThought, a developer finds the final solutions are now long and chatty. Diagnose and fix it without touching any prompt text.
+7	6 marks	If DSPy writes the prompt for you, why is dspy.inspect_history important? Give three uses.
+1	8 marks	Build a DSPy program that extracts the product category (electronics, clothing, or grocery) from a product title. Provide the Signature, a module, a three-example trainset, a metric, compile with BootstrapFewShot, and show how to inspect the prompt.
+2	8 marks	A team compiles a program with only three examples and a metric that returns True for every prediction. Predict what happens and propose improvements, using what you know about how the DSPy compiler works.
+3	8 marks	Compare manual prompt engineering with DSPy programming along four dimensions: effort, response to a model change, transparency, and data requirements.
+4	8 marks	A Find all the errors in this program and rewrite it correctly. import dspy class Translate(dspy.Signature): '''Translate English to French''' english = dspy.OutputField() french = dspy.OutputField() t = dspy.Predict(Translate()) print(t("Hello").french)
+5	8 marks	A school has a hand-written prompt on a paid external API for grading short math answers. They want to move to a local model and to DSPy. Outline a migration plan with code for the first two steps and say what they must prepare for optimization
+6	8 marks	Explain the data flow of optimizer.compile(solve, trainset=trainset) and show how the returned program is used on new input. Why can the same Signature produce different prompts before and after compiling.
