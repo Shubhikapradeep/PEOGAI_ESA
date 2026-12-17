@@ -226,3 +226,16 @@ main pre code{display:block;background:none;border:0;padding:0;font-size:inherit
 .qans b.ld{color:var(--c,var(--u1))}
 .qans pre{max-width:100%}
 .qtopic>summary{font-size:16px}
+/* revised ticks and reading controls */
+.rv{display:inline-flex;align-items:center;gap:5px;margin-right:8px;padding:2px 8px;border:1px solid var(--line);border-radius:999px;font:500 11.5px var(--f-display);color:var(--muted);cursor:pointer;vertical-align:1px;background:var(--surface2)}
+.rv input{accent-color:#34d399;width:14px;height:14px;margin:0}
+.qitem.done>summary{opacity:.6}
+.qitem.done .rv{color:#34d399;border-color:#34d399}
+.qitem.done{border-left-color:#34d399}
+.hidedone .qitem.done{display:none}
+.qans{font-size:var(--qfs,15.5px)}
+.qtools .fs{display:inline-flex;gap:2px;padding:2px}
+.qtools .fs button{background:none;border:0;color:inherit;font:inherit;padding:3px 9px;cursor:pointer;border-radius:999px}
+.qtools .fs button:hover{background:var(--line)}
+.qtools label.pill{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.qprog{margin-left:auto;font:600 13px var(--f-display);color:#34d399}

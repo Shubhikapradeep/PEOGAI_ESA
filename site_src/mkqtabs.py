@@ -96,10 +96,13 @@ def TOOLS(p):
     tab={'qc':'qbclaude','qt':'qtop'}[p]
     return ('<div class="qtools"><span class="muted">Jump to</span>'+''.join(f'<a class="pill" href="#{tab}" data-jump="{p}-u{u}">Unit {u}</a>' for u in '1234')+
       '<button type="button" class="pill" onclick="this.closest(\'.tabpage\').querySelectorAll(\'details\').forEach(d=>d.open=true)">Open all</button>'
-      '<button type="button" class="pill" onclick="this.closest(\'.tabpage\').querySelectorAll(\'details\').forEach(d=>d.open=false)">Close all</button></div>')
+      '<button type="button" class="pill" onclick="this.closest(\'.tabpage\').querySelectorAll(\'details\').forEach(d=>d.open=false)">Close all</button>'
+      '<label class="pill"><input type="checkbox" class="hdone"> Hide revised</label>'
+      '<span class="pill fs"><button type="button" data-fs="-1" aria-label="Smaller text">A−</button><button type="button" data-fs="1" aria-label="Larger text">A+</button></span>'
+      '<span class="qprog"></span></div>')
 # ---------- tab 2: QB with Claude answers ----------
-def item(q,tag=''):
-    return (f'<details class="qitem"><summary><span class="mk m{q["marks"]}">{q["marks"]}m</span>{tag} {qhtml(q["q"])}</summary>'
+def item(q,tag='',ti=0):
+    return (f'<details class="qitem"><summary><label class="rv" title="Mark as revised"><input type="checkbox" class="rvc" data-k="q{ti}.{q["pos"]}"><span>Revised</span></label><span class="mk m{q["marks"]}">{q["marks"]}m</span>{tag} {qhtml(q["q"])}</summary>'
             f'<div class="qans">{render(q["a"])}</div></details>')
 n_all=sum(len(t['items']) for t in TOP)
 o=[f'<div class="hero"><div class="eyebrow">Exam tools</div><h1>QB with Claude answers</h1><p><b>{n_all} practice questions</b> (4, 6 and 8 marks) from the PES course question bank. The PDF gives questions only, so every answer here was <b>written by Claude</b> from the slide content and standard references. They are study answers, not faculty-approved model answers: cross-check numbers and code, and add slide-specific wording where your lecturer used it.</p>'
@@ -112,7 +115,7 @@ for u in '1234':
         cur=None
         for q in t['items']:
             if q['marks']!=cur: cur=q['marks']; o.append(f'<h4>{cur} marks</h4>')
-            o.append(item(q))
+            o.append(item(q,ti=t['i']))
         o.append('</details>')
     o.append('</section>')
 open('../site/t_qbclaude.html','w').write('\n'.join(o))
@@ -152,7 +155,7 @@ for u in '1234':
         if t['i']!=cur:
             if cur is not None: o.append('</details>')
             cur=t['i']; o.append(f'<details class="qtopic card" open><summary><b>{E(t["name"])}</b></summary>')
-        o.append(item(q))
+        o.append(item(q,ti=t['i']))
     if cur is not None: o.append('</details>')
     o.append('</section>')
 open('../site/t_qtop.html','w').write('\n'.join(o))
