@@ -115,6 +115,12 @@ _M={0:['indexchoice','hnsw'],1:['embspace'],2:['embspace'],3:['rag'],4:['rag'],5
 120:['icl'],122:['lcparts'],123:['lcparts'],124:['lcparts'],125:['parserflow'],126:['parserflow'],127:['parserflow'],128:['qplan'],129:['qplan'],130:['qplan'],
 131:['loaders'],132:['loaders'],133:['loaders'],134:['chunktrade'],135:['slide'],136:['chunktrade'],137:['chains','lcel'],138:['chains'],139:['chains']}
 _U={'indexchoice':3,'hnsw':3,'embspace':1,'rag':3,'hybrid':3,'retevo':3,'memory':3,'react':3,'hotpot':3,'plan':3,'ladder':1,'optloop':3,'dspy':3,'adal':3,'textgrad':3,'diffusion':4,'sd':4,'video':4,'mj':4,'inpaint':4,'controlnet':4,'promptedit':4,'gan':4,'blog':4,'textpipe':1,'tempbars':1,'tokpipe':1,'sparsedense':1,'cbow':1,'bertin':1,'transformer':1,'attnwin':1,'attnarrows':1,'decgen':1,'archs':1,'gptarch':1,'icl':1,'parserflow':2,'chunktypes':2,'slide':2,'chunktrade':2,'ground':2,'lcparts':2,'qplan':3,'loaders':2,'chains':2,'lcel':2}
+
+_S={(1,15):['embpipe'],(2,16):['ragdeck'],(3,20):['legalrag'],(4,20):['memagent'],(5,20):['supportagent'],(6,11):['totree'],(6,20):['babymon'],(7,8):['optlabel'],(10,8):['textgrad'],(11,15):['corgi','diffusion'],(12,15):['vidspace','video'],(13,16):['mjcanvas'],(15,15):['ganfull'],(16,15):['blog8'],(21,26):['transformer','tfarch'],(21,22):['attnarrows']}
+_U.update({'embpipe':3,'ragdeck':2,'legalrag':3,'memagent':3,'supportagent':3,'totree':3,'babymon':3,'optlabel':3,'corgi':4,'vidspace':4,'mjcanvas':4,'ganfull':4,'blog8':4,'tfarch':1})
+_K0={(d['ti'],d['pos']):d['k'] for d in json.load(open('top_full.json'))}
+def dgsel(ti,pos):
+    return _S.get((ti,pos)) or (_M.get(_K0[(ti,pos)]) if (ti,pos) in _K0 else None)
 DGMAP={}
 def dgfig(ids):
     return ''.join(f'<figure class="diagram" data-dg="{d}" style="--c:var(--u{_U[d]})"></figure>' for d in ids)
@@ -132,7 +138,7 @@ for u in '1234':
         cur=None
         for q in t['items']:
             if q['marks']!=cur: cur=q['marks']; o.append(f'<h4>{cur} marks</h4>')
-            o.append(item(q,ti=t['i']))
+            o.append(item(q,ti=t['i'],dg=dgsel(t['i'],q['pos'])))
         o.append('</details>')
     o.append('</section>')
 open('../site/t_qbclaude.html','w').write('\n'.join(o))
@@ -173,10 +179,11 @@ for u in '1234':
         if t['i']!=cur:
             if cur is not None: o.append('</details>')
             cur=t['i']; o.append(f'<details class="qtopic card" open><summary><b>{E(t["name"])}</b></summary>')
-        o.append(item(q,ti=t['i'],dg=_M.get(_K[(t['i'],q['pos'])])))
+        o.append(item(q,ti=t['i'],dg=dgsel(t['i'],q['pos'])))
     if cur is not None: o.append('</details>')
     o.append('</section>')
 open('../site/t_qtop.html','w').write('\n'.join(o))
 json.dump([[t['i'],q['pos'],q['marks']] for t,q in picked],open('top_picks.json','w'))
 print('done',n_all)
 json.dump([{'k':n,'ti':t['i'],'pos':q['pos'],'m':q['marks'],'topic':t['name'],'q':re.sub(r'\s+',' ',q['q'])} for n,(t,q) in enumerate(picked)],open('top_full.json','w'),indent=0)
+json.dump([{'ti':t['i'],'pos':q['pos'],'m':q['marks'],'topic':t['name'],'q':re.sub(r'\s+',' ',q['q'])} for t in TOP for q in t['items']],open('all_q.json','w'))
