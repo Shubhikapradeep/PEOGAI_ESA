@@ -5,15 +5,47 @@ E=lambda s:html.escape(s,quote=False)
 QB=parse_qb()
 name_clean=lambda n:re.sub(r'^\d+\s*\.?\s*','',n).replace('_',' ').strip()
 def qhtml(q):
-    t=fx(q); t=re.sub(r'\n\s*','\n',t)
-    return E(t).replace('\n','<br>')
+    t=fx(q); t=re.sub(r'\n\s*',' ',t)
+    t=re.sub(r'\s+',' ',t)
+    parts=re.split(r'\s+[•·]\s+',t)
+    head=parts[0]; bl=parts[1:]; tail=''
+    if bl:
+        mm=re.search(r'\s(Question:|Answer the following:|Explain:)\s',bl[-1])
+        if mm: tail=bl[-1][mm.start():].strip(); bl[-1]=bl[-1][:mm.start()]
+    m=re.search(r'\s(Question:|Answer the following:|Explain:)\s',head)
+    h=E(head)
+    h=re.sub(r'\s(Question:|Answer the following:)\s',r' <br><b>\1</b> ',h)
+    h=re.sub(r' (\([a-e]\)|[a-e]\)) ',r'<br>\1 ',h) if bl==[] and False else h
+    if bl: h+='<span class="qb">'+''.join('<span class="qbi">'+E(x)+'</span>' for x in bl)+'</span>'
+    if tail: h+='<br><b>'+E(tail)+'</b>'
+    return h
 
 # ---------- answer renderer ----------
+LEAD=r"(?:\([a-f]\)|[a-f]\)|\([ivx]+\)|\(\d\)|[A-Z][A-Za-z\-/&' ]{2,38}:)"
 def rich(t):
     t=E(t)
     t=re.sub(r'`([^`\n]+)`',r'<code>\1</code>',t)
-    t=re.sub(r'(?<=[.?;:)"”]) (?=\(?[b-f]\) )', '<br>', t)
     return t
+def lead(seg):
+    m=re.match(r'^(\([a-f]\)|[a-f]\)|\([ivx]+\)|\(\d\)|[A-Z][A-Za-z\-/&\' ]{2,38}:)\s*(.*)$',seg,flags=re.S)
+    if m: return '<b class="ld">'+rich(m.group(1))+'</b> '+rich(m.group(2))
+    return rich(seg)
+def para(line):
+    segs=re.split(r'(?<=[.;?)"”]) (?='+LEAD+r' )',line)
+    segs=[x for x in segs if x.strip()]
+    nlead=sum(1 for x in segs if re.match(r'^'+LEAD,x))
+    if len(segs)>=3 and nlead>=2:
+        head=''
+        if not re.match(r'^'+LEAD,segs[0]): head='<p>'+rich(segs[0])+'</p>'; segs=segs[1:]
+        return head+'<ul class="parts">'+''.join('<li>'+lead(x)+'</li>' for x in segs)+'</ul>'
+    if len(line)>240:
+        sn=re.split(r'(?<=[.?!]) (?=[A-Z(])',line); g=[];cur=''
+        for x in sn:
+            if cur and len(cur)+len(x)>230: g.append(cur); cur=x
+            else: cur=(cur+' '+x).strip()
+        if cur: g.append(cur)
+        return ''.join('<p>'+rich(x)+'</p>' for x in g)
+    return '<p>'+rich(line)+'</p>'
 def table(lines):
     rows=[[c.strip() for c in l.strip().strip('|').split('|')] for l in lines]
     rows=[r for r in rows if not all(re.fullmatch(r':?-{2,}:?',c) for c in r if c) ]
@@ -28,7 +60,7 @@ def render(text):
         lines=p.split('\n'); buf=[]
         def fl():
             nonlocal buf
-            if buf: out.append(table(buf) if buf[0].lstrip().startswith('|') else '<p>'+rich(' '.join(buf))+'</p>'); buf=[]
+            if buf: out.append(table(buf) if buf[0].lstrip().startswith('|') else para(' '.join(buf))); buf=[]
         tab=False
         for l in lines:
             if not l.strip(): fl(); continue
@@ -36,7 +68,7 @@ def render(text):
             if buf and is_t!=buf[0].lstrip().startswith('|'): fl()
             if is_t: buf.append(l)
             else:
-                fl(); out.append('<p>'+rich(l.strip())+'</p>')
+                fl(); out.append(para(l.strip()))
         fl()
     return ''.join(out)
 
@@ -60,13 +92,18 @@ for i,t in enumerate(QB):
         q['a']=ans[k]; items.append(q)
     TOP.append({'i':i,'unit':t['unit'],'name':name_clean(t['name']),'items':items})
 
+def TOOLS(p):
+    tab={'qc':'qbclaude','qt':'qtop'}[p]
+    return ('<div class="qtools"><span class="muted">Jump to</span>'+''.join(f'<a class="pill" href="#{tab}" data-jump="{p}-u{u}">Unit {u}</a>' for u in '1234')+
+      '<button type="button" class="pill" onclick="this.closest(\'.tabpage\').querySelectorAll(\'details\').forEach(d=>d.open=true)">Open all</button>'
+      '<button type="button" class="pill" onclick="this.closest(\'.tabpage\').querySelectorAll(\'details\').forEach(d=>d.open=false)">Close all</button></div>')
 # ---------- tab 2: QB with Claude answers ----------
 def item(q,tag=''):
     return (f'<details class="qitem"><summary><span class="mk m{q["marks"]}">{q["marks"]}m</span>{tag} {qhtml(q["q"])}</summary>'
             f'<div class="qans">{render(q["a"])}</div></details>')
 n_all=sum(len(t['items']) for t in TOP)
 o=[f'<div class="hero"><div class="eyebrow">Exam tools</div><h1>QB with Claude answers</h1><p><b>{n_all} practice questions</b> (4, 6 and 8 marks) from the PES course question bank. The PDF gives questions only, so every answer here was <b>written by Claude</b> from the slide content and standard references. They are study answers, not faculty-approved model answers: cross-check numbers and code, and add slide-specific wording where your lecturer used it.</p>'
-   '<label class="search" style="max-width:420px"><input id="qq" type="search" placeholder="Filter questions (for example HNSW, BERT, BM25)" aria-label="Filter questions"></label></div>']
+   '<label class="search" style="max-width:420px"><input id="qq" type="search" placeholder="Filter questions (for example HNSW, BERT, BM25)" aria-label="Filter questions"></label>'+TOOLS('qc')+'</div>']
 for u in '1234':
     ts=[t for t in TOP if t['unit']==u]
     o.append(f'<section class="sec" id="qc-u{u}" style="--c:var(--u{u})"><h2>Unit {u} <span class="muted">({sum(len(t["items"]) for t in ts)} questions)</span></h2>')
@@ -106,7 +143,7 @@ if len(picked)>LIM:
             drop=by[i][-1]; picked.remove(drop); by[i].pop()
 print('final',len(picked))
 o=[f'<div class="hero"><div class="eyebrow">Exam tools</div><h1>Top {len(picked)} expected questions</h1><p>A shortlist from the question bank, chosen so that <b>every topic is covered</b> and each topic has one 8-mark core question, one 6-mark applied question, one 4-mark short question and, where the topic has numbers or code, one extra practical question. Many QB questions are the same idea at 4, 6 and 8 marks, so learning these also covers their variants. This is my estimate of likely questions, not a leaked paper. Answers are Claude-generated.</p>'
-   '<label class="search" style="max-width:420px"><input id="qq" type="search" placeholder="Filter questions (for example HNSW, BERT, BM25)" aria-label="Filter questions"></label></div>']
+   '<label class="search" style="max-width:420px"><input id="qq" type="search" placeholder="Filter questions (for example HNSW, BERT, BM25)" aria-label="Filter questions"></label>'+TOOLS('qt')+'</div>']
 for u in '1234':
     ps=[(t,q) for t,q in picked if t['unit']==u]
     o.append(f'<section class="sec" id="qt-u{u}" style="--c:var(--u{u})"><h2>Unit {u} <span class="muted">({len(ps)} questions)</span></h2>')
