@@ -240,3 +240,12 @@ main pre code{display:block;background:none;border:0;padding:0;font-size:inherit
 .qtools label.pill{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
 .qprog{margin-left:auto;font:600 13px var(--f-display);color:#34d399}
 .drawit{margin:2px 0 6px}.qans figure.diagram{margin:8px 0 14px;box-shadow:none}.qans figure.diagram svg{min-width:520px}
+.star{background:none;border:0;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:0 8px 0 0;vertical-align:-2px}.star:hover{color:#fbbf24}
+.starred>summary>.star{color:#fbbf24}.tstar{font-size:22px}
+.starcnt{font-size:12.5px;color:var(--muted);margin-left:6px}
+.onlystar .qitem:not(.starred){display:none}
+.onlystar .qtopic:not(.hasstar):not(.starred){display:none}
+.onlystar .qtopic.starred .qitem{display:block}
+.starlist{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.srcpill{font-size:11.5px;margin:12px 0 2px}
+#starhost .qitem{margin:4px 0}

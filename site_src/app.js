@@ -27,6 +27,7 @@ const TABS = [
   { id: 'derivations', t: 'Derivations', g: 'Exam tools', c: 'var(--home)' },
   { id: 'cases', t: 'Case studies', g: 'Exam tools', c: 'var(--home)' },
   { id: 'diagrams', t: 'All diagrams', g: 'Exam tools', c: 'var(--home)' },
+  { id: 'starred', t: 'Starred', g: 'Revise', c: 'var(--home)' },
   { id: 'keywords', t: 'Keywords', g: 'Revise', c: 'var(--home)' },
   { id: 'flashcards', t: 'Flashcards', g: 'Revise', c: 'var(--home)' },
   { id: 'papers', t: 'Practice papers', g: 'Revise', c: 'var(--home)' },
