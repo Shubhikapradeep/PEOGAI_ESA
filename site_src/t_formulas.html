@@ -33,6 +33,7 @@
 <section class="sec" style="--c:var(--u4)"><h2>Unit 4</h2><div class="fgrid">
 <div class="card fcard"><h3>GAN value function</h3><div class="fm">$$V=\ln D(x)+\ln\big(1-D(G(z))\big),\qquad \min_G\max_D V$$</div></div>
 <div class="card fcard"><h3>GAN losses</h3><div class="fm">$$L_D=-\big[\ln D(x)+\ln(1-D(G(z)))\big]$$</div><div class="fm">$$L_G=-\ln D(G(z))$$</div></div>
+<div class="card fcard"><h3>GAN optimal discriminator and equilibrium (derived)</h3><div class="fm">$$D^*(x)=\dfrac{p_{\text{data}}(x)}{p_{\text{data}}(x)+p_g(x)}$$</div><div class="fm">$$V(G,D^*)=-\ln4+2\,\mathrm{JSD}(p_{\text{data}}\|p_g)$$</div><p class="fnote">At p_g = p_data: D* = 1/2, V = -ln 4 = -1.386</p></div>
 <div class="card fcard"><h3>Equilibrium</h3><div class="fm">$$D^*=0.5\;\Rightarrow\;V=2\ln0.5=-1.386$$</div></div>
 <div class="card fcard"><h3>Midjourney weights</h3><div class="fm">$$\text{share}=\frac{\text{weight}}{\sum\text{weights}}$$</div><div class="fm">$$\text{(--no x)}\equiv\text{(x::-0.5)}$$</div></div>
 <div class="card fcard"><h3>Denoising strength</h3><div class="fm">$$\text{effective steps}\approx\text{steps}\times\text{strength}$$</div></div>

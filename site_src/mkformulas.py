@@ -34,6 +34,7 @@ U=[
 ("Unit 4","u4",[
 ("GAN value function",[r"V=\ln D(x)+\ln\big(1-D(G(z))\big),\qquad \min_G\max_D V"],""),
 ("GAN losses",[r"L_D=-\big[\ln D(x)+\ln(1-D(G(z)))\big]",r"L_G=-\ln D(G(z))"],""),
+("GAN optimal discriminator and equilibrium (derived)",[r"D^*(x)=\dfrac{p_{\text{data}}(x)}{p_{\text{data}}(x)+p_g(x)}",r"V(G,D^*)=-\ln4+2\,\mathrm{JSD}(p_{\text{data}}\|p_g)"],"At p_g = p_data: D* = 1/2, V = -ln 4 = -1.386"),
 ("Equilibrium",[r"D^*=0.5\;\Rightarrow\;V=2\ln0.5=-1.386"],""),
 ("Midjourney weights",[r"\text{share}=\frac{\text{weight}}{\sum\text{weights}},\qquad \text{(--no x)}\equiv\text{(x::-0.5)}"],""),
 ("Denoising strength",[r"\text{effective steps}\approx\text{steps}\times\text{strength}"],""),

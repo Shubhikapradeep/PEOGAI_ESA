@@ -1,0 +1,73 @@
+<div class="hero"><div class="eyebrow">Exam tools</div><h1>Formula sheet</h1><p>Every formula from the four units on one page. Write the formula first in the exam; marks follow the method.</p></div>
+<section class="sec" style="--c:var(--u1)"><h2>Unit 1</h2><div class="grid">
+<div class="card"><h3>Softmax with temperature</h3><div class="formula">P_i = exp(z_i/T) / Σ_j exp(z_j/T)</div></div>
+<div class="card"><h3>Attention</h3><div class="formula">Attention(Q,K,V) = softmax(QKᵀ/√d_k) V
+Q = XWq, K = XWk, V = XWv</div></div>
+<div class="card"><h3>Positional encoding</h3><div class="formula">PE(pos,2i)   = sin(pos/10000^(2i/d))
+PE(pos,2i+1) = cos(pos/10000^(2i/d))
+even dims use sin, odd dims use cos; pos = word position
+slide d=4: dims 0,1 divisor 1; dims 2,3 divisor 100
+pos1 = [0.8415, 0.5403, 0.0100, 0.9999]
+pos2 = [0.9093, -0.4161, 0.0200, 0.9998]
+input = embedding + PE</div></div>
+<div class="card"><h3>Layer norm</h3><div class="formula">μ = mean(x), σ² = mean((x−μ)²)
+x̂ = (x − μ)/√(σ² + ε)
+y = γ x̂ + β</div></div>
+<div class="card"><h3>Multi-head</h3><div class="formula">head_i = Attention(QWq_i, KWk_i, VWv_i)
+MHA = Concat(head_1..h) W_O
+d_k = d_model / h</div></div>
+<div class="card"><h3>FFN</h3><div class="formula">FFN(x) = max(0, xW1 + b1) W2 + b2</div></div>
+<div class="card"><h3>TF-IDF (slide version)</h3><div class="formula">TF(t,d)  = 1 + log f(t,d) if f &gt; 0, else 0
+IDF(t)   = log2(N / n_t)
+TF-IDF   = TF × IDF
+n_t = documents containing t; N = all documents</div></div>
+<div class="card"><h3>Masked and cross attention</h3><div class="formula">masked: set scores above the diagonal to −∞ before softmax
+        (future words get weight 0, each row still sums to 1)
+cross : Q from the decoder, K and V from the encoder output</div></div>
+<div class="card"><h3>Add and norm (residual)</h3><div class="formula">y = LayerNorm(x + Sublayer(x))
+Sublayer = attention or FFN</div></div>
+<div class="card"><h3>Final layer</h3><div class="formula">logits = h · W_D        (d_model × |V|)
+P(next word) = softmax(logits)</div></div>
+<div class="card"><h3>Word analogy</h3><div class="formula">king − man + woman ≈ queen
+(answer = nearest vector by cosine similarity)</div></div>
+<div class="card"><h3>PMI / PPMI</h3><div class="formula">PMI(w,c) = log2 [P(w,c)/(P(w)P(c))]
+PPMI = max(PMI, 0)</div></div>
+<div class="card"><h3>Top-P</h3><div class="formula">sort probs desc; add until cumsum ≥ P;
+renormalise kept tokens</div></div>
+</div></section>
+<section class="sec" style="--c:var(--u2)"><h2>Unit 2</h2><div class="grid">
+<div class="card"><h3>Sliding window</h3><div class="formula">overlap = W − S
+chunks  = ⌈(L − W)/S⌉ + 1
+full chunks = ⌊(L − W)/S⌋ + 1</div></div>
+<div class="card"><h3>Majority vote (3 runs)</h3><div class="formula">P = 3p²(1−p) + p³</div></div>
+<div class="card"><h3>Chain call counts</h3><div class="formula">stuff = 1
+map-reduce = n + (reduce calls)
+refine = n
+map re-rank = n</div></div>
+<div class="card"><h3>Compression</h3><div class="formula">ratio = original / summary
+reduction % = (1 − summary/original)×100</div></div>
+</div></section>
+<section class="sec" style="--c:var(--u3)"><h2>Unit 3</h2><div class="grid">
+<div class="card"><h3>Similarity</h3><div class="formula">cos = q·d / (‖q‖‖d‖)
+L2 = √Σ(q_i − d_i)²</div></div>
+<div class="card"><h3>FLAT memory and cost</h3><div class="formula">bytes = N × d × 4
+cost = O(N·d)</div></div>
+<div class="card"><h3>IVF</h3><div class="formula">k ≈ √N
+comparisons ≈ k + nprobe × (N/k)</div></div>
+<div class="card"><h3>HNSW level</h3><div class="formula">mL = 1 / ln M
+ℓ = ⌊ −ln(u) × mL ⌋</div></div>
+<div class="card"><h3>BM25</h3><div class="formula">IDF = ln((N−n+0.5)/(n+0.5) + 1)
+score = Σ IDF · f(k1+1)/(f + k1(1−b+b|d|/avgdl))</div></div>
+<div class="card"><h3>Metadata over-fetch</h3><div class="formula">fetch ≈ k / fraction_matching</div></div>
+<div class="card"><h3>Recall@k</h3><div class="formula">recall = true neighbours found / k</div></div>
+</div></section>
+<section class="sec" style="--c:var(--u4)"><h2>Unit 4</h2><div class="grid">
+<div class="card"><h3>GAN value</h3><div class="formula">V = ln D(x) + ln(1 − D(G(z)))
+min_G max_D V</div></div>
+<div class="card"><h3>Losses</h3><div class="formula">L_D = −[ln D(x) + ln(1−D(G(z)))]
+L_G = −ln D(G(z))</div></div>
+<div class="card"><h3>Equilibrium</h3><div class="formula">D* = 0.5 → V = 2 ln 0.5 = −1.386</div></div>
+<div class="card"><h3>Midjourney weights</h3><div class="formula">share = weight / Σ weights
+--no x  ≡  x::-0.5</div></div>
+<div class="card"><h3>Denoising strength</h3><div class="formula">effective steps ≈ steps × strength</div></div>
+</div></section>
